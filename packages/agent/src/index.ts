@@ -5,10 +5,19 @@ export {
   extractRisksWithModel,
   mockExtractRisks,
   parseModelJson,
+  requoteWithModel,
+  REQUOTE_PERSONA,
 } from "./persona.js";
 export type { ProviderClient } from "./provider.js";
 export { resolveProvider } from "./provider.js";
-export { validateCitations, validateCitationsDetailed, rankFindings, normalizeWhitespace } from "./validator.js";
+export {
+  validateCitations,
+  validateCitationsDetailed,
+  rankFindings,
+  normalizeWhitespace,
+  foldTypography,
+  explanationAddsAmount,
+} from "./validator.js";
 export { Orchestrator, getOrchestrator } from "./orchestrator.js";
 export {
   LocalStore,
@@ -33,7 +42,7 @@ export { extractDeadlineEvents } from "./deadlines.js";
 export { triageEmail, triageEmailBodyMock } from "./emailTriage.js";
 export { runExtractorAgent } from "./extractor.js";
 export { runRankerAgent } from "./ranker.js";
-export { runExtractorReasoning } from "./reasoning.js";
+export { runExtractorReasoning, pagesForExtraction } from "./reasoning.js";
 export {
   STIPULATION_PATTERNS,
   chunkPages,
