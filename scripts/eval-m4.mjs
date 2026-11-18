@@ -5,6 +5,7 @@
 //   node scripts/eval-m4.mjs --label m4 [--cases 1,2,3] [--concurrency 3]
 //   --build eval/.baseline-m3   run a frozen copy of the packages (the M3 build) instead of packages/*/dist
 //   --reuse                     re-score scans already saved under eval/results/<label>/scans
+//   --exclude <text>            leave out CUAD contracts whose path contains <text>
 //
 // Output: eval/results/<label>/results.{csv,md,json} and one JSON per scan in scans/.
 // Every document scan runs in its own child process with a throwaway data directory, so scans
@@ -42,7 +43,9 @@ const fixtures = await buildFixtures();
 const hudGold = readJson("eval/gold/hud-90105a.json");
 const sampleGold = readJson("eval/gold/sample-lease.json");
 const cuadGold = readJson("eval/gold/cuad.json");
-const cuadDocs = cuadGold.documents.filter((d) => d.clauses.length > 0);
+// --exclude <text> drops CUAD contracts whose path contains that text (we left out the 111-page one).
+const excluded = args.exclude ? String(args.exclude).split(",") : [];
+const cuadDocs = cuadGold.documents.filter((d) => d.clauses.length > 0 && !excluded.some((x) => d.file.includes(x)));
 
 // Every document scan the selected cases need, run in parallel child processes.
 const jobs = [];

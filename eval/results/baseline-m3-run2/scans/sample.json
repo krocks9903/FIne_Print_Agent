@@ -1,0 +1,46 @@
+{
+  "file": "apps/web/public/sample-lease.pdf",
+  "retrieval": "full",
+  "status": "failed",
+  "error": "Connection error.",
+  "wall_ms": 204055,
+  "tokens": 0,
+  "page_count": 3,
+  "pages_sent": 3,
+  "proposed": 0,
+  "dropped": [],
+  "requoted": 0,
+  "severity_raised": 0,
+  "warnings": [],
+  "findings": [],
+  "pages": [
+    {
+      "page": 1,
+      "text": "SAMPLE RESIDENTIAL LEASE AGREEMENT (FICTIONAL) This sample lease is made up for demonstration. It is between Maple Court Apartments (Landlord) and the resident (Tenant) for Unit 4B. Monthly rent is $1,850 and is due on the first day of each month. A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due. Tenant shall pay a returned-payment charge of $40 for every check that is not honored."
+    },
+    {
+      "page": 2,
+      "text": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in. The security deposit may be forfeited if Tenant vacates without giving proper notice. This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term. Tenant may terminate early only by paying an early termination fee equal to two months rent."
+    },
+    {
+      "page": 3,
+      "text": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense. Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial. Move-out inspection must be requested at least 10 business days before the lease ends."
+    }
+  ],
+  "events": [
+    "[intake/start] Received sample-lease.pdf",
+    "[intake/finish] File accepted: PDF, size OK",
+    "[parser/start] Opening the PDF (document_parse)",
+    "[parser/finish] Read 3 pages",
+    "[extractor/start] Searching the document for money-related clauses",
+    "[extractor/progress] Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 1, 2, 3",
+    "[extractor/progress] Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 1, 2, 3",
+    "[extractor/progress] Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 1, 2, 3",
+    "[extractor/progress] Step 4: document_search(document_id, query=\"late fee past due\") → pages 1, 2, 3",
+    "[extractor/progress] Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 1, 2, 3",
+    "[extractor/progress] Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 1, 2, 3",
+    "[extractor/progress] Step 7: extract_structured_findings → Retrieved 3 unique chunks across 6 queries.",
+    "[extractor/progress] Asking gpt-oss (part 1 of 1)",
+    "[extractor/error] Connection error."
+  ]
+}
