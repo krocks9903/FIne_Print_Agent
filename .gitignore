@@ -15,3 +15,7 @@ __pycache__/
 .coverage
 coverage/
 .vercel/
+eval/.baseline-m3/
+eval/results/smoke/
+eval/.build-m4r1/
+eval/*.log

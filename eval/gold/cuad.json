@@ -1,0 +1,273 @@
+{
+  "source": "CUAD v1 master_clauses.csv (CC BY 4.0)",
+  "types": [
+    "Renewal Term",
+    "Notice Period To Terminate Renewal",
+    "Termination For Convenience",
+    "Liquidated Damages",
+    "Uncapped Liability",
+    "Cap On Liability"
+  ],
+  "documents": [
+    {
+      "file": "datasets/documents/cuad-service-contracts/small/rgcresourcesinc-20151216-8-k-ex-10-3-9372751-ex-10-3-franchise-agreement.pdf",
+      "cuad_filename": "RgcResourcesInc_20151216_8-K_EX-10.3_9372751_EX-10.3_Franchise Agreement.pdf",
+      "size": "small",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/small/freecook-20180605-s-1-ex-10-3-11233807-ex-10-3-hosting-agreement.pdf",
+      "cuad_filename": "Freecook_20180605_S-1_EX-10.3_11233807_EX-10.3_Hosting Agreement.pdf",
+      "size": "small",
+      "clauses": [
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "Company at its sole discretion may at any time alter or cease providing the Customer Service which it has agreed to provide to Client relating to Client Website pursuant to this Agreement without any liability to Company."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+      "cuad_filename": "PareteumCorp_20081001_8-K_EX-99.1_2654808_EX-99.1_Hosting Agreement.pdf",
+      "size": "large",
+      "clauses": [
+        {
+          "type": "Renewal Term",
+          "spans": [
+            "At the end of *** Parties will negotiate in good faith regarding a possible extension of the Initial Term.",
+            "Parties can mutually agree in writing to deviate from an automatic extension of *** by extending this Agreement for a longer period than ***.",
+            "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided."
+          ]
+        },
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "The Agreement may be terminated by both Parties with a notification period of *** before the end of the Initial Term of the Agreement."
+          ]
+        },
+        {
+          "type": "Liquidated Damages",
+          "spans": [
+            "In case of violation of this article, the Party shall pay to the other Party an equivalent of eighteen (18) months gross salary of the respective employee."
+          ]
+        },
+        {
+          "type": "Uncapped Liability",
+          "spans": [
+            "Limitation of liability as described in this article shall not apply:   a) in case the damage or loss is caused by a Party's willful misconduct (including fraud) or gross negligence, or   b) in case of a breach of a Parties obligation under article 11 (confidentiality) and article 15 (indemnification for breach of intellectual property rights)."
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "Without prejudice to the provisions expressly stated elsewhere in this Agreement, a Party's liability for damage suffered by the other Party, attributable to the first mentioned Party or a person for whom it is liable by law, shall be limited to the following events, and the following amounts:     a)   for direct damage to physical goods (property damage or \"zaakschade\") or directly resulting from death or personal injury: up to a maximum of *** per event or series of connected events and up to a further maximum of *** for all events (connected or not) in any period of 12 calendar months;           b)   for damage directly resulting from a material breach of this Agreement: up to a maximum *** or *** as set out in Appendix 2), whatever amount is the highest, in any period of 12 calendar months.",
+            "In no event shall either Party be liable for indirect or consequential loss or damage, including but not limited to, loss of profit, loss of sales or turnover, loss of or damage to reputation, loss of contract, loss of business, loss of anticipated savings and interest, increased operation costs, increase maintenance costs even if such loss or damage was reasonably foreseeable or if a Party had been advised by the other Party of the possibility of incurring such loss or damage.",
+            "Any claim for damages must be notified to the other Party within six (6) months as from the date on which the damage was caused, failing which such claim is deemed to be waived."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/large/atninternationalinc-20191108-10-q-ex-10-1-11878541-ex-10-1-maintenance-agreement.pdf",
+      "cuad_filename": "AtnInternationalInc_20191108_10-Q_EX-10.1_11878541_EX-10.1_Maintenance Agreement.pdf",
+      "size": "large",
+      "clauses": [
+        {
+          "type": "Uncapped Liability",
+          "spans": [
+            "Notwithstanding anything contained in this Agreement to the contrary, neither Party shall be liable to the other Party for any special, consequential, incidental or punitive damages, however caused, based on any theory of liability except to the extent such damages are payable by such Party (a) pursuant to its indemnification obligations under Section 3.15 and infringement indemnification obligations under Section 3.17, (b) arising out of or resulting from such Party's breach of its confidentiality obligations set forth in this Agreement (including Section 3.16, Section 3.48, Section 4.2 and Exhibit A attached hereto) or (c) in connection with a Third Party Loss arising out of or resulting from such Party's violation of applicable Law.",
+            "NOTWITHSTANDING ANY OTHER PROVISION IN THIS AGREEMENT TO THE CONTRARY (AND WHETHER OR NOT SUCH A PROVISION CONTAINS LANGUAGE TO THE EFFECT THAT THE PROVISION TAKES PRECEDENCE OVER OTHER PROVISIONS CONTRARY TO IT), WHETHER EXPRESS OR IMPLIED, NONE OF THE LIMITATIONS OF LIABILITY (INCLUDING ANY LIMITATIONS REGARDING TYPES OF OR AMOUNTS OF DAMAGES OR LIABILITIES) CONTAINED ANYWHERE IN THIS AGREEMENT WILL APPLY TO VENDOR'S OBLIGATIONS UNDER THIS SECTION."
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "Insofar as Vendor's obligations under Subsection (b)(i) result from, arise out of, or relate to a Covered Claim that is a Combination Claim, Vendor shall be liable to pay only its Proportionate Share of the Covered Loss associated with such Combination Claim.",
+            "Notwithstanding anything contained in this Agreement to the contrary, neither Party shall be liable to the other Party for any special, consequential, incidental or punitive damages, however caused, based on any theory of liability except to the extent such damages are payable by such Party (a) pursuant to its indemnification obligations under Section 3.15 and infringement indemnification obligations under Section 3.17, (b) arising out of or resulting from such Party's breach of its confidentiality obligations set forth in this Agreement (including Section 3.16, Section 3.48, Section 4.2 and Exhibit A attached hereto) or (c) in connection with a Third Party Loss arising out of or resulting from such Party's violation of applicable Law.",
+            "AT&T may elect to, after consultation with Vendor and good faith discussion to negotiate another resolution:\n\n(i) terminate its obligations solely with respect to each Cell Site affected by or related to such Permitting Delay under this Agreement and exercise any of the Termination Remedies set forth in the Build Addendum, without liability to Vendor; provided that AT&T shall pay to Vendor, an amount equal to the demonstrated costs incurred by Vendor for any Work completed (in accordance with applicable Specifications and requirements) to the extent such Work is transferred to AT&T as of the effective time of termination of the applicable terminated Cell Site, which amount shall not exceed $[***]"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/medium/ferroglobeplc-20150624-f-4a-ex-10-20-9154746-ex-10-20-outsourcing-agreement.pdf",
+      "cuad_filename": "FerroglobePlc_20150624_F-4A_EX-10.20_9154746_EX-10.20_Outsourcing Agreement.pdf",
+      "size": "medium",
+      "clauses": [
+        {
+          "type": "Renewal Term",
+          "spans": [
+            "It is established by calendar year and renewed tacitly every year."
+          ]
+        },
+        {
+          "type": "Notice Period To Terminate Renewal",
+          "spans": [
+            "The Agreement rests, for all that, cancellable at any time by any of the parties before the expiry date of the Agreement or any of itsrenewals, upon three months prior written notice."
+          ]
+        },
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "The Agreement rests, for all that, cancellable at any time by any of the parties before the expiry date of the Agreement or any of itsrenewals, upon three months prior written notice."
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "The liability of EIT will be limited to a value equal to contractual value as per clause 7.1 and will not exceed this value."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/medium/imperialgardenresortinc-20161028-drs-on-f-1-ex-10-13-9963189-ex-10-13-outsourcin.pdf",
+      "cuad_filename": "ImperialGardenResortInc_20161028_DRS (on F-1)_EX-10.13_9963189_EX-10.13_Outsourcing Agreement.pdf",
+      "size": "medium",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/large/gpaqacquisitionholdingsinc-20200123-s-4a-ex-10-8-11951679-ex-10-8-service-agreem.pdf",
+      "cuad_filename": "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.8_11951679_EX-10.8_Service Agreement.pdf",
+      "size": "large",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/medium/integrityfunds-20200121-485bpos-ex-99-e-undr-contr-11948727-ex-99-e-undr-contr-s.pdf",
+      "cuad_filename": "IntegrityFunds_20200121_485BPOS_EX-99.E UNDR CONTR_11948727_EX-99.E UNDR CONTR_Service Agreement.pdf",
+      "size": "medium",
+      "clauses": [
+        {
+          "type": "Renewal Term",
+          "spans": [
+            "This Agreement shall continue until January 18, 2022, and thereafter shall continue automatically for successive annual periods ending on January 18th of each year, provided such continuance is specifically approved at least annually by (a) the Fund's Board of Trustees and (b) a vote of a majority (as defined in the 1940 Act) of the Fund's Trustees who are not interested persons (as defined in the 1940 Act) of the Fund and who have no direct or indirect financial interest in the operation of the Plan, in this Agreement, or any agreement related to the Plan (the \"Qualified Trustees\"), by vote cast in person at a meeting called for the purpose of voting on such approval."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/small/pfhospitalitygroupinc-20150923-10-12g-ex-10-1-9266710-ex-10-1-franchise-agreemen.pdf",
+      "cuad_filename": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement3.pdf",
+      "size": "small",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/large/pfhospitalitygroupinc-20150923-10-12g-ex-10-1-9266710-ex-10-1-franchise-agreemen.pdf",
+      "cuad_filename": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1.pdf",
+      "size": "large",
+      "clauses": [
+        {
+          "type": "Renewal Term",
+          "spans": [
+            "When this Agreement expires, you will have the option to continue the franchise relationship with us for two (2) additional terms of ten (10) years each."
+          ]
+        },
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "We may terminate your right to provide products and services to a Major Account customer at any time by giving you at least 30 days' prior written notice, and you may terminate your right to provide products and services to a Major Account at any time by giving us at least 30 days' prior written notice."
+          ]
+        },
+        {
+          "type": "Liquidated Damages",
+          "spans": [
+            "The amounts contemplated under Section 16.4 [Liquidated Damages] above is not a penalty and is intended by the parties only as a compensatory remedy for past breaches and not as a preventative remedy to deter future breaches.",
+            "Nevertheless, the parties agree that the lump-sum payment provided under Section 16.4 [Liquidated Damages] above is reasonable in light of the damages for premature termination that may reasonably be expected to occur in such event.",
+            "If this Agreement is terminated due to your default, you must, upon written demand, pay us a lump-sum payment in an amount calculated as follows: (a) the average of your Royalty fees and Advertising Contributions due for the last 60 months before our delivery of notice of default (or, if lesser, the months you had been operating before our delivery of notice of default), (b) multiplied by the lesser of 60 or the number of months remaining in the term of this Agreement.",
+            "The payments called for in Section 16.4 [Liquidated Damages] above constitute liquidated damages for causing the premature termination of this Agreement and not a penalty."
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "Any and all claims and actions arising out of or relating to this Agreement, the relationship between you and us, or your operation of the Restaurant, brought by any party hereto against the other, must be commenced within one (1) year from the occurrence of the facts giving rise to such claim or action, or, it is expressly acknowledged and agreed by all parties, such claim or action will be irrevocably barred.",
+            "Each of us waives any right to or claim of punitive, exemplary, multiple, or consequential damages against the other in litigation and agrees to be limited to the recovery of actual damages sustained."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/medium/coralgoldresources-ltd-05-28-2020-ex-4-1-consulting-agreement.pdf",
+      "cuad_filename": "CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT.PDF",
+      "size": "medium",
+      "clauses": [
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "This Agreement can be terminated at any time prior to the expiry of the Term, as follows: (a) by the Consultant electing to give the Company not less than 3 months prior notice of such termination;\n\n(b) by the Company electing to give the Consultant 3 months prior notice of such termination along with a termination payment equal to the annual Consulting Fee;"
+          ]
+        },
+        {
+          "type": "Liquidated Damages",
+          "spans": [
+            "This Agreement can be terminated at any time prior to the expiry of the Term, as follows:<omitted>(b) by the Company electing to give the Consultant 3 months prior notice of such termination along with a termination payment equal to the annual Consulting Fee;\n\n(c) by the Consultant electing to give the Company notice, in the event that there occurs a Change of Control (as defined below) within six (6) months of the effective date of such Change of Control, and if the Consultant so elects to terminate this Agreement, then the Consultant will be immediately entitled to a termination payment equal to CDN$750,000;"
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "Neither the Company nor the Consultant shall be liable for any consequential loss, including but not limited to, claims for loss of profit, revenue or capital, loss of use of utilities, equipment or facilities, down-time cost, service interruption, cost of money, injury or damage of any character whatsoever."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/small/adurobiotech-inc-06-02-2020-ex-10-7-consulting-agreement-1.pdf",
+      "cuad_filename": "ADUROBIOTECH,INC_06_02_2020-EX-10.7-CONSULTING AGREEMENT(1).PDF",
+      "size": "small",
+      "clauses": [
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "Either party may terminate this Agreement at any time on prior written notice to the other."
+          ]
+        }
+      ]
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/small/bangiinc-05-25-2005-ex-10-premium-managed-hosting-agreement.pdf",
+      "cuad_filename": "BANGIINC_05_25_2005-EX-10-Premium Managed Hosting Agreement.PDF",
+      "size": "small",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/medium/azulsa-20170303-f-1a-ex-10-3-9943903-ex-10-3-maintenance-agreement2.pdf",
+      "cuad_filename": "AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement2.pdf",
+      "size": "medium",
+      "clauses": []
+    },
+    {
+      "file": "datasets/documents/cuad-service-contracts/large/azulsa-20170303-f-1a-ex-10-3-9943903-ex-10-3-maintenance-agreement1.pdf",
+      "cuad_filename": "AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1.pdf",
+      "size": "large",
+      "clauses": [
+        {
+          "type": "Renewal Term",
+          "spans": [
+            "Upon expiry of the Initial Term, this Agreement [*****] unless a Notice of non-renewal is given by either Party to the other Party [*****] prior to the expiry of the Initial Term or the end of a renewal period, if any."
+          ]
+        },
+        {
+          "type": "Notice Period To Terminate Renewal",
+          "spans": [
+            "Upon expiry of the Initial Term, this Agreement [*****] unless a Notice of non-renewal is given by either Party to the other Party [*****] prior to the expiry of the Initial Term or the end of a renewal period, if any."
+          ]
+        },
+        {
+          "type": "Termination For Convenience",
+          "spans": [
+            "Early termination fee: subject to not being in breach of any of its obligation under the Agreement, the Company may terminate this Agreement for convenience by way of Notice of termination; the Agreement shall be then terminated following a [*****] period as from<omitted>the receipt of such Notice by the Repairer or any other lesser period to be granted by the Repairer."
+          ]
+        },
+        {
+          "type": "Cap On Liability",
+          "spans": [
+            "SUBJECT TO CLAUSE 15.2 BELOW, THE REPAIRER, SHALL NOT BE LIABLE TO THE COMPANY FOR ANY OF THE FOLLOWING TYPES OF LOSS OR DAMAGE ARISING UNDER OR IN RELATION TO THIS AGREEMENT (WHETHER ARISING FOR BREACH OF CONTRACT, TORT (INCLUDING NEGLIGENCE), BREACH OF STATUTORY DUTY, MISREPRESENTATION OR OTHERWISE):\n\n[*****]\n\n[*****]"
+          ]
+        }
+      ]
+    }
+  ]
+}
