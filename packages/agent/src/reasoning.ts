@@ -64,12 +64,26 @@ export async function runExtractorReasoning(
   };
 }
 
+/** Documents this short are always read whole; retrieval matches every page of them anyway. */
+const NARROW_MIN_PAGES = 6;
+
 /**
- * Pages handed to the extraction model. Full pages are sent so the model sees clause context;
- * retrieval currently steers the trace and pattern tags rather than trimming the prompt.
+ * Pages handed to the extraction model. By default every page is sent so the model sees clause
+ * context. FINEPRINT_RETRIEVAL=retrieved sends only the pages retrieval matched plus one page on
+ * each side (evaluation case 10 measures what that costs in recall and saves in tokens).
  */
-export function pagesForExtraction(ctx: ExtractorContext): DocumentPage[] {
-  return ctx.pages;
+export function pagesForExtraction(
+  ctx: ExtractorContext,
+  mode: string | undefined = process.env.FINEPRINT_RETRIEVAL
+): DocumentPage[] {
+  if (mode !== "retrieved" || ctx.pages.length < NARROW_MIN_PAGES || ctx.hits.length === 0) {
+    return ctx.pages;
+  }
+  const keep = new Set<number>();
+  for (const h of ctx.hits) {
+    for (const n of [h.chunk.page - 1, h.chunk.page, h.chunk.page + 1]) keep.add(n);
+  }
+  return ctx.pages.filter((p) => keep.has(p.page));
 }
 
 /** Pattern ids from retrieved chunks that contain the quote (prefix match tolerates chunk boundaries). */

@@ -3,7 +3,7 @@
  * Teammates: import from `@fineprint/shared` — do not duplicate these shapes in web/agent.
  */
 
-export const PROMPT_VERSION = "m3.v3" as const;
+export const PROMPT_VERSION = "m4.v1" as const;
 
 export const RISK_TYPES = [
   "early_termination",
