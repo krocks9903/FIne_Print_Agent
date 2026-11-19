@@ -329,7 +329,8 @@ Unchanged in shape; per-scan tokens re-measured on the M4 build. \\
 \midrule
 \code{eval/results/m4/results.csv} & \textbf{Evaluation results file}: test id, input, expected, actual, pass/fail, score for all 10 cases (M4 build) \\
 \code{eval/results/m4/results.md} & The same table plus run-wide metrics \\
-\code{eval/results/baseline-m3/} & The same suite on the M3 build (cases 1--9), for before/after \\
+\code{eval/results/baseline-m3-run1/}, \code{-run2/} & The same suite on the M3 build (cases 1--9, two runs), for before/after \\
+\code{eval/results/SUMMARY.md} & All runs combined by build \\
 \code{eval/results/*/scans/*.json} & Every scan: findings, dropped quotes with reasons, events, tokens, time \\
 \code{scripts/eval-m4.mjs} & The runner; each scan runs in its own process with an empty data directory \\
 \code{eval/gold/hud-90105a.json} & 19-clause gold list for case 8, with the 4 clauses we excluded and why \\
@@ -343,9 +344,11 @@ Unchanged in shape; per-scan tokens re-measured on the M4 build. \\
 
 \begin{verbatim}
 npm install && npm run build
-node scripts/eval-m4.mjs --label m4                      # all 10 cases, M4 build
-node scripts/eval-m4.mjs --label baseline-m3 \
-     --build eval/.baseline-m3 --cases 1,2,3,4,5,6,7,8,9  # M3 build
+node scripts/eval-m4.mjs --label m4 \
+     --exclude maintenance-agreement1                     # all 10 cases, M4 build
+node scripts/eval-m4.mjs --label baseline-m3-run3 \
+     --build eval/.baseline-m3 --cases 1,2,3,4,5,6,7,8,9 \
+     --exclude maintenance-agreement1                     # M3 build
 \end{verbatim}
 
 \code{eval/.baseline-m3} is not committed: it is \code{packages/*/dist} and \code{package.json} built from commit \code{badfd30}, whose \code{packages/} are identical to the M3 submission (\code{7c4ec30}), copied into \code{eval/.baseline-m3/node\_modules/@fineprint/}. Live cases need \code{MODEL\_PROVIDER=nrp} and NRP keys in \code{.env}; case 2 uses a stub model and case 6 makes no model call.
