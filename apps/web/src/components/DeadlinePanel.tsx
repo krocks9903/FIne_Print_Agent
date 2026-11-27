@@ -36,7 +36,7 @@ export function DeadlinePanel({ items, onOpen, scanId }: Props) {
         setStatus(body.skipped?.[0] ?? "No dated deadlines found to remind you about.");
       } else {
         setStatus(
-          `Saved ${cal} calendar reminder${cal === 1 ? "" : "s"} and ${mail} inbox reminder${mail === 1 ? "" : "s"}.`
+          `Saved ${cal} calendar reminder${cal === 1 ? "" : "s"} and ${mail} inbox reminder${mail === 1 ? "" : "s"}. For Google Calendar or .ics with the same dates, open Key Terms.`
         );
       }
     } catch (err) {

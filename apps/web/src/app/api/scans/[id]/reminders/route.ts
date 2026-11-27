@@ -1,11 +1,21 @@
 import { NextResponse } from "next/server";
-import { getOrchestrator, scheduleRemindersForScan } from "@fineprint/agent";
+import {
+  getOrchestrator,
+  scheduleRemindersForScan,
+  scheduleRemindersFromDatedPicks,
+  type ReminderDatePick,
+} from "@fineprint/agent";
 
 export const runtime = "nodejs";
 
+interface ReminderPostBody {
+  /** UI-dated picks from CalendarPanel (Google / .ics). When present, these win. */
+  picks?: ReminderDatePick[];
+}
+
 /** Schedule inbox + calendar reminders for a finished scan's deadlines. */
 export async function POST(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -19,6 +29,30 @@ export async function POST(
         { error: "scan must be done before scheduling reminders" },
         { status: 400 }
       );
+    }
+
+    let body: ReminderPostBody = {};
+    try {
+      body = (await req.json()) as ReminderPostBody;
+    } catch {
+      body = {};
+    }
+
+    if (Array.isArray(body.picks) && body.picks.length > 0) {
+      const quoteByTitle = new Map(
+        detail.findings.map((f) => [f.plain_english.slice(0, 120), f.quote] as const)
+      );
+      const picks: ReminderDatePick[] = body.picks.map((p) => ({
+        title: String(p.title ?? "").trim(),
+        date: String(p.date ?? "").trim(),
+        quote: p.quote ?? quoteByTitle.get(String(p.title ?? "").trim().slice(0, 120)),
+      }));
+      const result = await scheduleRemindersFromDatedPicks({
+        picks,
+        related_scan_id: id,
+        source: "document_scan",
+      });
+      return NextResponse.json(result);
     }
 
     const pageText = detail.pages?.map((p) => p.text).join("\n");

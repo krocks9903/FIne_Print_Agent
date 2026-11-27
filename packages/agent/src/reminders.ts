@@ -98,6 +98,13 @@ export interface ScheduleRemindersInput {
   calendarOnly?: boolean;
 }
 
+/** Explicit deadline chosen in the UI (Google Calendar / .ics picks). */
+export interface ReminderDatePick {
+  title: string;
+  date: string; // YYYY-MM-DD
+  quote?: string;
+}
+
 /**
  * Persist calendar events + inbox reminder emails for dated deadlines in text/findings.
  */
@@ -152,13 +159,13 @@ export async function scheduleEmailReminders(
     return { calendar_events, reminder_emails, skipped };
   }
 
-  const today = todayIso();
-
   for (const draft of drafts) {
     const deadline = draft.starts_at.slice(0, 10);
-    const savedDeadline = await mailbox.proposeCalendarEvent({
-      ...draft,
-      id: undefined,
+    const saved = await persistDeadlineReminders({
+      title: draft.title,
+      deadline,
+      quote: draft.quote,
+      source: draft.source,
       related_scan_id: input.related_scan_id ?? draft.related_scan_id,
       related_email_id: input.related_email_id ?? draft.related_email_id,
       notes:
@@ -166,40 +173,114 @@ export async function scheduleEmailReminders(
         (input.related_scan_id
           ? `From document scan ${input.related_scan_id}`
           : undefined),
+      leadDays,
+      calendarOnly: input.calendarOnly,
     });
-    calendar_events.push(savedDeadline);
-
-    for (const lead of leadDays) {
-      const leadDate = shiftIsoDate(deadline, -lead);
-      if (!leadDate || leadDate < today) continue;
-      const leadEvent = await mailbox.proposeCalendarEvent({
-        title: `Reminder (${lead}d): ${draft.title}`,
-        starts_at: leadDate,
-        all_day: true,
-        source: draft.source,
-        related_scan_id: input.related_scan_id ?? draft.related_scan_id,
-        related_email_id: input.related_email_id ?? draft.related_email_id,
-        quote: draft.quote,
-        notes: `Lead reminder ${lead} day(s) before ${deadline}`,
-      });
-      calendar_events.push(leadEvent);
-    }
-
-    if (!input.calendarOnly) {
-      const email = await mailbox.addEmail(
-        buildReminderEmail({
-          title: draft.title,
-          deadline,
-          quote: draft.quote,
-          scanId: input.related_scan_id,
-          emailId: input.related_email_id,
-        })
-      );
-      reminder_emails.push(email);
-    }
+    calendar_events.push(...saved.calendar_events);
+    reminder_emails.push(...saved.reminder_emails);
   }
 
   return { calendar_events, reminder_emails, skipped };
+}
+
+/**
+ * Schedule FinePrint inbox + local calendar reminders from UI-dated picks
+ * (same dates the user sent to Google Calendar or downloaded as .ics).
+ */
+export async function scheduleRemindersFromDatedPicks(opts: {
+  picks: ReminderDatePick[];
+  related_scan_id: string;
+  source?: CalendarEvent["source"];
+  leadDays?: readonly number[];
+  calendarOnly?: boolean;
+}): Promise<ReminderScheduleResult> {
+  const skipped: string[] = [];
+  const calendar_events: CalendarEvent[] = [];
+  const reminder_emails: EmailMessage[] = [];
+  const leadDays = opts.leadDays ?? DEFAULT_LEAD_DAYS;
+  const picks = opts.picks.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.title.trim());
+
+  if (picks.length === 0) {
+    skipped.push("No dated deadlines selected to remind you about.");
+    return { calendar_events, reminder_emails, skipped };
+  }
+
+  for (const pick of picks) {
+    const saved = await persistDeadlineReminders({
+      title: pick.title.trim().slice(0, 120),
+      deadline: pick.date,
+      quote: pick.quote,
+      source: opts.source ?? "document_scan",
+      related_scan_id: opts.related_scan_id,
+      notes: `From calendar picks for scan ${opts.related_scan_id}`,
+      leadDays,
+      calendarOnly: opts.calendarOnly,
+    });
+    calendar_events.push(...saved.calendar_events);
+    reminder_emails.push(...saved.reminder_emails);
+  }
+
+  return { calendar_events, reminder_emails, skipped };
+}
+
+async function persistDeadlineReminders(opts: {
+  title: string;
+  deadline: string;
+  quote?: string;
+  source: CalendarEvent["source"];
+  related_scan_id?: string;
+  related_email_id?: string;
+  notes?: string;
+  leadDays: readonly number[];
+  calendarOnly?: boolean;
+}): Promise<ReminderScheduleResult> {
+  const mailbox = getMailboxStore();
+  const calendar_events: CalendarEvent[] = [];
+  const reminder_emails: EmailMessage[] = [];
+  const today = todayIso();
+
+  const savedDeadline = await mailbox.proposeCalendarEvent({
+    title: opts.title,
+    starts_at: opts.deadline,
+    all_day: true,
+    source: opts.source,
+    related_scan_id: opts.related_scan_id,
+    related_email_id: opts.related_email_id,
+    quote: opts.quote,
+    notes: opts.notes,
+  });
+  calendar_events.push(savedDeadline);
+
+  for (const lead of opts.leadDays) {
+    const leadDate = shiftIsoDate(opts.deadline, -lead);
+    if (!leadDate || leadDate < today) continue;
+    const leadEvent = await mailbox.proposeCalendarEvent({
+      title: `Reminder (${lead}d): ${opts.title}`,
+      starts_at: leadDate,
+      all_day: true,
+      source: opts.source,
+      related_scan_id: opts.related_scan_id,
+      related_email_id: opts.related_email_id,
+      quote: opts.quote,
+      notes: `Lead reminder ${lead} day(s) before ${opts.deadline}`,
+    });
+    calendar_events.push(leadEvent);
+  }
+
+  if (!opts.calendarOnly) {
+    const email = await mailbox.addEmail(
+      buildReminderEmail({
+        title: opts.title,
+        deadline: opts.deadline,
+        quote: opts.quote,
+        scanId: opts.related_scan_id,
+        emailId: opts.related_email_id,
+      })
+    );
+    reminder_emails.push(email);
+  }
+
+  return { calendar_events, reminder_emails, skipped: [] };
 }
 
 /** Convenience: schedule reminders for a finished scan's grounded findings. */

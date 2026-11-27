@@ -33,7 +33,9 @@ export { extractDeadlineEvents } from "./deadlines.js";
 export {
   scheduleEmailReminders,
   scheduleRemindersForScan,
+  scheduleRemindersFromDatedPicks,
   DEFAULT_LEAD_DAYS,
+  type ReminderDatePick,
 } from "./reminders.js";
 export {
   redactSensitiveText,

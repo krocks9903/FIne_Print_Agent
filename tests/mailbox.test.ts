@@ -11,6 +11,7 @@ import {
 import {
   extractDeadlineEvents,
   scheduleEmailReminders,
+  scheduleRemindersFromDatedPicks,
   triageEmailBodyMock,
 } from "@fineprint/agent";
 
@@ -107,5 +108,29 @@ describe("mailbox + calendar (M3)", () => {
     const store = resetMailboxStoreForTests(dir);
     const listed = await store.listReminders();
     assert.ok(listed.length >= 1);
+  });
+
+  it("schedules FinePrint reminders from CalendarPanel-dated picks", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "fp-picks-"));
+    resetMailboxStoreForTests(dir);
+    process.env.FINEPRINT_MAILBOX_DIR = dir;
+
+    const result = await scheduleRemindersFromDatedPicks({
+      related_scan_id: "scan-picks-1",
+      leadDays: [14, 7],
+      picks: [
+        {
+          title: "Give notice to avoid auto-renewal",
+          date: "2026-12-20",
+          quote: "Tenant must give 60 days written notice",
+        },
+      ],
+    });
+
+    assert.ok(result.calendar_events.some((e) => e.starts_at.startsWith("2026-12-20")));
+    assert.ok(result.calendar_events.some((e) => /Reminder \(14d\)/i.test(e.title)));
+    assert.equal(result.reminder_emails.length, 1);
+    assert.ok(result.reminder_emails[0].thread_id.includes("scan-picks-1"));
+    assert.match(result.reminder_emails[0].subject, /auto-renewal/i);
   });
 });

@@ -91,7 +91,7 @@ export function SummaryScreen({ noun, findings, deadlines, scanId, onOpen, onVie
         <DeadlinePanel items={deadlines} onOpen={onOpen} scanId={scanId} />
         {deadlines.length > 0 ? (
           <button type="button" className="link-btn calpanel__jump" onClick={() => onView("terms")}>
-            Add these deadlines to your calendar →
+            Add to Google Calendar, .ics, and FinePrint inbox →
           </button>
         ) : null}
 
