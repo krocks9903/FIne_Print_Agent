@@ -12,6 +12,9 @@ const BUILDS = [
   { name: "M3 build", test: (d) => d.startsWith("baseline-m3") },
   { name: "M4 round 1", test: (d) => d === "m4-round1" },
   { name: "M4 build", test: (d) => d === "m4" || /^m4-run\d+$/.test(d) },
+  // baseline-ui* = the post-feedback build, frozen in eval/.baseline-ui before the performance work.
+  { name: "Post-feedback build", test: (d) => /^feedback-run\d+$/.test(d) || /^baseline-ui(-run\d+)?$/.test(d) },
+  { name: "Optimized build", test: (d) => /^after-ui(-run\d+)?$/.test(d) },
 ];
 
 const runs = readdirSync(root)

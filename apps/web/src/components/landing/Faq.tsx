@@ -20,7 +20,7 @@ const QUESTIONS: Array<{ q: string; a: string }> = [
   },
   {
     q: "What happens to my document?",
-    a: "It’s saved on the server running FinePrint so your results can load, and so the same file scans instantly next time. FinePrint is a student prototype, so don’t upload documents with information you wouldn’t want stored.",
+    a: "It’s saved on the server running FinePrint so your results can load, and so the same file with the same analysis settings can reuse its verified result instead of being analyzed again. Results are only reused for the account that uploaded the file. FinePrint is a student prototype, so don’t upload documents with information you wouldn’t want stored.",
   },
 ];
 

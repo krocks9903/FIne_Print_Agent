@@ -122,12 +122,34 @@ export function knowledgeDbPath(root = knowledgeDir()): string {
   return path.join(root, "chunks.json");
 }
 
+/** One `document_search` result as it crosses the MCP boundary. */
+export interface SearchResult {
+  chunk_id: string;
+  chunk_index: number;
+  page: number;
+  score: number;
+  pattern_ids: string[];
+  /** The whole chunk (chunks are at most 500 characters). */
+  text: string;
+}
+
+export function toSearchResult(h: SearchHit): SearchResult {
+  return {
+    chunk_id: h.chunk.id,
+    chunk_index: h.chunk.chunk_index,
+    page: h.chunk.page,
+    score: h.score,
+    pattern_ids: h.pattern_ids,
+    text: h.chunk.text,
+  };
+}
+
 /** Read-only search used by the MCP tool; chunks are written by the agent's KnowledgeStore. */
 export async function searchDocumentChunks(
   documentId: string,
   query: string,
   topK = 6
-): Promise<Array<{ page: number; score: number; pattern_ids: string[]; text: string }>> {
+): Promise<SearchResult[]> {
   let chunks: DocumentChunk[] = [];
   try {
     const db = JSON.parse(await readFile(knowledgeDbPath(), "utf8")) as { chunks: DocumentChunk[] };
@@ -135,10 +157,5 @@ export async function searchDocumentChunks(
   } catch {
     return [];
   }
-  return searchChunks(chunks, query, topK).map((h) => ({
-    page: h.chunk.page,
-    score: h.score,
-    pattern_ids: h.pattern_ids,
-    text: h.chunk.text.slice(0, 400),
-  }));
+  return searchChunks(chunks, query, topK).map(toSearchResult);
 }

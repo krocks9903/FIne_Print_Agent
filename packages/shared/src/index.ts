@@ -3,7 +3,7 @@
  * Teammates: import from `@fineprint/shared` — do not duplicate these shapes in web/agent.
  */
 
-export const PROMPT_VERSION = "m4.v1" as const;
+export const PROMPT_VERSION = "m4.v3" as const;
 
 export const RISK_TYPES = [
   "early_termination",
@@ -87,6 +87,11 @@ export interface ScanRecord {
   status: ScanStatus;
   model: string;
   prompt_version: string;
+  /**
+   * Hash of the analysis configuration (model, prompt and pipeline versions, settings). A cached
+   * result is reused only for the same content hash, the same key and the same owner.
+   */
+  analysis_key?: string;
   error: string | null;
   content_sha256: string;
   created_at: string;
@@ -104,6 +109,8 @@ export interface ScanDetail {
   document: DocumentRecord;
   findings: FindingRecord[];
   pages?: DocumentPage[];
+  /** Number of pages read. Sent to the browser in place of the page text itself. */
+  page_count?: number;
   /** Pages whose text could not be decoded (broken PDF fonts); never scanned. */
   unreadable_pages?: number[];
 }

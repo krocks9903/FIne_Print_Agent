@@ -7,6 +7,7 @@ import {
   explanationAddsAmount,
   foldTypography,
   pagesForExtraction,
+  PLANNER_PERSONA,
   resetKnowledgeStoreForTests,
   runExtractorAgent,
   runRankerAgent,
@@ -33,7 +34,10 @@ const finding = (quote: string, extra: Partial<RiskFinding> = {}): RiskFinding =
   ...extra,
 });
 
-/** A provider whose model answers each call with the next canned reply. */
+/**
+ * A provider whose model answers each extraction / re-quote call with the next canned reply.
+ * Search-planning calls get "no searches, done" and are not counted in `calls`.
+ */
 function scripted(replies: unknown[]): ProviderClient & { calls: string[] } {
   const calls: string[] = [];
   return {
@@ -44,6 +48,12 @@ function scripted(replies: unknown[]): ProviderClient & { calls: string[] } {
       chat: {
         completions: {
           create: async (req: { messages: Array<{ role: string; content: string }> }) => {
+            if (req.messages[0]?.content === PLANNER_PERSONA) {
+              return {
+                choices: [{ message: { content: JSON.stringify({ thought: "t", queries: [], done: true }) }, finish_reason: "stop" }],
+                usage: { total_tokens: 10 },
+              };
+            }
             calls.push(req.messages.map((m) => m.content).join(" "));
             const reply = replies[Math.min(calls.length - 1, replies.length - 1)];
             return {
@@ -149,7 +159,7 @@ describe("M4 re-quote loop", () => {
       { items: [{ id: 1, quote: "Tenant pays a $99999 early termination fee.", plain_english: "Ending early costs $99999." }] },
     ]);
     const handoff = await runExtractorAgent({ documentId: "d2", scanId: "s2", pages: [HUD_P2], provider });
-    const { findings } = runRankerAgent(handoff);
+    const { findings } = await runRankerAgent(handoff);
     assert.equal(findings.length, 0);
     assert.equal(handoff.dropped_quotes?.length, 1);
   });
@@ -168,14 +178,15 @@ describe("M4 re-quote loop", () => {
 });
 
 describe("M4 retrieval-narrowed extraction (case 10)", () => {
-  it("sends matched pages plus neighbors on long documents, and every page by default", async () => {
+  it("sends matched pages plus neighbors on long documents by default, every page with FINEPRINT_RETRIEVAL=full", async () => {
     resetKnowledgeStoreForTests(await mkdtemp(path.join(os.tmpdir(), "fp-m4-")));
     const filler = "The parties agree to cooperate in good faith on scheduling and communications. ".repeat(6);
     const pages: DocumentPage[] = Array.from({ length: 12 }, (_, i) => ({ page: i + 1, text: filler }));
     pages[6] = { page: 7, text: "A late fee of $40 applies when rent is past due. " + filler };
     const ctx = await runExtractorReasoning("long-doc", pages);
-    assert.equal(pagesForExtraction(ctx, undefined).length, 12);
-    const narrowed = pagesForExtraction(ctx, "retrieved").map((p) => p.page);
+    assert.equal(pagesForExtraction(ctx, "full").length, 12);
+    const narrowed = pagesForExtraction(ctx, undefined).map((p) => p.page);
+    assert.deepEqual(pagesForExtraction(ctx, "retrieved").map((p) => p.page), narrowed);
     assert.ok(narrowed.includes(6) && narrowed.includes(7) && narrowed.includes(8), `got ${narrowed}`);
   });
 

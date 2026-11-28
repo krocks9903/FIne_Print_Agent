@@ -1,0 +1,679 @@
+{
+  "status": "done",
+  "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+  "build": "eval/.baseline-ui",
+  "provider": "nrp",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 96815,
+    "polled_ms": 96875,
+    "serialize_ms": 16.6,
+    "response_bytes": 7583,
+    "findings": 14,
+    "page_count": 30,
+    "stages": {
+      "intake_ms": 4,
+      "mcp_connect_ms": 531,
+      "parse_ms": 885,
+      "planning_retrieval_ms": 6245,
+      "planner_llm_ms": 5910,
+      "extraction_ms": 37548,
+      "extract_llm_ms_sum": 88930,
+      "verification_ms": 29,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": 52054,
+      "ranker_llm_ms_sum": 52001,
+      "after_last_stage_ms": 0,
+      "total_ms": 96815
+    },
+    "calls": [
+      {
+        "kind": "planner",
+        "start": 913,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 2898,
+        "prompt_tokens": 1444,
+        "completion_tokens": 138,
+        "reasoning_tokens": 61,
+        "cached_tokens": null,
+        "total_tokens": 1582,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 3026,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 4992,
+        "prompt_tokens": 1909,
+        "completion_tokens": 130,
+        "reasoning_tokens": 56,
+        "cached_tokens": null,
+        "total_tokens": 2039,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 5130,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 7089,
+        "prompt_tokens": 2421,
+        "completion_tokens": 163,
+        "reasoning_tokens": 83,
+        "cached_tokens": null,
+        "total_tokens": 2584,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 7165,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 12386,
+        "prompt_tokens": 3575,
+        "completion_tokens": 241,
+        "reasoning_tokens": 220,
+        "cached_tokens": null,
+        "total_tokens": 3816,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 7181,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 13933,
+        "prompt_tokens": 2868,
+        "completion_tokens": 310,
+        "reasoning_tokens": 289,
+        "cached_tokens": null,
+        "total_tokens": 3178,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 7169,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 22752,
+        "prompt_tokens": 3157,
+        "completion_tokens": 814,
+        "reasoning_tokens": 712,
+        "cached_tokens": null,
+        "total_tokens": 3971,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 12397,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 24090,
+        "prompt_tokens": 3296,
+        "completion_tokens": 656,
+        "reasoning_tokens": 461,
+        "cached_tokens": null,
+        "total_tokens": 3952,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 13946,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 26113,
+        "prompt_tokens": 2778,
+        "completion_tokens": 730,
+        "reasoning_tokens": 506,
+        "cached_tokens": null,
+        "total_tokens": 3508,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 7176,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 44690,
+        "prompt_tokens": 3426,
+        "completion_tokens": 2415,
+        "reasoning_tokens": 1533,
+        "cached_tokens": null,
+        "total_tokens": 5841,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 44773,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 96774,
+        "prompt_tokens": 1510,
+        "completion_tokens": 3680,
+        "reasoning_tokens": 2874,
+        "cached_tokens": null,
+        "total_tokens": 5190,
+        "finish_reason": "stop"
+      }
+    ],
+    "tokens": {
+      "prompt": 26384,
+      "completion": 9277,
+      "reasoning": 6795,
+      "cached": 0,
+      "total": 35661
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+      },
+      {
+        "t": 4,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 13,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 544,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 898,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 30 pages (through the MCP server)"
+      },
+      {
+        "t": 903,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 2906,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 1: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 2933,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"auto renewal\") → pages 21, 24, 26"
+      },
+      {
+        "t": 2958,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"termination fee\") → pages 2, 8, 13"
+      },
+      {
+        "t": 2987,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"late payment fee\") → pages 16, 17, 24, 28"
+      },
+      {
+        "t": 3002,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"notice period\") → pages 20, 22, 24, 25"
+      },
+      {
+        "t": 4995,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 2: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 5026,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: document_search(document_id, query=\"security deposit\") → pages 17, 18, 21"
+      },
+      {
+        "t": 5060,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 6: document_search(document_id, query=\"price increase\") → pages 2, 16"
+      },
+      {
+        "t": 5086,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 7: document_search(document_id, query=\"liability cap\") → pages 2, 4, 20"
+      },
+      {
+        "t": 5110,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 8: document_search(document_id, query=\"scheduled payment\") → pages 16, 17"
+      },
+      {
+        "t": 7090,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 3: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 7101,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 9: document_search(document_id, query=\"repair costs\") → pages 9, 13, 16, 23"
+      },
+      {
+        "t": 7118,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 10: document_search(document_id, query=\"damage liability\") → pages 20, 21"
+      },
+      {
+        "t": 7130,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 11: document_search(document_id, query=\"utility charges\") → pages 16, 17"
+      },
+      {
+        "t": 7142,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 12: document_search(document_id, query=\"mandatory arbitration\") → pages 17, 20, 21"
+      },
+      {
+        "t": 7145,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 13: extract_structured_findings → Retrieved 30 unique chunks on 16 pages across 12 queries (chosen by the model)."
+      },
+      {
+        "t": 7148,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading 27 of 30 pages: the ones retrieval matched, plus their neighbors"
+      },
+      {
+        "t": 7159,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 1 of 6)"
+      },
+      {
+        "t": 7159,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 2 of 6)"
+      },
+      {
+        "t": 7159,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 3 of 6)"
+      },
+      {
+        "t": 7159,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 4 of 6)"
+      },
+      {
+        "t": 12386,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 1 of 6: proposed 0 risks"
+      },
+      {
+        "t": 12392,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 5 of 6)"
+      },
+      {
+        "t": 13934,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 4 of 6: proposed 0 risks"
+      },
+      {
+        "t": 13942,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 6 of 6)"
+      },
+      {
+        "t": 22753,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 2 of 6: proposed 1 risks"
+      },
+      {
+        "t": 24091,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 5 of 6: proposed 2 risks"
+      },
+      {
+        "t": 26114,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 6 of 6: proposed 2 risks"
+      },
+      {
+        "t": 44691,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 3 of 6: proposed 9 risks"
+      },
+      {
+        "t": 44696,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 14 risks"
+      },
+      {
+        "t": 44701,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 14 quotes against the document"
+      },
+      {
+        "t": 44730,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 14: every quote found in the document"
+      },
+      {
+        "t": 44761,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 14 grounded risks, 13 reasoning steps"
+      },
+      {
+        "t": 44767,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 14 findings: check each explanation against its quote, raise severity where needed, set the order"
+      },
+      {
+        "t": 96777,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 2 explanations did not match their quotes, rewrote 4, raised severity on 1"
+      },
+      {
+        "t": 96815,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 14 risks, raised severity on 1, scan complete"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "liability_shift",
+        "severity": "high",
+        "page": 17,
+        "quote": "ELEPHANT TALK bears the risk of and shall indemnify T-Mobile against high usage, fraud and bed debts/non-payment of its ELEPHANT TALK Customers.",
+        "plain_english": "Elephant Talk must indemnify T‑Mobile for fraud, high usage and any non‑payment by its customers."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "high",
+        "page": 28,
+        "quote": "In case of violation of this article, the Party shall pay to the other Party an equivalent of eighteen (18) months gross salary of the respective employee.",
+        "plain_english": "If the article is violated, the party must pay the other party an amount equal to 18 months of the employee’s gross salary."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 24,
+        "quote": "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided.",
+        "plain_english": "If you fail to give a termination notice, the agreement will automatically renew for another period."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 24,
+        "quote": "The Agreement may be terminated by both Parties with a notification period of *** before the end of the Initial Term of the Agreement.",
+        "plain_english": "Both parties must give a notice of the specified period before the end of the initial term to end the agreement."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 17,
+        "quote": "Invoices not paid within the time limit set down in article 9.2.4 shall bear interest (“enkelvoudig”) on a daily basis at the rate of the legal commercial interest rate (“wettelijke handelsrente”) plus 1 % until full payment is received by T-Mobile whether before or after judgment.",
+        "plain_english": "If Elephant Talk pays late, it will be charged daily interest at the legal rate plus 1 %."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 17,
+        "quote": "ELEPHANT TALK will be accountable for and shall pay all generated traffic by ELEPHANT TALK Customers -including traffic generated via stolen or lost SIM cards - to T-Mobile",
+        "plain_english": "Elephant Talk must pay for all traffic its customers generate, even if the SIM cards are stolen or lost."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "ELEPHANT TALK shall pay T-Mobile the total amount of *** -as specified in Appendix 2, as a contribution for upfront (network related) developments costs of the Hosting Services, including *** services, as described in Appendix 1.",
+        "plain_english": "Elephant Talk must pay a lump‑sum amount for upfront network development costs."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "The second installment of *** shall be charged to ELEPHANT TALK right after signing of the Agreement and shall be paid by ELEPHANT TALK within fifteen (15) Calendar Days of the invoice date.",
+        "plain_english": "Elephant Talk must pay the second installment within 15 days of the invoice."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "The prices to be paid by ELEPHANT TALK to T-Mobile for the Hosting Services rendered are stated in Appendix 2.",
+        "plain_english": "Elephant Talk must pay the service prices listed in Appendix 2."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "ELEPHANT TALK shall be fully responsible for timely payment of the appropriate price(s) established under article 9.1.2 for the Hosting Services used.",
+        "plain_english": "Elephant Talk must pay the hosting service fees as they become due."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 9,
+        "quote": "ELEPHANT TALK shall purchase the Hosting Services from T-Mobile as an independent contractor.",
+        "plain_english": "Elephant Talk must buy the hosting services from T‑Mobile, meaning it will have to pay for them."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "T-Mobile will send the following invoices for: a) network hosting services***; a) costs of authorized lawful intercept (to the extent provided for under Appendix 5); b) costs for other services agreed upon.",
+        "plain_english": "Elephant Talk will receive invoices for network hosting services, authorized lawful intercept costs, and other agreed services."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 17,
+        "quote": "ELEPHANT TALK shall pay all invoices no later than *** after the invoice date.",
+        "plain_english": "Elephant Talk must pay each invoice by the specified number of days after the invoice date."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 28,
+        "quote": "Each Party shall bear its own costs and expenses including the fees of its professional advisors in relation to the preparation, execution and carrying into effect of this Agreement and all other documents related to it.",
+        "plain_english": "Each party must cover its own costs and the fees of its own advisors for preparing and executing the agreement."
+      }
+    ]
+  },
+  "warm": {
+    "tag": "warm",
+    "status": "done",
+    "error": null,
+    "wall_ms": 1035,
+    "polled_ms": 1112,
+    "serialize_ms": 16.2,
+    "response_bytes": 7583,
+    "findings": 14,
+    "page_count": 30,
+    "stages": {
+      "intake_ms": 1035,
+      "mcp_connect_ms": null,
+      "parse_ms": null,
+      "planning_retrieval_ms": null,
+      "planner_llm_ms": 0,
+      "extraction_ms": null,
+      "extract_llm_ms_sum": 0,
+      "verification_ms": null,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": null,
+      "ranker_llm_ms_sum": 0,
+      "after_last_stage_ms": null,
+      "total_ms": 1035
+    },
+    "calls": [],
+    "tokens": {
+      "prompt": 0,
+      "completion": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+      },
+      {
+        "t": 591,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 1035,
+        "agent": "intake",
+        "type": "finish",
+        "message": "Seen this exact file before: reused 14 saved findings"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "liability_shift",
+        "severity": "high",
+        "page": 17,
+        "quote": "ELEPHANT TALK bears the risk of and shall indemnify T-Mobile against high usage, fraud and bed debts/non-payment of its ELEPHANT TALK Customers.",
+        "plain_english": "Elephant Talk must indemnify T‑Mobile for fraud, high usage and any non‑payment by its customers."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "high",
+        "page": 28,
+        "quote": "In case of violation of this article, the Party shall pay to the other Party an equivalent of eighteen (18) months gross salary of the respective employee.",
+        "plain_english": "If the article is violated, the party must pay the other party an amount equal to 18 months of the employee’s gross salary."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 24,
+        "quote": "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided.",
+        "plain_english": "If you fail to give a termination notice, the agreement will automatically renew for another period."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 24,
+        "quote": "The Agreement may be terminated by both Parties with a notification period of *** before the end of the Initial Term of the Agreement.",
+        "plain_english": "Both parties must give a notice of the specified period before the end of the initial term to end the agreement."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 17,
+        "quote": "Invoices not paid within the time limit set down in article 9.2.4 shall bear interest (“enkelvoudig”) on a daily basis at the rate of the legal commercial interest rate (“wettelijke handelsrente”) plus 1 % until full payment is received by T-Mobile whether before or after judgment.",
+        "plain_english": "If Elephant Talk pays late, it will be charged daily interest at the legal rate plus 1 %."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 17,
+        "quote": "ELEPHANT TALK will be accountable for and shall pay all generated traffic by ELEPHANT TALK Customers -including traffic generated via stolen or lost SIM cards - to T-Mobile",
+        "plain_english": "Elephant Talk must pay for all traffic its customers generate, even if the SIM cards are stolen or lost."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "ELEPHANT TALK shall pay T-Mobile the total amount of *** -as specified in Appendix 2, as a contribution for upfront (network related) developments costs of the Hosting Services, including *** services, as described in Appendix 1.",
+        "plain_english": "Elephant Talk must pay a lump‑sum amount for upfront network development costs."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "The second installment of *** shall be charged to ELEPHANT TALK right after signing of the Agreement and shall be paid by ELEPHANT TALK within fifteen (15) Calendar Days of the invoice date.",
+        "plain_english": "Elephant Talk must pay the second installment within 15 days of the invoice."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "The prices to be paid by ELEPHANT TALK to T-Mobile for the Hosting Services rendered are stated in Appendix 2.",
+        "plain_english": "Elephant Talk must pay the service prices listed in Appendix 2."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "ELEPHANT TALK shall be fully responsible for timely payment of the appropriate price(s) established under article 9.1.2 for the Hosting Services used.",
+        "plain_english": "Elephant Talk must pay the hosting service fees as they become due."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 9,
+        "quote": "ELEPHANT TALK shall purchase the Hosting Services from T-Mobile as an independent contractor.",
+        "plain_english": "Elephant Talk must buy the hosting services from T‑Mobile, meaning it will have to pay for them."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "T-Mobile will send the following invoices for: a) network hosting services***; a) costs of authorized lawful intercept (to the extent provided for under Appendix 5); b) costs for other services agreed upon.",
+        "plain_english": "Elephant Talk will receive invoices for network hosting services, authorized lawful intercept costs, and other agreed services."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 17,
+        "quote": "ELEPHANT TALK shall pay all invoices no later than *** after the invoice date.",
+        "plain_english": "Elephant Talk must pay each invoice by the specified number of days after the invoice date."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 28,
+        "quote": "Each Party shall bear its own costs and expenses including the fees of its professional advisors in relation to the preparation, execution and carrying into effect of this Agreement and all other documents related to it.",
+        "plain_english": "Each party must cover its own costs and the fees of its own advisors for preparing and executing the agreement."
+      }
+    ]
+  }
+}

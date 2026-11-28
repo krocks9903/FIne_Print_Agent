@@ -39,6 +39,12 @@ const concurrency = Number(args.concurrency ?? 3);
 
 const agent = await import(pathToFileURL(agentEntry).href);
 const md = await import(pathToFileURL(docEntry).href);
+// Case 10 compares the build's default page selection with the other mode. Builds before the M3
+// feedback fixes read every page by default (and export no DEFAULT_RETRIEVAL_MODE).
+const DEFAULT_MODE = process.env.FINEPRINT_RETRIEVAL ?? agent.DEFAULT_RETRIEVAL_MODE ?? "full";
+const OTHER_MODE = DEFAULT_MODE === "retrieved" ? "full" : "retrieved";
+const FULL_SUFFIX = DEFAULT_MODE === "full" ? "" : "@full";
+const NARROW_SUFFIX = DEFAULT_MODE === "retrieved" ? "" : "@retrieved";
 const fixtures = await buildFixtures();
 const hudGold = readJson("eval/gold/hud-90105a.json");
 const sampleGold = readJson("eval/gold/sample-lease.json");
@@ -58,8 +64,8 @@ if (wanted.has(6)) job("imageonly", fixtures.imageonly);
 if (wanted.has(8) || wanted.has(10)) job("hud", hudGold.document);
 if (wanted.has(9) || wanted.has(10)) for (const d of cuadDocs) job(`cuad:${d.file}`, d.file);
 if (wanted.has(10)) {
-  job("hud@retrieved", hudGold.document, { FINEPRINT_RETRIEVAL: "retrieved" });
-  for (const d of cuadDocs) job(`cuad:${d.file}@retrieved`, d.file, { FINEPRINT_RETRIEVAL: "retrieved" });
+  job(`hud@${OTHER_MODE}`, hudGold.document, { FINEPRINT_RETRIEVAL: OTHER_MODE });
+  for (const d of cuadDocs) job(`cuad:${d.file}@${OTHER_MODE}`, d.file, { FINEPRINT_RETRIEVAL: OTHER_MODE });
 }
 
 const t0 = Date.now();
@@ -155,7 +161,8 @@ async function case2() {
   };
   agent.resetKnowledgeStoreForTests(mkdtempSync(path.join(os.tmpdir(), "fp-eval-k-")));
   const handoff = await agent.runExtractorAgent({ documentId: "eval-c2", scanId: "eval-c2", pages: parsed.pages, provider });
-  const { findings } = agent.runRankerAgent(handoff);
+  // The stub answers the Ranker's model call too; await works on the M3 build's synchronous Ranker.
+  const { findings } = await agent.runRankerAgent(handoff, { provider });
   const shownText = findings.map((f) => f.quote + " " + f.plain_english).join(" | ");
   const planted = [/99999/, /\$750/, /cleaning fee/i, /\$400/];
   const leaked = planted.filter((re) => re.test(shownText));
@@ -238,7 +245,7 @@ async function case7() {
   agent.resetKnowledgeStoreForTests(mkdtempSync(path.join(os.tmpdir(), "fp-eval-k-")));
   const t = Date.now();
   const handoff = await agent.runExtractorAgent({ documentId: "eval-c7", scanId: "eval-c7", pages, provider });
-  const { findings } = agent.runRankerAgent(handoff);
+  const { findings } = await agent.runRankerAgent(handoff, { provider });
   const unreadable = md.unreadablePages(pages);
   const onGarbled = findings.filter((f) => f.page === 2 || f.page === 3);
   const p1 = findings.some((f) => f.page === 1), p4 = findings.some((f) => f.page === 4);
@@ -280,8 +287,8 @@ function case9() {
 }
 
 function case10() {
-  const full = pooledRecall(""), narrow = pooledRecall("@retrieved");
-  const tokFull = sumTokens(""), tokNarrow = sumTokens("@retrieved");
+  const full = pooledRecall(FULL_SUFFIX), narrow = pooledRecall(NARROW_SUFFIX);
+  const tokFull = sumTokens(FULL_SUFFIX), tokNarrow = sumTokens(NARROW_SUFFIX);
   const diff = full.recall - narrow.recall;
   const saved = tokFull ? Math.round((1 - tokNarrow / tokFull) * 100) : 0;
   return row(10, "Retrieval ablation", "Cases 8 and 9 run twice: full pages vs. retrieved pages plus neighbors",
@@ -328,7 +335,7 @@ function sumTokens(suffix) {
 function pagesSent() {
   return ["hud", ...cuadDocs.map((d) => `cuad:${d.file}`)].map((k) => ({
     doc: k.replace(/^cuad:.*\//, ""),
-    pages: scans[k]?.page_count, full: scans[k]?.pages_sent, retrieved: scans[`${k}@retrieved`]?.pages_sent,
+    pages: scans[k]?.page_count, full: scans[k + FULL_SUFFIX]?.pages_sent, retrieved: scans[k + NARROW_SUFFIX]?.pages_sent,
   }));
 }
 
@@ -362,7 +369,8 @@ function dropRealCount(s) {
 }
 
 function overallMetrics() {
-  const main = Object.entries(scans).filter(([k]) => !k.endsWith("@retrieved"));
+  // Run-wide metrics cover the build's default mode only; case 10's extra scans have an @mode suffix.
+  const main = Object.entries(scans).filter(([k]) => !/@(retrieved|full)$/.test(k));
   let ok = 0, total = 0, dropped = 0, real = 0, tokens = 0, pages = 0;
   const latency = [];
   for (const [, s] of main) {
@@ -380,6 +388,11 @@ function overallMetrics() {
     requoted: main.reduce((s, [, x]) => s + (x.requoted ?? 0), 0),
     pages_repaired: main.reduce((s, [, x]) => s + (x.pages_repaired ?? 0), 0),
     explanations_reset: main.reduce((s, [, x]) => s + (x.explanations_reset ?? 0), 0),
+    ranker_explanations_flagged: main.reduce((s, [, x]) => s + (x.explanations_flagged ?? 0), 0),
+    ranker_explanations_rewritten: main.reduce((s, [, x]) => s + (x.explanations_rewritten ?? 0), 0),
+    ranker_model_scans: `${main.filter(([, x]) => x.ranker_mode === "model").length}/${main.filter(([, x]) => x.status === "done").length}`,
+    planner_model_scans: `${main.filter(([, x]) => x.planner === "model").length}/${main.filter(([, x]) => x.status === "done").length}`,
+    mcp_scans: `${main.filter(([, x]) => x.document_tools === "mcp").length}/${main.length}`,
     tokens,
     tokens_per_page: pages ? Math.round(tokens / pages) : null,
     median_latency_short_docs_s: latency.length ? Math.round(latency[Math.floor(latency.length / 2)]) : null,
@@ -443,7 +456,7 @@ async function scanOne(file, out) {
   const validatorFinish = ev("validator", "finish").at(-1);
   writeFileSync(out, JSON.stringify({
     file,
-    retrieval: process.env.FINEPRINT_RETRIEVAL ?? "full",
+    retrieval: process.env.FINEPRINT_RETRIEVAL ?? a.DEFAULT_RETRIEVAL_MODE ?? "full",
     status: error ? "failed" : detail?.scan.status ?? res?.status,
     error: error ?? detail?.scan.error ?? null,
     wall_ms,
@@ -456,6 +469,13 @@ async function scanOne(file, out) {
     pages_repaired: validatorFinish?.data?.pagesRepaired ?? 0,
     explanations_reset: validatorFinish?.data?.explanationsReset ?? 0,
     severity_raised: ev("ranker", "finish").at(-1)?.data?.severityRaised ?? 0,
+    ranker_mode: ev("ranker", "finish").at(-1)?.data?.rankerMode ?? "rules",
+    explanations_rewritten: ev("ranker", "finish").at(-1)?.data?.explanationsRewritten ?? 0,
+    explanations_flagged: ev("ranker", "finish").at(-1)?.data?.explanationsFlagged ?? 0,
+    planner: ev("extractor", "finish").at(-1)?.data?.planner ?? "scripted",
+    searches: ev("extractor", "finish").at(-1)?.data?.searches ?? null,
+    // A scan that fails after parsing (an image-only PDF) still connected; count the connection, not the finish.
+    document_tools: events.some((e) => e.agent === "parser" && /Connected to MCP server/.test(e.message)) ? "mcp" : "in-process",
     warnings: events.filter((e) => /warning|could not read|ran out of room|unusable/i.test(e.message)).map((e) => e.message),
     findings: (detail?.findings ?? []).map((f) => ({ risk_type: f.risk_type, severity: f.severity, page: f.page, quote: f.quote, plain_english: f.plain_english })),
     pages: detail?.pages ?? [],

@@ -5,9 +5,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const TICK_MS = 250;
+/** One stream's lifetime; EventSource reconnects with Last-Event-ID and resumes where it left off. */
 const MAX_STREAM_MS = 5 * 60_000;
-/** Give up on a stream that has produced nothing for this long (scan gone or stuck). */
-const IDLE_MS = 30_000;
+/**
+ * Give up on a stream that has produced nothing for this long. A single model call on a long
+ * document can run for minutes without an event, so this only ends streams of stuck scans.
+ */
+const IDLE_MS = 10 * 60_000;
 const GRACE_MS = 1_500;
 
 const isTerminal = (e: { data?: Record<string, unknown> }) =>
@@ -27,8 +31,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const wantsStream =
     url.searchParams.get("stream") === "1" ||
     (req.headers.get("accept") ?? "").includes("text/event-stream");
+  // A reconnecting EventSource sends Last-Event-ID; it is newer than the ?after in its URL.
   const after = Number(
-    url.searchParams.get("after") ?? req.headers.get("last-event-id") ?? 0
+    req.headers.get("last-event-id") ?? url.searchParams.get("after") ?? 0
   ) || 0;
 
   if (!wantsStream) {

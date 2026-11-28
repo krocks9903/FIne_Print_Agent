@@ -1,0 +1,300 @@
+{
+  "status": "done",
+  "file": "apps/web/public/sample-lease.pdf",
+  "build": "packages",
+  "provider": "nrp",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 68448,
+    "polled_ms": 68489,
+    "serialize_ms": 8.6,
+    "response_bytes": 5125,
+    "findings": 10,
+    "page_count": 3,
+    "stages": {
+      "intake_ms": 4,
+      "mcp_connect_ms": 508,
+      "parse_ms": 596,
+      "planning_retrieval_ms": 2331,
+      "planner_llm_ms": 2291,
+      "extraction_ms": 33604,
+      "extract_llm_ms_sum": 33591,
+      "verification_ms": 8,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": 31891,
+      "ranker_llm_ms_sum": 57680,
+      "after_last_stage_ms": 0,
+      "total_ms": 68448
+    },
+    "calls": [
+      {
+        "kind": "planner",
+        "start": 619,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 2910,
+        "prompt_tokens": 629,
+        "completion_tokens": 112,
+        "reasoning_tokens": 35,
+        "cached_tokens": null,
+        "total_tokens": 741,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 2951,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 36542,
+        "prompt_tokens": 1269,
+        "completion_tokens": 1560,
+        "reasoning_tokens": 763,
+        "cached_tokens": null,
+        "total_tokens": 2829,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 36564,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 62376,
+        "prompt_tokens": 734,
+        "completion_tokens": 893,
+        "reasoning_tokens": 752,
+        "cached_tokens": null,
+        "total_tokens": 1627,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 36564,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 68432,
+        "prompt_tokens": 764,
+        "completion_tokens": 1118,
+        "reasoning_tokens": 977,
+        "cached_tokens": null,
+        "total_tokens": 1882,
+        "finish_reason": "stop"
+      }
+    ],
+    "tokens": {
+      "prompt": 3396,
+      "completion": 3683,
+      "reasoning": 2527,
+      "cached": 0,
+      "total": 7079
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received sample-lease.pdf"
+      },
+      {
+        "t": 4,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 11,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 519,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 607,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 3 pages (through the MCP server)"
+      },
+      {
+        "t": 613,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 2912,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 1: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 2920,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"late fee\") → pages 1, 2, 3"
+      },
+      {
+        "t": 2926,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"rent increase\") → pages 1, 2, 3"
+      },
+      {
+        "t": 2933,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"security deposit\") → pages 1, 2, 3"
+      },
+      {
+        "t": 2939,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"auto renewal notice\") → pages 1, 2, 3"
+      },
+      {
+        "t": 2942,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 4 queries (chosen by the model)."
+      },
+      {
+        "t": 2944,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading all 3 pages (short document)"
+      },
+      {
+        "t": 2948,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 1 of 1)"
+      },
+      {
+        "t": 36544,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 1 of 1: proposed 10 risks"
+      },
+      {
+        "t": 36548,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 10 risks"
+      },
+      {
+        "t": 36550,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 10 quotes against the document"
+      },
+      {
+        "t": 36557,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 10 verified risks (re-quote pass may add more)"
+      },
+      {
+        "t": 36558,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 10 findings in 2 parallel batches: check each explanation against its quote, raise severity where needed, set the o"
+      },
+      {
+        "t": 36558,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 10: every quote found in the document"
+      },
+      {
+        "t": 68434,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 0 explanations did not match their quotes, rewrote 0, raised severity on 5"
+      },
+      {
+        "t": 68448,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 10 risks, raised severity on 5, scan complete"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "liability_shift",
+        "severity": "critical",
+        "page": 3,
+        "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+        "plain_english": "You are responsible for all appliance and plumbing repairs at your own cost."
+      },
+      {
+        "risk_type": "mandatory_arbitration",
+        "severity": "critical",
+        "page": 3,
+        "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+        "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 2,
+        "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+        "plain_english": "The lease will automatically renew each year unless you give 60 days written notice before the term ends."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 2,
+        "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+        "plain_english": "If you end the lease early, you must pay a fee equal to two months’ rent."
+      },
+      {
+        "risk_type": "deposit_forfeiture",
+        "severity": "high",
+        "page": 2,
+        "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+        "plain_english": "If you leave without giving proper notice, you lose the entire security deposit."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 3,
+        "quote": "Move-out inspection must be requested at least 10 business days before the lease ends.",
+        "plain_english": "You must request a move‑out inspection at least 10 business days before the lease ends."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 1,
+        "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+        "plain_english": "If rent is more than five days late, you will be charged a $75 fee plus 18% annual interest."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 1,
+        "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+        "plain_english": "Each bounced check will cost you an additional $40."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 1,
+        "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+        "plain_english": "You must pay $1,850 in rent each month on the first day of the month."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 2,
+        "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+        "plain_english": "You must provide a $2,500 security deposit before moving in."
+      }
+    ]
+  },
+  "warm": null
+}

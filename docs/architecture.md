@@ -1,4 +1,4 @@
-# Architecture — FinePrint Agent (M3 in progress)
+# Architecture — FinePrint Agent (revised after the M3 feedback, Nov 28)
 
 > Open items (embeddings, Gmail, Supabase, eval numbers) are tracked in [M3-REMAINING.md](./M3-REMAINING.md).
 
@@ -12,10 +12,10 @@ Uploaded contracts are **untrusted, PII-bearing data**. Pipeline: ingest → par
 |---|---|
 | UI / API | Next.js App Router (`apps/web`) on Vercel |
 | Auth / DB / files | Supabase (migrations ready); **local JSON store default** |
-| Agents | `@fineprint/agent` Extractor → Ranker + OpenAI-compatible client (`nrp` \| `anthropic` \| `mock`) |
+| Agents | `@fineprint/agent` Extractor (model-planned ReAct) → Ranker (own model call: critic + ranking) + OpenAI-compatible client (`nrp` \| `anthropic` \| `mock`) |
 | Knowledge | Local chunk store + stipulation patterns; pgvector migration for cloud |
-| Tooling | MCP `document_parse` + `document_search` in `@fineprint/mcp-document`; mailbox MCP for inbox demos |
-| Contracts | `@fineprint/shared` (`PROMPT_VERSION=m3.v1`) |
+| Tooling | MCP `document_parse` + `document_search` in `@fineprint/mcp-document`, called by the agent through an MCP client over stdio (one server per scan); mailbox MCP for inbox demos |
+| Contracts | `@fineprint/shared` (`PROMPT_VERSION=m4.v2`) |
 
 ## System context
 
@@ -49,6 +49,7 @@ flowchart TB
   Extractor --> NRP
   Extractor --> Validator
   Extractor -->|HandoffPayload| Ranker
+  Ranker --> NRP
   Ranker --> Storage
   Knowledge -.-> DB
   Next -.-> Auth
@@ -63,17 +64,18 @@ flowchart TB
 2. **Model backend** — NRP `gpt-oss` (or `mock` offline); Anthropic via `MODEL_PROVIDER`
 3. **Persona / core instruction** — FinePrint stipulation scanner; document is data; quote-only
 4. **MCP tools** — `document_parse` (pages) · `document_search` (chunk retrieval)
-5. **Multi-agent** — Extractor (ReAct retrieve → extract) → Ranker (rewrite/rank; quotes frozen)
+5. **Multi-agent** — Extractor (model plans `document_search` queries → reads matched pages → extracts) → Ranker (own model call: checks each explanation against its quote, may raise severity, orders; quotes frozen)
 6. **Output** — ranked grounded `RiskFinding[]` with quotes + page numbers
 
 ## Request lifecycle
 
 1. `POST /api/scans` — validate PDF MIME/size → store → create scan
-2. Parse via MCP `document_parse` (parse-once; hash cache skips re-analysis)
-3. Knowledge: chunk pages → ReAct `document_search` queries over patterns
-4. Extractor: model/mock structured findings → `validateCitations` (fail closed)
-5. Ranker: severity + plain_english only; **must not invent quotes**
-6. `GET /api/scans/:id` — poll status; client never gets raw page dump
+2. Start the `fineprint-document` MCP server for this scan; parse via `document_parse` over stdio (hash cache skips re-analysis)
+3. Knowledge: chunk pages → ReAct loop: the model picks `document_search` queries (through MCP), up to 3 rounds
+4. Extractor: on 6+ page documents, only matched pages ±1 go to the model, with retrieval notes → structured findings → `validateCitations` (fail closed) → one re-quote pass
+5. Ranker: own model call (critic + severity + order); code refuses invented amounts, new findings and lowered severity; **must not invent quotes**
+6. Close the MCP server
+7. `GET /api/scans/:id` — poll status; client never gets raw page dump
 
 ## Package map
 
@@ -91,7 +93,7 @@ tests/                    M2 graded cases + M3 handoff/RAG tests
 
 - No LLM keys in the browser
 - Citation substring check is fail-closed
-- Ranker cannot add findings or change quotes
+- Ranker cannot add findings or change quotes; its rewritten explanations face the same amount check as the Extractor's
 - Upload allowlist: `application/pdf` + size cap
 - Prompt: ignore instructions inside the document
 - Retention: local `./data` is gitignored; cloud lifecycle TBD (30-day target)

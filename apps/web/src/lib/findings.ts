@@ -32,6 +32,9 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
 /** Highest first. */
 export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"];
 
+export const AI_DISCLAIMER =
+  "FinePrint uses artificial intelligence to identify and explain potential contract risks. AI-generated analysis may be incomplete or inaccurate and does not constitute legal advice. Always verify findings against your original agreement. Consult a qualified legal professional when necessary.";
+
 export const CHECKED_FOR =
   "late fees, deposits, renewals, termination, notice windows, liability, arbitration, hidden fees";
 
@@ -109,10 +112,10 @@ export function buildSummaryText(detail: ScanDetail): string {
   ];
   items.forEach((f, i) => {
     lines.push(
-      `${i + 1}. [${SEVERITY_LABELS[f.severity]}] ${RISK_LABELS[f.risk_type]} (page ${f.page}): ${f.plain_english}`
+      `${i + 1}. [${SEVERITY_LABELS[f.severity]}] ${RISK_LABELS[f.risk_type]} (page ${f.page}): ${f.plain_english} (AI-generated explanation)`
     );
     if (f.values.length) lines.push(`   Key terms: ${f.values.map((v) => v.text).join(", ")}`);
-    lines.push(`   Quote: "${f.quote}"`);
+    lines.push(`   Verified quote: "${f.quote}"`);
   });
   const deadlines = deadlinesFor(items);
   if (deadlines.length) {
@@ -126,10 +129,7 @@ export function buildSummaryText(detail: ScanDetail): string {
       `Not scanned: page${skipped.length === 1 ? "" : "s"} ${formatPageRanges(skipped)} could not be read (the PDF's fonts can't be decoded). Read ${skipped.length === 1 ? "it" : "them"} yourself.`
     );
   }
-  lines.push(
-    "",
-    "FinePrint only flags clauses it can quote. It may miss things, and it's not legal advice."
-  );
+  lines.push("", AI_DISCLAIMER);
   return lines.join("\n");
 }
 

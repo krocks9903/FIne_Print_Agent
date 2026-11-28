@@ -18,6 +18,7 @@ export async function GET(
   const { pages, ...rest } = detail;
   return NextResponse.json({
     ...rest,
+    page_count: pages?.length ?? 0,
     unreadable_pages: pages ? unreadablePages(pages) : [],
   });
 }

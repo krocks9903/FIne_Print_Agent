@@ -1,18 +1,24 @@
+import type { ScanDetail } from "@fineprint/shared";
 import type { DeadlineItem } from "@/lib/deadlines";
 import type { ViewFinding } from "@/lib/findings";
-import type { PageRef } from "@/lib/nav";
+import type { ContractFacts } from "@/lib/scenarios";
+import type { ViewId } from "../app/nav";
 
-export interface ViewProps {
-  scanId: string;
-  /** content_sha256 of the document; keeps calendar events per document. */
-  docHash: string;
-  fileName: string;
-  noun: "lease" | "contract";
+/** Everything an analysis page needs. Built once per analysis; switching pages never re-analyzes. */
+export interface AnalysisContext {
+  detail: ScanDetail;
   findings: ViewFinding[];
   deadlines: DeadlineItem[];
-  cacheHit: boolean;
-  /** Pages that could not be read, so were not scanned. */
+  facts: ContractFacts;
+  fileName: string;
+  noun: "lease" | "contract";
+  pageCount: number | null;
   unreadable: number[];
-  onOpen: (ref: PageRef) => void;
-  onView: (view: import("../NavIcons").ViewId) => void;
+  /** Object URL of the PDF in this browser, when available. */
+  fileUrl: string | null;
+  attachFile: (file: File) => Promise<boolean>;
+  /** Open Contract Review on this finding. */
+  openFinding: (findingId: string) => void;
+  goto: (view: ViewId) => void;
+  onAbout: () => void;
 }

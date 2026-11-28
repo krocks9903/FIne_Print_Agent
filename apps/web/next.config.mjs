@@ -9,13 +9,16 @@ nextEnv.loadEnvConfig(rootDir);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A second dev server (e.g. a preview on another port) needs its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   transpilePackages: [
     "@fineprint/shared",
     "@fineprint/agent",
     "@fineprint/mcp-document",
     "@fineprint/mcp-mailbox",
   ],
-  serverExternalPackages: ["pdfjs-dist"],
+  // pdfkit (PDF reports) reads its font-metric files from its own folder, so it must not be bundled.
+  serverExternalPackages: ["pdfjs-dist", "@modelcontextprotocol/sdk", "pdfkit"],
 };
 
 export default nextConfig;

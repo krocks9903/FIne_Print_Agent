@@ -1,17 +1,20 @@
 /**
- * M3 Agent 1 — Extractor
- * Retrieves stipulation-like chunks (ReAct), extracts candidate findings, does NOT invent quotes.
- * Its output passes the citation validator before it is handed to the Ranker.
+ * Agent 1 — Extractor
+ * Plans and runs searches over the document (ReAct, model-chosen queries through the MCP
+ * document_search tool), reads the pages retrieval selected, extracts candidate findings, and does
+ * NOT invent quotes. Its output passes the citation validator before it is handed to the Ranker.
  */
 
-import { PROMPT_VERSION, type HandoffPayload } from "@fineprint/shared";
+import { PROMPT_VERSION, type HandoffFinding, type HandoffPayload } from "@fineprint/shared";
 import type { DocumentPage } from "@fineprint/shared";
+import type { DocumentTools } from "./documentTools.js";
 import { NOOP_EMITTER, type ScanEmitter } from "./events.js";
 import { extractRisksWithModel, requoteWithModel } from "./persona.js";
 import type { ProviderClient } from "./provider.js";
 import {
   pagesForExtraction,
   patternHitsForQuote,
+  retrievalNotes,
   runExtractorReasoning,
 } from "./reasoning.js";
 import { validateCitationsDetailed } from "./validator.js";
@@ -25,6 +28,14 @@ export async function runExtractorAgent(input: {
   pages: DocumentPage[];
   provider: ProviderClient;
   events?: ScanEmitter;
+  /** document_search goes through these (the MCP server in a real scan); default in-process. */
+  tools?: DocumentTools;
+  /**
+   * Called once with the findings that passed the first citation check, before the re-quote pass
+   * runs. They are final: the re-quote pass only adds findings, it never changes these. The
+   * orchestrator uses this to start the Ranker on them while re-quoting continues.
+   */
+  onVerified?: (findings: HandoffFinding[]) => void;
 }): Promise<HandoffPayload> {
   const events = input.events ?? NOOP_EMITTER;
   const { provider } = input;
@@ -33,34 +44,26 @@ export async function runExtractorAgent(input: {
     provider: provider.name,
     model: provider.model,
   });
-  const ctx = await runExtractorReasoning(input.documentId, input.pages);
-  // Messages carry only our own queries and page numbers; chunk text stays in data (not in the public feed).
-  for (const [i, step] of ctx.reasoning_trace.entries()) {
-    // Search steps list their pages; the final synthesis step has none and reports its own summary.
-    const where = !step.pages
-      ? step.observation
-      : step.pages.length
-        ? `pages ${step.pages.join(", ")}`
-        : "no matches";
-    await events.emit("extractor", "progress", `Step ${i + 1}: ${step.action} → ${where}`, {
-      step: i + 1,
-      hits: step.pages?.length ?? 0,
-      thought: step.thought,
-      observation: step.observation,
-    });
-  }
+  // Each step is emitted live as it runs. Messages carry only queries and page numbers; chunk text
+  // stays in event data (not in the public feed).
+  const ctx = await runExtractorReasoning(input.documentId, input.pages, {
+    provider,
+    tools: input.tools,
+    events,
+  });
 
   const pages = pagesForExtraction(ctx);
-  if (pages.length < input.pages.length) {
-    await events.emit(
-      "extractor",
-      "progress",
-      `Reading ${pages.length} of ${input.pages.length} pages: the ones retrieval matched, plus their neighbors`,
-      { pagesSent: pages.length, pageCount: input.pages.length }
-    );
-  }
+  await events.emit(
+    "extractor",
+    "progress",
+    pages.length < input.pages.length
+      ? `Reading ${pages.length} of ${input.pages.length} pages: the ones retrieval matched, plus their neighbors`
+      : `Reading all ${input.pages.length} page${input.pages.length === 1 ? "" : "s"}` +
+          (input.pages.length < 6 ? " (short document)" : ""),
+    { pagesSent: pages.length, pageCount: input.pages.length }
+  );
   const extractStart = Date.now();
-  const { output, model } = await extractRisksWithModel(provider, pages, events);
+  const { output, model } = await extractRisksWithModel(provider, pages, events, retrievalNotes(ctx));
   await events.emit(
     "extractor",
     "finish",
@@ -71,6 +74,8 @@ export async function runExtractorAgent(input: {
       latencyMs: Date.now() - extractStart,
       proposed: output.findings.length,
       pagesSent: pages.length,
+      planner: ctx.planner,
+      searches: ctx.queries.length,
     }
   );
 
@@ -90,6 +95,12 @@ export async function runExtractorAgent(input: {
       droppedQuote: d,
     });
   }
+  const toHandoff = (f: (typeof kept)[number]): HandoffFinding => ({
+    ...f,
+    grounded: true as const,
+    pattern_hits: patternHitsForQuote(f.quote, ctx.hits),
+  });
+  input.onVerified?.(first.kept.map(toHandoff));
 
   // One re-quote pass: refused findings go back to the model with their page, and whatever it
   // returns faces the same citation check. Nothing unverified reaches the Ranker either way.
@@ -143,7 +154,16 @@ export async function runExtractorAgent(input: {
     dropped.length
       ? `Kept ${kept.length}, threw out ${dropped.length} I couldn't find in the document`
       : `Kept all ${kept.length}: every quote found in the document`,
-    { kept: kept.length, dropped: dropped.length, droppedQuotes: dropped, requoted, explanationsReset, pagesRepaired }
+    {
+      kept: kept.length,
+      dropped: dropped.length,
+      droppedQuotes: dropped,
+      requoted,
+      explanationsReset,
+      pagesRepaired,
+      // Page numbers only (no text), so the progress screen can say where verified quotes are.
+      keptPages: [...new Set(kept.map((f) => f.page))].sort((a, b) => a - b),
+    }
   );
 
   return {
@@ -154,10 +174,6 @@ export async function runExtractorAgent(input: {
     reasoning_trace: ctx.reasoning_trace,
     proposed_count: output.findings.length,
     dropped_quotes: dropped,
-    findings: kept.map((f) => ({
-      ...f,
-      grounded: true as const,
-      pattern_hits: patternHitsForQuote(f.quote, ctx.hits),
-    })),
+    findings: kept.map(toHandoff),
   };
 }

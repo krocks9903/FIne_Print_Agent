@@ -1,17 +1,6 @@
 "use client";
 
-
-import { type ViewId } from "./NavIcons";
-
-export const NAV_ITEMS: Array<{ id: ViewId; label: string }> = [
-  { id: "results", label: "Overview" },
-  { id: "summary", label: "Summary" },
-  { id: "terms", label: "Key Terms" },
-  { id: "costs", label: "Costs & Fees" },
-  { id: "clauses", label: "Clauses" },
-  { id: "map", label: "Document" },
-  { id: "sources", label: "Sources" },
-];
+import { PRIMARY_NAV, TOOL_NAV, type ViewId } from "./app/nav";
 
 interface Props {
   view: ViewId;
@@ -20,31 +9,29 @@ interface Props {
 
 /** Left nav on desktop; becomes a horizontal tab bar under 900px (CSS only). */
 export function Sidebar({ view, onView }: Props) {
+  const item = ({ id, label }: { id: ViewId; label: string }) => (
+    <li key={id}>
+      <button
+        type="button"
+        className="sidebar__item"
+        aria-current={view === id ? "page" : undefined}
+        onClick={() => onView(id)}
+      >
+        <span>{label}</span>
+      </button>
+    </li>
+  );
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        
         <span>FinePrint</span><small>Lease &amp; Contract Scanner</small>
       </div>
       <nav aria-label="Analysis sections">
-        <ul className="sidebar__list">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="sidebar__item"
-                aria-current={view === item.id ? "page" : undefined}
-                onClick={() => onView(item.id)}
-              >
-                
-                <span>{item.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ul className="sidebar__list">{PRIMARY_NAV.map(item)}</ul>
+        <p className="sidebar__group">Tools</p>
+        <ul className="sidebar__list">{TOOL_NAV.map(item)}</ul>
       </nav>
       <p className="sidebar__tag">Understand any lease in minutes.</p>
     </aside>
   );
 }
-

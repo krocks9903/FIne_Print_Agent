@@ -49,7 +49,7 @@ export function explanationAddsAmount(plain: string, quote: string): boolean {
   return amountsIn(plain).some((a) => !inQuote.has(a));
 }
 
-const NEUTRAL_EXPLANATION = "This clause can cost you money. Read the quoted text for the exact terms.";
+export const NEUTRAL_EXPLANATION = "This clause can cost you money. Read the quoted text for the exact terms.";
 
 /**
  * Returns findings that are grounded in page text.

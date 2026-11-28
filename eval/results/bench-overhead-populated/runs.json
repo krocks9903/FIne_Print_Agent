@@ -1,0 +1,1732 @@
+{
+  "label": "overhead-populated",
+  "builds": [
+    {
+      "name": "before",
+      "dir": "eval/.baseline-ui"
+    }
+  ],
+  "docs": [
+    {
+      "size": "short",
+      "file": "apps/web/public/sample-lease.pdf"
+    },
+    {
+      "size": "medium",
+      "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf"
+    },
+    {
+      "size": "long",
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+    }
+  ],
+  "runs": 2,
+  "at": "2026-11-28T19:31:09.480Z",
+  "wall_s": 34,
+  "results": [
+    {
+      "build": "eval/.baseline-ui",
+      "size": "short",
+      "run": 1,
+      "status": "done",
+      "file": "apps/web/public/sample-lease.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 950,
+        "polled_ms": 1035,
+        "serialize_ms": 75.2,
+        "response_bytes": 4180,
+        "findings": 8,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 5,
+          "mcp_connect_ms": 526,
+          "parse_ms": 646,
+          "planning_retrieval_ms": 117,
+          "planner_llm_ms": 0,
+          "extraction_ms": 14,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 8,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 72,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 950
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 5,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 37,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 563,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 683,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 3 pages (through the MCP server)"
+          },
+          {
+            "t": 707,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 753,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 1, 2, 3"
+          },
+          {
+            "t": 766,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 1, 2, 3"
+          },
+          {
+            "t": 777,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 1, 2, 3"
+          },
+          {
+            "t": 791,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 1, 2, 3"
+          },
+          {
+            "t": 806,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 1, 2, 3"
+          },
+          {
+            "t": 817,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 1, 2, 3"
+          },
+          {
+            "t": 821,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 824,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading all 3 pages (short document)"
+          },
+          {
+            "t": 835,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 8 risks"
+          },
+          {
+            "t": 838,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 8 risks"
+          },
+          {
+            "t": 842,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 8 quotes against the document"
+          },
+          {
+            "t": 850,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 8: every quote found in the document"
+          },
+          {
+            "t": 878,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 8 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 950,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 8 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "Trap: ending early can trigger a fee or remaining payment obligation — see quoted clause."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "Trap: the agreement may renew automatically unless you meet the notice rules in the quote."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 2,
+            "quote": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 3,
+            "quote": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "low",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Disputes may be forced into arbitration instead of court."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You will owe / pay: Scheduled rent or monthly payment amount stated in the document."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 992,
+        "polled_ms": 1150,
+        "serialize_ms": 60.9,
+        "response_bytes": 4180,
+        "findings": 8,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 992,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 992
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 722,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 992,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 8 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "Trap: ending early can trigger a fee or remaining payment obligation — see quoted clause."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "Trap: the agreement may renew automatically unless you meet the notice rules in the quote."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 2,
+            "quote": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 3,
+            "quote": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "low",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Disputes may be forced into arbitration instead of court."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You will owe / pay: Scheduled rent or monthly payment amount stated in the document."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "medium",
+      "run": 1,
+      "status": "done",
+      "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1232,
+        "polled_ms": 1267,
+        "serialize_ms": 40.5,
+        "response_bytes": 2924,
+        "findings": 5,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 5,
+          "mcp_connect_ms": 523,
+          "parse_ms": 804,
+          "planning_retrieval_ms": 184,
+          "planner_llm_ms": 0,
+          "extraction_ms": 59,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 15,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 65,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 1232
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 5,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 24,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 547,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 828,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 15 pages (through the MCP server)"
+          },
+          {
+            "t": 872,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 965,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 2, 11, 12"
+          },
+          {
+            "t": 982,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 1, 2, 10, 11"
+          },
+          {
+            "t": 997,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 3, 4"
+          },
+          {
+            "t": 1015,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 1, 2, 4"
+          },
+          {
+            "t": 1030,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 1, 2"
+          },
+          {
+            "t": 1047,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 1, 2"
+          },
+          {
+            "t": 1051,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 16 unique chunks on 7 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 1056,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading 10 of 15 pages: the ones retrieval matched, plus their neighbors"
+          },
+          {
+            "t": 1107,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 6 risks"
+          },
+          {
+            "t": 1115,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 6 risks"
+          },
+          {
+            "t": 1121,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 6 quotes against the document"
+          },
+          {
+            "t": 1131,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Not in document: \"The Landlord will refund to the Tenant the amount of the security deposit plus interest computed at _ (Q) _%, beginning __"
+          },
+          {
+            "t": 1136,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept 5, threw out 1 I couldn't find in the document"
+          },
+          {
+            "t": 1167,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 5 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 1232,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 5 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "The Landlord may not terminate this Agreement for failure to pay late charges, but may terminate this Agreement for non-payment of rent, as explained in paragraph 23.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 2,
+            "quote": "Charges for Late If the Tenant does not pay the full amount of Payments and the rent shown in paragraph 3 by the end of Returned Checks: the 5th day of the month, the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "Security Deposits: The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 13,
+            "quote": "If the unit is damaged by fire, wind, or rain to the extent that the unit cannot be lived in and the damage is not caused or made worse by the Tenant, the Tenant will be responsible for rent only up to the date of the destruction.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "A specific fee, fine or charge applies."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1040,
+        "polled_ms": 1136,
+        "serialize_ms": 43.6,
+        "response_bytes": 2924,
+        "findings": 5,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 1040,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 1040
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 620,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1040,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 5 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "The Landlord may not terminate this Agreement for failure to pay late charges, but may terminate this Agreement for non-payment of rent, as explained in paragraph 23.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 2,
+            "quote": "Charges for Late If the Tenant does not pay the full amount of Payments and the rent shown in paragraph 3 by the end of Returned Checks: the 5th day of the month, the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "Security Deposits: The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 13,
+            "quote": "If the unit is damaged by fire, wind, or rain to the extent that the unit cannot be lived in and the damage is not caused or made worse by the Tenant, the Tenant will be responsible for rent only up to the date of the destruction.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "A specific fee, fine or charge applies."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "long",
+      "run": 1,
+      "status": "done",
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1753,
+        "polled_ms": 1843,
+        "serialize_ms": 53.9,
+        "response_bytes": 857,
+        "findings": 0,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 2,
+          "mcp_connect_ms": 694,
+          "parse_ms": 1184,
+          "planning_retrieval_ms": 198,
+          "planner_llm_ms": 0,
+          "extraction_ms": 156,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 19,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 88,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 1753
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 2,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 18,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 712,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1202,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 30 pages (through the MCP server)"
+          },
+          {
+            "t": 1239,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 1307,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 2, 8, 13"
+          },
+          {
+            "t": 1327,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 22, 24, 25"
+          },
+          {
+            "t": 1349,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 17, 18, 21"
+          },
+          {
+            "t": 1372,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 3, 16, 24, 28"
+          },
+          {
+            "t": 1390,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 4, 17"
+          },
+          {
+            "t": 1413,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 2, 20"
+          },
+          {
+            "t": 1430,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 22 unique chunks on 14 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 1437,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading 26 of 30 pages: the ones retrieval matched, plus their neighbors"
+          },
+          {
+            "t": 1588,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 0 risks"
+          },
+          {
+            "t": 1593,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 0 risks"
+          },
+          {
+            "t": 1604,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 0 quotes against the document"
+          },
+          {
+            "t": 1623,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 0: every quote found in the document"
+          },
+          {
+            "t": 1665,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 0 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 1753,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 0 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": []
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1343,
+        "polled_ms": 1472,
+        "serialize_ms": 56.7,
+        "response_bytes": 857,
+        "findings": 0,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 1343,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 1343
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 749,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1343,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 0 saved findings"
+          }
+        ],
+        "finding_list": []
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "short",
+      "run": 2,
+      "status": "done",
+      "file": "apps/web/public/sample-lease.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1040,
+        "polled_ms": 1075,
+        "serialize_ms": 52.3,
+        "response_bytes": 4180,
+        "findings": 8,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 3,
+          "mcp_connect_ms": 606,
+          "parse_ms": 737,
+          "planning_retrieval_ms": 136,
+          "planner_llm_ms": 0,
+          "extraction_ms": 21,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 4,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 68,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 1040
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 3,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 20,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 626,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 757,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 3 pages (through the MCP server)"
+          },
+          {
+            "t": 787,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 844,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 1, 2, 3"
+          },
+          {
+            "t": 856,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 1, 2, 3"
+          },
+          {
+            "t": 869,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 1, 2, 3"
+          },
+          {
+            "t": 880,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 1, 2, 3"
+          },
+          {
+            "t": 894,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 1, 2, 3"
+          },
+          {
+            "t": 905,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 1, 2, 3"
+          },
+          {
+            "t": 917,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 923,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading all 3 pages (short document)"
+          },
+          {
+            "t": 938,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 8 risks"
+          },
+          {
+            "t": 944,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 8 risks"
+          },
+          {
+            "t": 947,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 8 quotes against the document"
+          },
+          {
+            "t": 951,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 8: every quote found in the document"
+          },
+          {
+            "t": 972,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 8 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 1040,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 8 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "Trap: ending early can trigger a fee or remaining payment obligation — see quoted clause."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "Trap: the agreement may renew automatically unless you meet the notice rules in the quote."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 2,
+            "quote": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 3,
+            "quote": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "low",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Disputes may be forced into arbitration instead of court."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You will owe / pay: Scheduled rent or monthly payment amount stated in the document."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 781,
+        "polled_ms": 942,
+        "serialize_ms": 64.4,
+        "response_bytes": 4180,
+        "findings": 8,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 781,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 781
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 558,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 781,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 8 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "Trap: ending early can trigger a fee or remaining payment obligation — see quoted clause."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "Trap: the agreement may renew automatically unless you meet the notice rules in the quote."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 2,
+            "quote": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 3,
+            "quote": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "low",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Disputes may be forced into arbitration instead of court."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You will owe / pay: Scheduled rent or monthly payment amount stated in the document."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "medium",
+      "run": 2,
+      "status": "done",
+      "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1395,
+        "polled_ms": 1494,
+        "serialize_ms": 48.9,
+        "response_bytes": 2924,
+        "findings": 5,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 2,
+          "mcp_connect_ms": 536,
+          "parse_ms": 859,
+          "planning_retrieval_ms": 233,
+          "planner_llm_ms": 0,
+          "extraction_ms": 78,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 24,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 76,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 1395
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 2,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 22,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 558,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 881,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 15 pages (through the MCP server)"
+          },
+          {
+            "t": 918,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 1012,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 2, 11, 12"
+          },
+          {
+            "t": 1031,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 1, 2, 10, 11"
+          },
+          {
+            "t": 1048,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 3, 4"
+          },
+          {
+            "t": 1079,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 1, 2, 4"
+          },
+          {
+            "t": 1098,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 1, 2"
+          },
+          {
+            "t": 1137,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 1, 2"
+          },
+          {
+            "t": 1146,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 16 unique chunks on 7 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 1151,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading 10 of 15 pages: the ones retrieval matched, plus their neighbors"
+          },
+          {
+            "t": 1222,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 6 risks"
+          },
+          {
+            "t": 1229,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 6 risks"
+          },
+          {
+            "t": 1242,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 6 quotes against the document"
+          },
+          {
+            "t": 1260,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Not in document: \"The Landlord will refund to the Tenant the amount of the security deposit plus interest computed at _ (Q) _%, beginning __"
+          },
+          {
+            "t": 1266,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept 5, threw out 1 I couldn't find in the document"
+          },
+          {
+            "t": 1319,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 5 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 1395,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 5 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "The Landlord may not terminate this Agreement for failure to pay late charges, but may terminate this Agreement for non-payment of rent, as explained in paragraph 23.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 2,
+            "quote": "Charges for Late If the Tenant does not pay the full amount of Payments and the rent shown in paragraph 3 by the end of Returned Checks: the 5th day of the month, the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "Security Deposits: The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 13,
+            "quote": "If the unit is damaged by fire, wind, or rain to the extent that the unit cannot be lived in and the damage is not caused or made worse by the Tenant, the Tenant will be responsible for rent only up to the date of the destruction.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "A specific fee, fine or charge applies."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1053,
+        "polled_ms": 1150,
+        "serialize_ms": 72,
+        "response_bytes": 2924,
+        "findings": 5,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 1053,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 1053
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 660,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1053,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 5 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "The Landlord may not terminate this Agreement for failure to pay late charges, but may terminate this Agreement for non-payment of rent, as explained in paragraph 23.",
+            "plain_english": "Late payment can trigger additional fees."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 2,
+            "quote": "Charges for Late If the Tenant does not pay the full amount of Payments and the rent shown in paragraph 3 by the end of Returned Checks: the 5th day of the month, the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "A specific fee, fine or charge applies."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "Security Deposits: The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "Deposit language may allow withholding or forfeiture of funds."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "medium",
+            "page": 13,
+            "quote": "If the unit is damaged by fire, wind, or rain to the extent that the unit cannot be lived in and the damage is not caused or made worse by the Tenant, the Tenant will be responsible for rent only up to the date of the destruction.",
+            "plain_english": "Responsibility for costs or damage may shift to you."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "A specific fee, fine or charge applies."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "long",
+      "run": 2,
+      "status": "done",
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+      "provider": "mock",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 2454,
+        "polled_ms": 2526,
+        "serialize_ms": 35.3,
+        "response_bytes": 857,
+        "findings": 0,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 5,
+          "mcp_connect_ms": 846,
+          "parse_ms": 1998,
+          "planning_retrieval_ms": 193,
+          "planner_llm_ms": 0,
+          "extraction_ms": 92,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": 13,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 59,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": 0,
+          "total_ms": 2454
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 5,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 24,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 870,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 2022,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 30 pages (through the MCP server)"
+          },
+          {
+            "t": 2060,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 2128,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 2, 8, 13"
+          },
+          {
+            "t": 2149,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 22, 24, 25"
+          },
+          {
+            "t": 2177,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 17, 18, 21"
+          },
+          {
+            "t": 2200,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 3, 16, 24, 28"
+          },
+          {
+            "t": 2223,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 4, 17"
+          },
+          {
+            "t": 2246,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 2, 20"
+          },
+          {
+            "t": 2249,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: extract_structured_findings → Retrieved 22 unique chunks on 14 pages across 6 queries (default list, offline mock)."
+          },
+          {
+            "t": 2253,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading 26 of 30 pages: the ones retrieval matched, plus their neighbors"
+          },
+          {
+            "t": 2341,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Mock extractor (no model) proposed 0 risks"
+          },
+          {
+            "t": 2345,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 0 risks"
+          },
+          {
+            "t": 2353,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 0 quotes against the document"
+          },
+          {
+            "t": 2366,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 0: every quote found in the document"
+          },
+          {
+            "t": 2395,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 0 grounded risks, 7 reasoning steps"
+          },
+          {
+            "t": 2454,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 0 risks with the built-in rules (offline mock), scan complete"
+          }
+        ],
+        "finding_list": []
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1713,
+        "polled_ms": 1807,
+        "serialize_ms": 62.3,
+        "response_bytes": 857,
+        "findings": 0,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 1713,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 1713
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 974,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1713,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 0 saved findings"
+          }
+        ],
+        "finding_list": []
+      }
+    }
+  ]
+}

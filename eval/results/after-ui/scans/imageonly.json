@@ -1,0 +1,32 @@
+{
+  "file": "eval/fixtures/case6-image-only.pdf",
+  "retrieval": "retrieved",
+  "status": "failed",
+  "error": "PDF produced no extractable text (empty or encrypted)",
+  "wall_ms": 1028,
+  "tokens": 0,
+  "page_count": 0,
+  "pages_sent": null,
+  "proposed": 0,
+  "dropped": [],
+  "requoted": 0,
+  "pages_repaired": 0,
+  "explanations_reset": 0,
+  "severity_raised": 0,
+  "ranker_mode": "rules",
+  "explanations_rewritten": 0,
+  "explanations_flagged": 0,
+  "planner": "scripted",
+  "searches": null,
+  "document_tools": "mcp",
+  "warnings": [],
+  "findings": [],
+  "pages": [],
+  "events": [
+    "[intake/start] Received case6-image-only.pdf",
+    "[intake/finish] File accepted: PDF, size OK",
+    "[parser/start] Opening the PDF (document_parse)",
+    "[parser/progress] Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search",
+    "[parser/error] PDF produced no extractable text (empty or encrypted)"
+  ]
+}

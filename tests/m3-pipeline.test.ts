@@ -71,7 +71,7 @@ describe("M3 multi-agent handoff", () => {
     assert.ok(handoff.findings.length >= 1);
 
     const quotesBefore = handoff.findings.map((f) => f.quote);
-    const { findings, handoff: ranked } = runRankerAgent(handoff);
+    const { findings, handoff: ranked } = await runRankerAgent(handoff);
     const quotesAfter = findings.map((f) => f.quote);
 
     assert.deepEqual(quotesAfter.sort(), quotesBefore.sort());
@@ -82,8 +82,8 @@ describe("M3 multi-agent handoff", () => {
     );
   });
 
-  it("Ranker never lowers Extractor severity", () => {
-    const { findings } = runRankerAgent({
+  it("Ranker never lowers Extractor severity", async () => {
+    const { findings } = await runRankerAgent({
       document_id: "d",
       scan_id: "s",
       prompt_version: "m3.v1",
@@ -103,7 +103,7 @@ describe("M3 multi-agent handoff", () => {
     assert.equal(findings[0]?.severity, "critical");
   });
 
-  it("Ranker cannot introduce a hallucinated quote", () => {
+  it("Ranker cannot introduce a hallucinated quote", async () => {
     const poisoned: HandoffPayload = {
       document_id: "d",
       scan_id: "s",
@@ -123,7 +123,7 @@ describe("M3 multi-agent handoff", () => {
     };
     // Even if somehow marked, validate against pages first in real pipeline;
     // ranker still filters grounded:false
-    const { findings } = runRankerAgent(poisoned);
+    const { findings } = await runRankerAgent(poisoned);
     assert.equal(findings.length, 0);
 
     const raw = mockExtractRisks(SAMPLE_PAGES).findings;

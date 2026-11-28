@@ -1,0 +1,132 @@
+/**
+ * Pure helper: find a verified quote inside the text items pdf.js reports for a rendered page,
+ * so the viewer can draw a highlight over the exact words.
+ *
+ * The server's page text joins pdf.js items with spaces and then normalizes spacing (letter-spaced
+ * headings collapse, runs of whitespace shrink). To match regardless of those differences both
+ * sides are reduced to a "skeleton": lower case, typography folded, whitespace and symbol glyphs
+ * removed. Every skeleton character remembers which item and character it came from, so a match
+ * maps back to character ranges inside individual items.
+ *
+ * When a quote cannot be located, callers get null and must say so. Coordinates are never guessed.
+ */
+
+export interface TextItemLike {
+  str: string;
+}
+
+export interface ItemRange {
+  /** Index into the items array. */
+  item: number;
+  /** Character range inside items[item].str, end exclusive. */
+  start: number;
+  end: number;
+}
+
+export interface Skeleton {
+  text: string;
+  /** For each skeleton character: [item index, character offset in item.str]. */
+  map: Array<[number, number]>;
+}
+
+/** Same symbol ranges the server's cleanText() strips (arrows, dingbats, private-use, U+FFFD). */
+const SYMBOL_RE = /[←-⇿─-➿⤀-⥿⬀-⯿-�]/;
+
+function foldChar(c: string): string {
+  if (/[‐-―−﹘﹣－]/.test(c)) return "-";
+  if (/[‘’‚‛′＇]/.test(c)) return "'";
+  if (/[“-‟″＂]/.test(c)) return '"';
+  return c.toLowerCase();
+}
+
+function keep(c: string): boolean {
+  return !/\s/.test(c) && !SYMBOL_RE.test(c);
+}
+
+export function buildSkeleton(items: TextItemLike[]): Skeleton {
+  let text = "";
+  const map: Array<[number, number]> = [];
+  items.forEach((it, i) => {
+    const s = it.str ?? "";
+    for (let k = 0; k < s.length; k++) {
+      const c = s[k];
+      if (!keep(c)) continue;
+      const f = foldChar(c);
+      text += f;
+      for (let j = 0; j < f.length; j++) map.push([i, k]);
+    }
+  });
+  return { text, map };
+}
+
+export function skeletonOf(s: string): string {
+  let out = "";
+  for (const c of s) if (keep(c)) out += foldChar(c);
+  return out;
+}
+
+function toRanges(sk: Skeleton, from: number, to: number): ItemRange[] {
+  const ranges: ItemRange[] = [];
+  for (let i = from; i < to; i++) {
+    const [item, off] = sk.map[i];
+    const last = ranges[ranges.length - 1];
+    if (last && last.item === item) {
+      last.start = Math.min(last.start, off);
+      last.end = Math.max(last.end, off + 1);
+    } else {
+      ranges.push({ item, start: off, end: off + 1 });
+    }
+  }
+  return ranges;
+}
+
+/** Item ranges covering the first occurrence of `quote`, or null when it is not on the page. */
+export function locateQuote(sk: Skeleton, quote: string): ItemRange[] | null {
+  const q = skeletonOf(quote);
+  if (q.length < 4) return null;
+  let at = sk.text.indexOf(q);
+  if (at < 0) {
+    // The citation check accepts a quote whose final punctuation the PDF lacks; do the same here.
+    const trimmed = q.replace(/[.,;:]+$/, "");
+    if (trimmed.length >= 4) at = sk.text.indexOf(trimmed);
+    if (at < 0) return null;
+    return toRanges(sk, at, at + trimmed.length);
+  }
+  return toRanges(sk, at, at + q.length);
+}
+
+/** Every occurrence of `query` on the page (document search). */
+export function locateAll(sk: Skeleton, query: string, limit = 200): ItemRange[][] {
+  const q = skeletonOf(query);
+  if (q.length < 2) return [];
+  const out: ItemRange[][] = [];
+  let from = 0;
+  while (out.length < limit) {
+    const at = sk.text.indexOf(q, from);
+    if (at < 0) break;
+    out.push(toRanges(sk, at, at + q.length));
+    from = at + q.length;
+  }
+  return out;
+}
+
+export interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Screen rectangle for part of a text item. `tx` is the item's transform already multiplied by
+ * the viewport transform (pdf.js Util.transform(viewport.transform, item.transform)); `width` is
+ * the item width in viewport units. Partial items are sized by character share, which is close
+ * for proportional fonts and exact for whole items. Horizontal text only.
+ */
+export function rectFor(tx: number[], width: number, strLength: number, start: number, end: number): Rect {
+  const fontHeight = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]);
+  const len = Math.max(1, strLength);
+  const x = tx[4] + (width * start) / len;
+  const w = (width * (end - start)) / len;
+  return { left: x, top: tx[5] - fontHeight * 0.86, width: Math.max(1, w), height: fontHeight * 1.12 };
+}

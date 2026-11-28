@@ -19,3 +19,7 @@ eval/.baseline-m3/
 eval/results/smoke/
 eval/.build-m4r1/
 eval/*.log
+eval/.baseline-ui/
+apps/web/public/pdf.worker.min.mjs
+.next-*/
+apps/web/public/edge-profile*/

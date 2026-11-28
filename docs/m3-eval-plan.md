@@ -1,7 +1,22 @@
 # M3 evaluation plan — FinePrint Agent
 
-**Team DNK · Due with M3 (~Oct 28, 2026)**  
+**Team DNK · Due with M3 (~Oct 28, 2026) · revised Nov 28 after the M3 feedback**  
 Goal: prove multi-agent + retrieval improve **grounded** money-loss findings without inventing fees.
+
+> The submitted plan is the Evaluation Plan section of [TeamProject7_M3.tex](./TeamProject7_M3.tex): 10 cases with input, pass rule and judge for each. This file is the earlier working draft; the two sections below were added to match the revised report.
+
+## Evaluation method (Chapter 7): TDAD with a grounding check
+
+- **Test-driven agent development.** The 10 cases and their pass rules are fixed before the changes they judge; every change re-runs all 10 (`node scripts/eval-m4.mjs`); every failure becomes a regression test before its fix is merged.
+- **Grounding check as the precision judge.** The evaluation runner re-reads every shown quote against raw page text, separate from the agent's validator. Grounding is a yes/no fact, so it is checked exactly, not scored.
+- **Human labels for recall.** Two team members label the HUD lease; CUAD expert labels cover the contracts.
+- **Not a critic agent as judge:** a model scoring the agent's quotes adds run-to-run variance to the numbers we compare and can be fooled the same way. The Ranker's in-agent critic is something we test, not how we score.
+- **Not Phoenix:** every scan already logs each thought, tool call, model call, token count and refused quote as live events.
+
+## Two failure modes the suite would not catch
+
+1. **Correct quote, wrong explanation with no amount** (an auto-renewal quote explained as "you can cancel any time"). The grounding check reads only quotes, case 2 only catches invented amounts, and the recall cases never read explanations. The Ranker's critic targets this, but no case checks whether its verdicts are right.
+2. **A real clause found but ranked too low to be seen** (auto-renewal at position 14 of 19, low severity). Recall counts a clause wherever it appears; only case 5 looks at severity. A per-document gold ranking (top 3 a reader must see) would catch it; user-testing task 1 is the only check today.
 
 ## Metrics
 

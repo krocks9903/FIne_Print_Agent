@@ -1,0 +1,576 @@
+{
+  "status": "done",
+  "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+  "build": "packages",
+  "provider": "nrp",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 135318,
+    "polled_ms": 135347,
+    "serialize_ms": 11.5,
+    "response_bytes": 8496,
+    "findings": 15,
+    "page_count": 30,
+    "stages": {
+      "intake_ms": 3,
+      "mcp_connect_ms": 634,
+      "parse_ms": 1218,
+      "planning_retrieval_ms": 12765,
+      "planner_llm_ms": 12440,
+      "extraction_ms": 44400,
+      "extract_llm_ms_sum": 150769,
+      "verification_ms": 31359,
+      "requote_llm_ms_sum": 31272,
+      "ranker_ms": 76882,
+      "ranker_llm_ms_sum": 100714,
+      "after_last_stage_ms": 0,
+      "total_ms": 135318
+    },
+    "calls": [
+      {
+        "kind": "planner",
+        "start": 1243,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 5246,
+        "prompt_tokens": 1444,
+        "completion_tokens": 157,
+        "reasoning_tokens": 64,
+        "cached_tokens": null,
+        "total_tokens": 1601,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 5359,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 9714,
+        "prompt_tokens": 1921,
+        "completion_tokens": 150,
+        "reasoning_tokens": 75,
+        "cached_tokens": null,
+        "total_tokens": 2071,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 9823,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 13905,
+        "prompt_tokens": 2437,
+        "completion_tokens": 159,
+        "reasoning_tokens": 82,
+        "cached_tokens": null,
+        "total_tokens": 2596,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 14024,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 35829,
+        "prompt_tokens": 3172,
+        "completion_tokens": 734,
+        "reasoning_tokens": 636,
+        "cached_tokens": null,
+        "total_tokens": 3906,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 14056,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 46402,
+        "prompt_tokens": 3377,
+        "completion_tokens": 1120,
+        "reasoning_tokens": 648,
+        "cached_tokens": null,
+        "total_tokens": 4497,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 35837,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 50258,
+        "prompt_tokens": 3126,
+        "completion_tokens": 533,
+        "reasoning_tokens": 341,
+        "cached_tokens": null,
+        "total_tokens": 3659,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 14032,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 51884,
+        "prompt_tokens": 3402,
+        "completion_tokens": 1340,
+        "reasoning_tokens": 1010,
+        "cached_tokens": null,
+        "total_tokens": 4742,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 14045,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 58390,
+        "prompt_tokens": 3178,
+        "completion_tokens": 1647,
+        "reasoning_tokens": 1027,
+        "cached_tokens": null,
+        "total_tokens": 4825,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "requote",
+        "start": 58460,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 89732,
+        "prompt_tokens": 1847,
+        "completion_tokens": 1240,
+        "reasoning_tokens": 1016,
+        "cached_tokens": null,
+        "total_tokens": 3087,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 89786,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 113640,
+        "prompt_tokens": 641,
+        "completion_tokens": 896,
+        "reasoning_tokens": 764,
+        "cached_tokens": null,
+        "total_tokens": 1537,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 58443,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 135303,
+        "prompt_tokens": 1497,
+        "completion_tokens": 2962,
+        "reasoning_tokens": 2555,
+        "cached_tokens": null,
+        "total_tokens": 4459,
+        "finish_reason": "stop"
+      }
+    ],
+    "tokens": {
+      "prompt": 26042,
+      "completion": 10938,
+      "reasoning": 8218,
+      "cached": 0,
+      "total": 36980
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+      },
+      {
+        "t": 3,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 8,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 642,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 1226,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 30 pages (through the MCP server)"
+      },
+      {
+        "t": 1230,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 5252,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 1: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 5279,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"early termination fee\") → pages 2, 8, 13"
+      },
+      {
+        "t": 5301,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"auto renewal\") → pages 21, 24, 26"
+      },
+      {
+        "t": 5319,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"late payment charge\") → pages 16, 17"
+      },
+      {
+        "t": 5340,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"notice period termination\") → pages 8, 20, 22, 24"
+      },
+      {
+        "t": 9715,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 2: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 9737,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: document_search(document_id, query=\"security deposit\") → pages 17, 18, 21"
+      },
+      {
+        "t": 9760,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 6: document_search(document_id, query=\"price increase\") → pages 2, 16"
+      },
+      {
+        "t": 9777,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 7: document_search(document_id, query=\"liability limitation\") → pages 2, 20, 21"
+      },
+      {
+        "t": 9799,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 8: document_search(document_id, query=\"scheduled payment\") → pages 16, 17"
+      },
+      {
+        "t": 13906,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 3: gpt-oss chose 3 searches and is done searching"
+      },
+      {
+        "t": 13930,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 9: document_search(document_id, query=\"repair costs\") → pages 9, 13, 16, 23"
+      },
+      {
+        "t": 13955,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 10: document_search(document_id, query=\"utility charges\") → pages 16, 17"
+      },
+      {
+        "t": 13978,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 11: document_search(document_id, query=\"mandatory arbitration\") → pages 17, 20, 21"
+      },
+      {
+        "t": 13987,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 12: extract_structured_findings → Retrieved 28 unique chunks on 13 pages across 11 queries (chosen by the model)."
+      },
+      {
+        "t": 13995,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading 23 of 30 pages: the ones retrieval matched, plus their neighbors"
+      },
+      {
+        "t": 14015,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 1 of 5)"
+      },
+      {
+        "t": 14015,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 2 of 5)"
+      },
+      {
+        "t": 14015,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 3 of 5)"
+      },
+      {
+        "t": 14015,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 4 of 5)"
+      },
+      {
+        "t": 35830,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 1 of 5: proposed 1 risks"
+      },
+      {
+        "t": 35834,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 5 of 5)"
+      },
+      {
+        "t": 46403,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 4 of 5: proposed 3 risks"
+      },
+      {
+        "t": 50258,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 5 of 5: proposed 2 risks"
+      },
+      {
+        "t": 51884,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 2 of 5: proposed 3 risks"
+      },
+      {
+        "t": 58390,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 3 of 5: proposed 6 risks"
+      },
+      {
+        "t": 58395,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 15 risks"
+      },
+      {
+        "t": 58398,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 15 quotes against the document"
+      },
+      {
+        "t": 58419,
+        "agent": "validator",
+        "type": "progress",
+        "message": "Not in document: \"12.1 Without prejudice to the provisions expressly stated elsewhere in this Agreement, a Party's liability for damage suff"
+      },
+      {
+        "t": 58424,
+        "agent": "validator",
+        "type": "progress",
+        "message": "Not in document: \"13.1 Notwithstanding anything stipulated in the Agreement, T-Mobile may without liability suspend or terminate whole or pa"
+      },
+      {
+        "t": 58436,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 13 verified risks (re-quote pass may add more)"
+      },
+      {
+        "t": 58437,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 13 findings: check each explanation against its quote, raise severity where needed, set the order"
+      },
+      {
+        "t": 58437,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Re-quoting 2 refused quotes from their pages"
+      },
+      {
+        "t": 89733,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Re-quote pass: model offered 2 corrected quotes"
+      },
+      {
+        "t": 89752,
+        "agent": "validator",
+        "type": "progress",
+        "message": "Re-quote check: kept 2 corrected quotes, 0 still not in the document"
+      },
+      {
+        "t": 89757,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 15: every quote found in the document"
+      },
+      {
+        "t": 89776,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Reviewing 2 re-quoted findings that passed the citation check"
+      },
+      {
+        "t": 89782,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 2 findings: check each explanation against its quote, raise severity where needed, set the order"
+      },
+      {
+        "t": 113642,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 1 explanation did not match its quote, rewrote 1, raised severity on 0"
+      },
+      {
+        "t": 135304,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 3 explanations did not match their quotes, rewrote 3, raised severity on 4"
+      },
+      {
+        "t": 135318,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 15 risks, raised severity on 4, scan complete"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "fee_trap",
+        "severity": "critical",
+        "page": 10,
+        "quote": "Parties acknowledge that their arrangements are subject to said regulations, and that Parties’ arrangements (including pricing arrangements) may, from time to time, require adjustment(s) due to change of such regulations.",
+        "plain_english": "The parties agree that pricing may be adjusted if regulations change."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "high",
+        "page": 17,
+        "quote": "ELEPHANT TALK bears the risk of and shall indemnify T-Mobile against high usage, fraud and bed debts/non-payment of its ELEPHANT TALK Customers.",
+        "plain_english": "Elephant Talk must indemnify T‑Mobile for high usage, fraud, and any bad‑debt or non‑payment by Elephant Talk’s customers."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 24,
+        "quote": "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided.",
+        "plain_english": "If no termination notice is given, the agreement automatically renews for successive periods until a notice is provided."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "high",
+        "page": 17,
+        "quote": "Invoices not paid within the time limit set down in article 9.2.4 shall bear interest (“enkelvoudig”) on a daily basis at the rate of the legal commercial interest rate (“wettelijke handelsrente”) plus 1 % until full payment is received by T-Mobile whether before or after judgment.",
+        "plain_english": "If an invoice is paid late, interest accrues daily at the legal commercial rate plus 1% until full payment is made."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 24,
+        "quote": "The Agreement may be terminated by both Parties with a notification period of *** before the end of the Initial Term of the Agreement.",
+        "plain_english": "Both parties must give a notice of a certain length before the end of the initial term to end the agreement."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 21,
+        "quote": "12.5 Any claim for damages must be notified to the other Party within six (6) months as from the date on which the damage was caused, failing which such claim is deemed to be waived.",
+        "plain_english": "You must notify any claim for damages within six months, or you lose the right to claim."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 21,
+        "quote": "Any claim for damages must be notified to the other Party within six (6) months as from the date on which the damage was caused, failing which such claim is deemed to be waived.",
+        "plain_english": "A claim for damages must be reported within six months of the damage, otherwise it is considered waived."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "medium",
+        "page": 12,
+        "quote": "ELEPHANT TALK is responsible and accountable for the installation, maintenance and availability of the leased line between ELEPHANT TALK’s POP and the T-Mobile Network, as described in Appendix 1.",
+        "plain_english": "ELEPHANT TALK is made responsible for installing, maintaining, and keeping available the leased line used for the hosting services."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "medium",
+        "page": 20,
+        "quote": "a) for direct damage to physical goods (property damage or “zaakschade”) or directly resulting from death or personal injury: up to a maximum of *** per event or series of connected events and up to a further maximum of *** for all events (connected or not) in any period of 12 calendar months;",
+        "plain_english": "Liability for direct damage to physical goods, death, or personal injury is capped at a maximum per event (or series) and at a further maximum for all events in any 12‑month period."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 13,
+        "quote": "For all other users and costs above the ***,- per user, ELEPHANT TALK has to pay the fees for the Hosting Services as defined in Appendix 2.",
+        "plain_english": "Elephant Talk must pay the per‑user fees for any usage above the *** amount per user, as set out in Appendix 2."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 17,
+        "quote": "ELEPHANT TALK will be accountable for and shall pay all generated traffic by ELEPHANT TALK Customers -including traffic generated via stolen or lost SIM cards - to T-Mobile .",
+        "plain_english": "Elephant Talk must pay for all traffic generated by its customers, even if the traffic comes from stolen or lost SIM cards."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "ELEPHANT TALK shall pay to T-Mobile the charges for the Hosting Services as from the Ready for Service Date, including the charges mentioned under article 4.5.",
+        "plain_english": "Elephant Talk must pay all hosting service charges from the date the service is ready."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 16,
+        "quote": "The second installment of *** shall be charged to ELEPHANT TALK right after signing of the Agreement and shall be paid by ELEPHANT TALK within fifteen (15) Calendar Days of the invoice date.",
+        "plain_english": "Elephant Talk must pay the second installment within 15 calendar days after the invoice is issued."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 17,
+        "quote": "ELEPHANT TALK shall pay all invoices no later than *** after the invoice date.",
+        "plain_english": "Elephant Talk must pay every invoice by the deadline specified after the invoice date."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 9,
+        "quote": "ELEPHANT TALK shall purchase the Hosting Services from T-Mobile as an independent contractor.",
+        "plain_english": "Elephant Talk must pay T‑Mobile for the hosting services it purchases under the agreement."
+      }
+    ]
+  },
+  "warm": null
+}

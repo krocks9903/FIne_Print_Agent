@@ -338,10 +338,27 @@ async function mapLimit<T, R>(
   return results;
 }
 
+/** The retrieval notes for the pages in one part, or "" when retrieval matched none of them. */
+export function notesForPart(pageNumbers: number[], notes?: Map<number, string[]>): string {
+  if (!notes?.size) return "";
+  const lines = pageNumbers
+    .filter((n) => notes.get(n)?.length)
+    .map((n) => `- page ${n}: ${notes.get(n)!.join("; ")}`);
+  if (!lines.length) return "";
+  return (
+    "Retrieval notes (document_search matched these pages; a hint, not a finding. Read every page and " +
+    "quote only the page text):\n" +
+    lines.join("\n") +
+    "\n\n"
+  );
+}
+
 export async function extractRisksWithModel(
   provider: ProviderClient,
   pages: DocumentPage[],
-  events: ScanEmitter = NOOP_EMITTER
+  events: ScanEmitter = NOOP_EMITTER,
+  /** What retrieval found on each page (reasoning.ts retrievalNotes); added to each part's prompt. */
+  notes?: Map<number, string[]>
 ): Promise<{ output: AgentRiskOutput; model: string }> {
   const client = provider.client;
   if (!client) {
@@ -389,7 +406,7 @@ export async function extractRisksWithModel(
           { role: "system", content: AGENT_PERSONA },
           {
             role: "user",
-            content: `Prompt version: ${PROMPT_VERSION}\nThis is part ${i + 1} of ${chunks.length} of the document; page numbers are the real page numbers. Return JSON {"findings":[...]}.\n\n${context}`,
+            content: `Prompt version: ${PROMPT_VERSION}\nThis is part ${i + 1} of ${chunks.length} of the document; page numbers are the real page numbers. Return JSON {"findings":[...]}.\n\n${notesForPart(chunkPageNumbers(context), notes)}${context}`,
           },
         ],
       });

@@ -5,12 +5,15 @@ import { ProgressRing } from "./ProgressRing";
 interface Props {
   title: string;
   file?: { name: string; sub: string } | null;
-  ring?: { percent: number; caption: string; spinning?: boolean } | null;
+  /** center: text inside the spinning ring (e.g. "2/4" steps); label: its accessible name. */
+  ring?: { percent: number; caption: string; spinning?: boolean; center?: string; label?: string } | null;
   actions?: React.ReactNode;
+  /** Small note beside the status, e.g. the "AI-assisted analysis" label. */
+  note?: React.ReactNode;
 }
 
 /** Logo (when there's no sidebar), page title, actions, file chip and progress ring. */
-export function TopBar({ title, file, ring, actions }: Props) {
+export function TopBar({ title, file, ring, actions, note }: Props) {
   return (
     <header className="topbar">
       <div className="topbar__brand">
@@ -31,10 +34,11 @@ export function TopBar({ title, file, ring, actions }: Props) {
         ) : null}
         {ring ? (
           <div className="topbar__ring">
-            {ring.spinning ? <ProgressRing percent={ring.percent} spinning label={`${ring.caption}, ${ring.percent} percent`} /> : <span className="completion-check" aria-hidden="true">✓</span>}
+            {ring.spinning ? <ProgressRing percent={ring.percent} spinning label={ring.label ?? ring.caption}>{ring.center}</ProgressRing> : <span className="completion-check" aria-hidden="true">✓</span>}
             <span className="topbar__ringcap">{ring.caption}</span>
           </div>
         ) : null}
+        {note ? <div className="topbar__note">{note}</div> : null}
       </div>
     </header>
   );
