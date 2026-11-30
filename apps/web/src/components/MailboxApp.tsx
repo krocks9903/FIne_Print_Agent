@@ -70,6 +70,9 @@ export function MailboxApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [realEmailAvailable, setRealEmailAvailable] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+  const [schedulingTest, setSchedulingTest] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -93,6 +96,45 @@ export function MailboxApp() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void fetch("/api/reminders/send-test")
+      .then((r) => r.json())
+      .then((body: { available?: boolean }) => setRealEmailAvailable(body.available === true))
+      .catch(() => setRealEmailAvailable(false));
+  }, []);
+
+  async function scheduleTwoMinuteTest() {
+    setSchedulingTest(true);
+    setError("");
+    setStatus("");
+    try {
+      const response = await fetch("/api/reminders/schedule-test", { method: "POST" });
+      const body = (await response.json()) as { error?: string; recipient?: string; scheduled_for?: string };
+      if (!response.ok) throw new Error(body.error ?? "Could not schedule test email");
+      setStatus(`Resend accepted a scheduled test for ${body.recipient ?? "your inbox"}. Expected at ${body.scheduled_for ? new Date(body.scheduled_for).toLocaleTimeString() : "about two minutes from now"}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSchedulingTest(false);
+    }
+  }
+
+  async function sendRealTestEmail() {
+    setSendingTest(true);
+    setError("");
+    setStatus("");
+    try {
+      const response = await fetch("/api/reminders/send-test", { method: "POST" });
+      const body = (await response.json()) as { error?: string; recipient?: string; provider_id?: string };
+      if (!response.ok) throw new Error(body.error ?? "Could not send email");
+      setStatus(`Real email accepted for ${body.recipient ?? "your inbox"}. Check inbox and spam.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSendingTest(false);
+    }
+  }
 
   async function openMessage(id: string) {
     setBusy(true);
@@ -150,6 +192,26 @@ export function MailboxApp() {
             <a className="btn btn--secondary btn--sm" href="/api/calendar/ics">
               Download .ics
             </a>
+            {realEmailAvailable ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                disabled={sendingTest || busy}
+                onClick={() => void sendRealTestEmail()}
+              >
+                {sendingTest ? "Sending…" : "Send real test email"}
+              </button>
+            ) : null}
+            {realEmailAvailable ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                disabled={schedulingTest || busy}
+                onClick={() => void scheduleTwoMinuteTest()}
+              >
+                {schedulingTest ? "Scheduling…" : "Schedule 2-minute test"}
+              </button>
+            ) : null}
           </>
         }
       />
