@@ -37,6 +37,16 @@ describe("redactSensitiveText", () => {
     assert.match(text, /\[REDACTED_DOB\]/);
   });
 
+  it("redacts labeled SSN without dashes and EIN/tax IDs", () => {
+    const raw =
+      "SSN 123456789 on file. EIN: 12-3456789. Tax ID 98-7654321 for the LLC.";
+    const { text } = redactSensitiveText(raw);
+    assert.match(text, /\[REDACTED_SSN\]/);
+    assert.match(text, /\[REDACTED_EIN\]/);
+    assert.ok(!/123456789/.test(text));
+    assert.ok(!/12-3456789/.test(text));
+  });
+
   it("is idempotent on already-redacted text", () => {
     const once = redactSensitiveText("SSN 123-45-6789").text;
     const twice = redactSensitiveText(once).text;

@@ -41,6 +41,7 @@ export {
   redactSensitiveText,
   redactDocumentPages,
   redactFindingFields,
+  redactCalendarFields,
 } from "@fineprint/shared";
 export { triageEmail, triageEmailBodyMock } from "./emailTriage.js";
 export { runExtractorAgent } from "./extractor.js";

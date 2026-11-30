@@ -296,6 +296,7 @@ export {
   redactSensitiveText,
   redactDocumentPages,
   redactFindingFields,
+  redactCalendarFields,
   type RedactionKind,
   type RedactionHit,
   type RedactionResult,

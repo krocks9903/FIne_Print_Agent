@@ -1,3 +1,4 @@
+import { redactCalendarFields } from "@fineprint/shared";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 
 export const runtime = "nodejs";
@@ -20,9 +21,10 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const scanId = url.searchParams.get("scan_id");
   const all = await getMailboxStore().listCalendar();
-  const events = scanId
+  const events = (scanId
     ? all.filter((e) => e.related_scan_id === scanId)
-    : all;
+    : all
+  ).map((e) => redactCalendarFields(e));
 
   const lines = [
     "BEGIN:VCALENDAR",

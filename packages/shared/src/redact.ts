@@ -11,7 +11,8 @@ export type RedactionKind =
   | "bank_account"
   | "dob"
   | "passport"
-  | "drivers_license";
+  | "drivers_license"
+  | "ein";
 
 export interface RedactionHit {
   kind: RedactionKind;
@@ -34,10 +35,15 @@ const PLACEHOLDER: Record<RedactionKind, string> = {
   dob: "[REDACTED_DOB]",
   passport: "[REDACTED_PASSPORT]",
   drivers_license: "[REDACTED_DL]",
+  ein: "[REDACTED_EIN]",
 };
 
 /** US SSN with dashes or spaces. */
 const SSN_RE = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/g;
+
+/** Labeled SSN / ITIN written as nine digits without separators. */
+const SSN_LABELED_RE =
+  /\b(?:SSN|ITIN|social\s*security(?:\s*number)?)\s*[:#]?\s*\d{9}\b/gi;
 
 /** Email addresses. */
 const EMAIL_RE =
@@ -62,6 +68,10 @@ const DL_RE =
 /** Labeled bank / routing / account numbers (avoid bare dollar amounts). */
 const BANK_RE =
   /\b(?:routing|aba|account|acct\.?|a\/c)\s*(?:number|no\.?|#)?\s*[:#]?\s*\d{6,17}\b/gi;
+
+/** Employer / tax IDs (EIN). */
+const EIN_RE =
+  /\b(?:EIN|employer\s*identification(?:\s*number)?|tax\s*id(?:\s*number)?|federal\s*tax\s*id)\s*[:#]?\s*\d{2}-?\d{7}\b/gi;
 
 /** Candidate payment-card digit runs (validated with Luhn). */
 const CARD_CANDIDATE_RE =
@@ -111,6 +121,8 @@ export function redactSensitiveText(input: string): RedactionResult {
   let text = input;
 
   text = replaceAll(text, SSN_RE, "ssn", counts);
+  text = replaceAll(text, SSN_LABELED_RE, "ssn", counts);
+  text = replaceAll(text, EIN_RE, "ein", counts);
   text = replaceAll(text, EMAIL_RE, "email", counts);
   text = replaceAll(text, DOB_RE, "dob", counts);
   text = replaceAll(text, PASSPORT_RE, "passport", counts);
@@ -170,4 +182,16 @@ export function redactFindingFields<T extends { quote?: string; plain_english?: 
     ? redactSensitiveText(finding.plain_english).text
     : finding.plain_english;
   return { ...finding, quote, plain_english };
+}
+
+/** Redact title / quote / notes on calendar or reminder payloads. */
+export function redactCalendarFields<
+  T extends { title?: string; quote?: string; notes?: string },
+>(event: T): T {
+  return {
+    ...event,
+    title: event.title ? redactSensitiveText(event.title).text : event.title,
+    quote: event.quote ? redactSensitiveText(event.quote).text : event.quote,
+    notes: event.notes ? redactSensitiveText(event.notes).text : event.notes,
+  };
 }

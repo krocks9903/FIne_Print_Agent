@@ -10,6 +10,7 @@ import type {
   ReminderScheduleResult,
   RiskFinding,
 } from "@fineprint/shared";
+import { redactSensitiveText } from "@fineprint/shared";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 import { extractDeadlineEvents } from "./deadlines.js";
 
@@ -239,15 +240,19 @@ async function persistDeadlineReminders(opts: {
   const reminder_emails: EmailMessage[] = [];
   const today = todayIso();
 
+  const title = redactSensitiveText(opts.title).text;
+  const quote = opts.quote ? redactSensitiveText(opts.quote).text : undefined;
+  const notes = opts.notes ? redactSensitiveText(opts.notes).text : undefined;
+
   const savedDeadline = await mailbox.proposeCalendarEvent({
-    title: opts.title,
+    title,
     starts_at: opts.deadline,
     all_day: true,
     source: opts.source,
     related_scan_id: opts.related_scan_id,
     related_email_id: opts.related_email_id,
-    quote: opts.quote,
-    notes: opts.notes,
+    quote,
+    notes,
   });
   calendar_events.push(savedDeadline);
 
@@ -255,13 +260,13 @@ async function persistDeadlineReminders(opts: {
     const leadDate = shiftIsoDate(opts.deadline, -lead);
     if (!leadDate || leadDate < today) continue;
     const leadEvent = await mailbox.proposeCalendarEvent({
-      title: `Reminder (${lead}d): ${opts.title}`,
+      title: `Reminder (${lead}d): ${title}`,
       starts_at: leadDate,
       all_day: true,
       source: opts.source,
       related_scan_id: opts.related_scan_id,
       related_email_id: opts.related_email_id,
-      quote: opts.quote,
+      quote,
       notes: `Lead reminder ${lead} day(s) before ${opts.deadline}`,
     });
     calendar_events.push(leadEvent);
@@ -270,9 +275,9 @@ async function persistDeadlineReminders(opts: {
   if (!opts.calendarOnly) {
     const email = await mailbox.addEmail(
       buildReminderEmail({
-        title: opts.title,
+        title,
         deadline: opts.deadline,
-        quote: opts.quote,
+        quote,
         scanId: opts.related_scan_id,
         emailId: opts.related_email_id,
       })

@@ -133,4 +133,28 @@ describe("mailbox + calendar (M3)", () => {
     assert.ok(result.reminder_emails[0].thread_id.includes("scan-picks-1"));
     assert.match(result.reminder_emails[0].subject, /auto-renewal/i);
   });
+
+  it("redacts PII in reminder email and calendar quote fields", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "fp-redact-rem-"));
+    resetMailboxStoreForTests(dir);
+    process.env.FINEPRINT_MAILBOX_DIR = dir;
+
+    const result = await scheduleRemindersFromDatedPicks({
+      related_scan_id: "scan-pii-1",
+      leadDays: [],
+      picks: [
+        {
+          title: "Call landlord at (239) 555-0199",
+          date: "2026-12-20",
+          quote: "Contact jane.doe@fgcu.edu or SSN 123-45-6789 before renewing.",
+        },
+      ],
+    });
+
+    assert.match(result.calendar_events[0].title, /\[REDACTED_PHONE\]/);
+    assert.match(result.calendar_events[0].quote ?? "", /\[REDACTED_EMAIL\]/);
+    assert.match(result.calendar_events[0].quote ?? "", /\[REDACTED_SSN\]/);
+    assert.match(result.reminder_emails[0].body_text, /\[REDACTED_EMAIL\]/);
+    assert.ok(!/123-45-6789/.test(result.reminder_emails[0].body_text));
+  });
 });
