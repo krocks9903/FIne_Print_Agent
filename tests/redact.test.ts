@@ -93,6 +93,17 @@ describe("redactSensitiveText", () => {
     assert.match(text, /\[REDACTED_SSN\]/);
     assert.match(text, /\[REDACTED_CARD\]/);
   });
+
+  it("always preserves dollar amounts even when digits sit next to PII", () => {
+    const raw =
+      "Pay $50 late fee then call (239) 555-0199. Deposit $1,225.00. 5% penalty. 2450 dollars rent.";
+    const { text } = redactSensitiveText(raw);
+    assert.match(text, /\$50/);
+    assert.match(text, /\$1,225\.00/);
+    assert.match(text, /5%/);
+    assert.match(text, /2450 dollars/);
+    assert.match(text, /\[REDACTED_PHONE\]/);
+  });
 });
 
 describe("redactDocumentPages + findings", () => {

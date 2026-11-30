@@ -156,13 +156,42 @@ function replaceAll(
 }
 
 /**
+ * Currency / money-loss amounts FinePrint must never scrub.
+ * Shielded before PII rules run, then restored afterward.
+ */
+const MONEY_AMOUNT_RE =
+  /\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\$\s?\d+(?:\.\d{1,2})?|\b\d{1,3}(?:,\d{3})+(?:\.\d{2})?\b|\b\d+\.\d{2}\b|\b\d+\s?%|\b\d+\s*(?:dollars?|usd)\b/gi;
+
+const MONEY_SHIELD_PREFIX = "\uE000FP_MONEY_";
+const MONEY_SHIELD_SUFFIX = "\uE001";
+
+function shieldMoneyAmounts(input: string): { text: string; amounts: string[] } {
+  const amounts: string[] = [];
+  const text = input.replace(MONEY_AMOUNT_RE, (match) => {
+    const i = amounts.length;
+    amounts.push(match);
+    return `${MONEY_SHIELD_PREFIX}${i}${MONEY_SHIELD_SUFFIX}`;
+  });
+  return { text, amounts };
+}
+
+function restoreMoneyAmounts(text: string, amounts: string[]): string {
+  return text.replace(
+    new RegExp(`${MONEY_SHIELD_PREFIX}(\\d+)${MONEY_SHIELD_SUFFIX}`, "g"),
+    (_m, idx: string) => amounts[Number(idx)] ?? _m
+  );
+}
+
+/**
  * Replace sensitive identifiers with stable placeholders.
  * Safe to run multiple times (placeholders are not re-matched).
+ * Dollar amounts, percentages, and "N dollars" are always preserved.
  */
 export function redactSensitiveText(input: string): RedactionResult {
   if (!input) return { text: input, hits: [], redacted: 0 };
   const counts = new Map<RedactionKind, number>();
-  let text = input;
+  const shielded = shieldMoneyAmounts(input);
+  let text = shielded.text;
 
   // Labeled forms first (high confidence).
   text = replaceAll(text, SSN_LABELED_RE, "ssn", counts);
@@ -198,6 +227,8 @@ export function redactSensitiveText(input: string): RedactionResult {
     if (digits.length < 13 || !luhnOk(digits)) return false;
     return !ID_CONTEXT_RE.test(leftContext(full, offset));
   });
+
+  text = restoreMoneyAmounts(text, shielded.amounts);
 
   const hits: RedactionHit[] = [...counts.entries()].map(([kind, count]) => ({
     kind,
