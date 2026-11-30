@@ -3,6 +3,7 @@ import type { DeadlineItem } from "@/lib/deadlines";
 import { buildStatement, FREQUENCY_LABEL } from "@/lib/finances";
 import { RISK_LABELS, SEVERITY_LABELS, formatPageRanges, summarySentence, type ViewFinding } from "@/lib/findings";
 import { AI_DISCLAIMER } from "./app/nav";
+import { Logo } from "./Logo";
 
 /** Plain report that only appears when printing ("Download PDF report"). */
 export function PrintReport({
@@ -21,7 +22,10 @@ export function PrintReport({
   const statement = buildStatement(findings).filter((s) => s.rows.length);
   return (
     <section className="printonly" aria-hidden="true">
-      <p className="print__brand">FinePrint · Contract Intelligence</p>
+      <p className="print__brand">
+        <Logo size={24} />
+        FinePrint · Contract Intelligence
+      </p>
       <h1>{detail.document.original_filename}</h1>
       <p>
         <strong>{summarySentence(findings)}</strong>. AI-assisted analysis of {pageCount ?? "the"} page{pageCount === 1 ? "" : "s"}, {new Date(detail.scan.created_at).toLocaleDateString()}.

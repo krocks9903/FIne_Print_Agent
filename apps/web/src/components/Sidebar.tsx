@@ -1,6 +1,7 @@
 "use client";
 
 import { PRIMARY_NAV, TOOL_NAV, type ViewId } from "./app/nav";
+import { Logo } from "./Logo";
 
 interface Props {
   view: ViewId;
@@ -24,7 +25,11 @@ export function Sidebar({ view, onView }: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <span>FinePrint</span><small>Lease &amp; Contract Scanner</small>
+        <span className="sidebar__lockup">
+          <Logo size={34} />
+          <span>FinePrint</span>
+        </span>
+        <small>Lease &amp; Contract Scanner</small>
       </div>
       <nav aria-label="Analysis sections">
         <ul className="sidebar__list">{PRIMARY_NAV.map(item)}</ul>
