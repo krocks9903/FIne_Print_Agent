@@ -96,10 +96,12 @@ export interface ScheduleRemindersInput {
   related_email_id?: string;
   source?: CalendarEvent["source"];
   titlePrefix?: string;
-  /** Lead times (days before deadline). Empty = deadline day only. */
+  /** Lead times (days before deadline). Empty = no lead reminders. */
   leadDays?: readonly number[];
   /** When true, skip creating inbox reminder emails. */
   calendarOnly?: boolean;
+  /** Create an inbox reminder on the deadline day (default true). */
+  includeDueDay?: boolean;
 }
 
 /** Explicit deadline chosen in the UI (Google Calendar / .ics picks). */
@@ -117,9 +119,15 @@ export async function scheduleEmailReminders(
 ): Promise<ReminderScheduleResult> {
   const mailbox = getMailboxStore();
   const leadDays = input.leadDays ?? DEFAULT_LEAD_DAYS;
+  const includeDueDay = input.includeDueDay !== false;
   const skipped: string[] = [];
   const calendar_events: CalendarEvent[] = [];
   const reminder_emails: EmailMessage[] = [];
+
+  if (!includeDueDay && leadDays.length === 0 && !input.calendarOnly) {
+    skipped.push("Choose at least one reminder time (due day and/or days before).");
+    return { calendar_events, reminder_emails, skipped };
+  }
 
   const corpus = [input.text ?? "", findingsCorpus(input.findings ?? [])]
     .filter(Boolean)
@@ -179,6 +187,7 @@ export async function scheduleEmailReminders(
           : undefined),
       leadDays,
       calendarOnly: input.calendarOnly,
+      includeDueDay,
     });
     calendar_events.push(...saved.calendar_events);
     reminder_emails.push(...saved.reminder_emails);
@@ -197,15 +206,22 @@ export async function scheduleRemindersFromDatedPicks(opts: {
   source?: CalendarEvent["source"];
   leadDays?: readonly number[];
   calendarOnly?: boolean;
+  includeDueDay?: boolean;
 }): Promise<ReminderScheduleResult> {
   const skipped: string[] = [];
   const calendar_events: CalendarEvent[] = [];
   const reminder_emails: EmailMessage[] = [];
   const leadDays = opts.leadDays ?? DEFAULT_LEAD_DAYS;
+  const includeDueDay = opts.includeDueDay !== false;
   const picks = opts.picks.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.title.trim());
 
   if (picks.length === 0) {
     skipped.push("No dated deadlines selected to remind you about.");
+    return { calendar_events, reminder_emails, skipped };
+  }
+
+  if (!includeDueDay && leadDays.length === 0 && !opts.calendarOnly) {
+    skipped.push("Choose at least one reminder time (due day and/or days before).");
     return { calendar_events, reminder_emails, skipped };
   }
 
@@ -219,6 +235,7 @@ export async function scheduleRemindersFromDatedPicks(opts: {
       notes: `From calendar picks for scan ${opts.related_scan_id}`,
       leadDays,
       calendarOnly: opts.calendarOnly,
+      includeDueDay,
     });
     calendar_events.push(...saved.calendar_events);
     reminder_emails.push(...saved.reminder_emails);
@@ -237,6 +254,7 @@ async function persistDeadlineReminders(opts: {
   notes?: string;
   leadDays: readonly number[];
   calendarOnly?: boolean;
+  includeDueDay?: boolean;
 }): Promise<ReminderScheduleResult> {
   const mailbox = getMailboxStore();
   const calendar_events: CalendarEvent[] = [];
@@ -291,7 +309,7 @@ async function persistDeadlineReminders(opts: {
     }
   }
 
-  if (!opts.calendarOnly) {
+  if (!opts.calendarOnly && opts.includeDueDay !== false) {
     const email = await mailbox.addEmail(
       buildReminderEmail({
         title,
@@ -312,7 +330,12 @@ async function persistDeadlineReminders(opts: {
 export async function scheduleRemindersForScan(
   scanId: string,
   findings: RiskFinding[],
-  opts: { documentName?: string; pageText?: string } = {}
+  opts: {
+    documentName?: string;
+    pageText?: string;
+    leadDays?: readonly number[];
+    includeDueDay?: boolean;
+  } = {}
 ): Promise<ReminderScheduleResult> {
   return scheduleEmailReminders({
     findings,
@@ -320,5 +343,7 @@ export async function scheduleRemindersForScan(
     related_scan_id: scanId,
     source: "document_scan",
     titlePrefix: opts.documentName?.slice(0, 40),
+    leadDays: opts.leadDays,
+    includeDueDay: opts.includeDueDay,
   });
 }

@@ -9,9 +9,15 @@ import {
   type CalendarAnchors,
 } from "@/lib/calendar/schedule";
 import { soonestDeadline, type DeadlineItem } from "@/lib/deadlines";
+import { resolveLeadDays } from "@/lib/reminderPrefs";
 import type { PageRef } from "@/lib/nav";
 import { RISK_LABELS } from "@/lib/findings";
 import { AlertIcon, CalendarIcon } from "./Icons";
+import {
+  DEFAULT_REMINDER_PREFS,
+  ReminderTimingFields,
+  type ReminderPrefs,
+} from "./ReminderTimingFields";
 
 interface Props {
   items: DeadlineItem[];
@@ -28,9 +34,10 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const [askAnchors, setAskAnchors] = useState(false);
+  const [askPrefs, setAskPrefs] = useState(false);
   const [termEnd, setTermEnd] = useState("");
   const [dueDay, setDueDay] = useState("1");
+  const [prefs, setPrefs] = useState<ReminderPrefs>(DEFAULT_REMINDER_PREFS);
 
   const needsTermEnd = items.some(
     (d) => d.when.kind === "days" && d.when.anchor === "before_end"
@@ -67,9 +74,19 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
     (!needsTermEnd || isIsoDate(termEnd)) &&
     (!needsDueDay || isDueDay(Number(dueDay)));
 
+  const leadDays = resolveLeadDays(prefs);
+  const timingOk = prefs.includeDueDay || leadDays.length > 0;
+  const canSave =
+    timingOk &&
+    (!relativeOnly || (anchorsReady && previewPicks.length > 0));
+
   const postReminders = useCallback(
     async (picks?: Array<{ title: string; date: string }>) => {
       if (!scanId) return;
+      if (!timingOk) {
+        setError("Choose at least one reminder time.");
+        return;
+      }
       setBusy(true);
       setError("");
       setStatus("");
@@ -77,7 +94,11 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
         const res = await fetch(`/api/scans/${scanId}/reminders`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(picks?.length ? { picks } : {}),
+          body: JSON.stringify({
+            ...(picks?.length ? { picks } : {}),
+            leadDays,
+            includeDueDay: prefs.includeDueDay,
+          }),
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.error ?? `Could not schedule (${res.status})`);
@@ -89,7 +110,7 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
           setStatus(
             `Saved ${cal} calendar reminder${cal === 1 ? "" : "s"} and ${mail} inbox reminder${mail === 1 ? "" : "s"}. For Google Calendar or .ics, open Key Terms.`
           );
-          setAskAnchors(false);
+          setAskPrefs(false);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
@@ -97,26 +118,30 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
         setBusy(false);
       }
     },
-    [scanId]
+    [scanId, timingOk, leadDays, prefs.includeDueDay]
   );
 
-  const scheduleReminders = useCallback(async () => {
-    if (!scanId) return;
-    // Relative windows ("60 days before the term ends") need a real end/due date first.
-    if (relativeOnly && !anchorsReady) {
-      setAskAnchors(true);
-      setStatus("");
-      setError("");
+  const openPrefs = () => {
+    setAskPrefs(true);
+    setStatus("");
+    setError("");
+  };
+
+  const saveFromPrefs = () => {
+    if (relativeOnly) {
+      void postReminders(previewPicks.map((p) => ({ title: p.title, date: p.date })));
       return;
     }
-    if (relativeOnly && previewPicks.length > 0) {
-      await postReminders(
-        previewPicks.map((p) => ({ title: p.title, date: p.date }))
-      );
-      return;
-    }
-    await postReminders();
-  }, [scanId, relativeOnly, anchorsReady, previewPicks, postReminders]);
+    // Absolute dates in the doc: still send picks when we can resolve them from items.
+    const dated = items
+      .map((d) => {
+        const s = scheduleDeadline(d, {});
+        if (!s.date || !isIsoDate(s.date)) return null;
+        return { title: d.action, date: s.date };
+      })
+      .filter((p): p is { title: string; date: string } => p !== null);
+    void postReminders(dated.length ? dated : undefined);
+  };
 
   return (
     <section className="deadlinepanel" aria-labelledby="deadline-title">
@@ -129,7 +154,7 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
             <button
               type="button"
               className="btn btn--secondary btn--sm"
-              onClick={() => void scheduleReminders()}
+              onClick={openPrefs}
               disabled={busy}
             >
               {busy ? "Scheduling…" : "Email reminders"}
@@ -141,78 +166,81 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
         ) : null}
       </div>
 
-      {askAnchors ? (
-        <div className="deadlinepanel__ask" role="group" aria-label="Clarify deadline dates">
-          <p className="deadlinepanel__ask-lead">
-            The {noun} says something like “60 days written notice” but not <em>which</em>{" "}
-            calendar day that lands on. Tell FinePrint when the term ends
-            {needsDueDay ? " (and which day rent is due)" : ""}, and we’ll compute the notice
-            date for reminders.
-          </p>
-          {needsTermEnd ? (
-            <label className="deadlinepanel__field">
-              <span>When does this {noun} term end?</span>
-              <input
-                type="date"
-                value={termEnd}
-                onChange={(e) => setTermEnd(e.target.value)}
-                disabled={busy}
-              />
-            </label>
+      {askPrefs ? (
+        <div className="deadlinepanel__ask" role="group" aria-label="Reminder preferences">
+          <ReminderTimingFields value={prefs} onChange={setPrefs} disabled={busy} />
+
+          {relativeOnly ? (
+            <>
+              <p className="deadlinepanel__ask-lead">
+                The {noun} says something like “60 days written notice” but not <em>which</em>{" "}
+                calendar day that lands on. Tell FinePrint when the term ends
+                {needsDueDay ? " (and which day rent is due)" : ""}, and we’ll compute the notice
+                date.
+              </p>
+              {needsTermEnd ? (
+                <label className="deadlinepanel__field">
+                  <span>When does this {noun} term end?</span>
+                  <input
+                    type="date"
+                    value={termEnd}
+                    onChange={(e) => setTermEnd(e.target.value)}
+                    disabled={busy}
+                  />
+                </label>
+              ) : null}
+              {needsDueDay ? (
+                <label className="deadlinepanel__field">
+                  <span>Which day of the month is rent/payment due?</span>
+                  <select
+                    value={dueDay}
+                    onChange={(e) => setDueDay(e.target.value)}
+                    disabled={busy}
+                  >
+                    {Array.from({ length: 28 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {previewPicks.length > 0 ? (
+                <ul className="deadlinepanel__preview">
+                  {previewPicks.map((p) => (
+                    <li key={p.key}>
+                      <strong>{p.title}</strong>
+                      <span>
+                        → {p.date}
+                        {p.basis ? ` (${p.basis})` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="deadlinepanel__ask-hint">
+                  {needsTermEnd && !isIsoDate(termEnd)
+                    ? `Pick the ${noun} end date to see the notice deadline.`
+                    : "Fill in the date fields above to preview reminder dates."}
+                </p>
+              )}
+            </>
           ) : null}
-          {needsDueDay ? (
-            <label className="deadlinepanel__field">
-              <span>Which day of the month is rent/payment due?</span>
-              <select
-                value={dueDay}
-                onChange={(e) => setDueDay(e.target.value)}
-                disabled={busy}
-              >
-                {Array.from({ length: 28 }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {previewPicks.length > 0 ? (
-            <ul className="deadlinepanel__preview">
-              {previewPicks.map((p) => (
-                <li key={p.key}>
-                  <strong>{p.title}</strong>
-                  <span>
-                    → {p.date}
-                    {p.basis ? ` (${p.basis})` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="deadlinepanel__ask-hint">
-              {needsTermEnd && !isIsoDate(termEnd)
-                ? `Pick the ${noun} end date to see the notice deadline.`
-                : "Fill in the fields above to preview reminder dates."}
-            </p>
-          )}
+
           <div className="deadlinepanel__actions">
             <button
               type="button"
               className="btn btn--secondary btn--sm"
-              disabled={busy || !anchorsReady || previewPicks.length === 0}
-              onClick={() =>
-                void postReminders(
-                  previewPicks.map((p) => ({ title: p.title, date: p.date }))
-                )
-              }
+              disabled={busy || !canSave}
+              onClick={saveFromPrefs}
             >
-              {busy ? "Scheduling…" : "Save reminders with these dates"}
+              {busy ? "Scheduling…" : "Save reminders"}
             </button>
             <button
               type="button"
               className="link-btn"
               disabled={busy}
-              onClick={() => setAskAnchors(false)}
+              onClick={() => setAskPrefs(false)}
             >
               Cancel
             </button>

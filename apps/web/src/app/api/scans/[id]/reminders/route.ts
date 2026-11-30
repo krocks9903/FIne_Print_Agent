@@ -11,6 +11,22 @@ export const runtime = "nodejs";
 interface ReminderPostBody {
   /** UI-dated picks from CalendarPanel (Google / .ics). When present, these win. */
   picks?: ReminderDatePick[];
+  /** Days before each deadline to remind (user-chosen). */
+  leadDays?: number[];
+  /** Reminder on the deadline day itself (default true). */
+  includeDueDay?: boolean;
+}
+
+function sanitizeLeadDays(raw: unknown): number[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const days = [
+    ...new Set(
+      raw
+        .map((n) => Number(n))
+        .filter((n) => Number.isInteger(n) && n > 0 && n <= 365)
+    ),
+  ].sort((a, b) => b - a);
+  return days;
 }
 
 /** Schedule inbox + calendar reminders for a finished scan's deadlines. */
@@ -38,6 +54,10 @@ export async function POST(
       body = {};
     }
 
+    const leadDays = sanitizeLeadDays(body.leadDays);
+    const includeDueDay =
+      typeof body.includeDueDay === "boolean" ? body.includeDueDay : undefined;
+
     if (Array.isArray(body.picks) && body.picks.length > 0) {
       const quoteByTitle = new Map(
         detail.findings.map((f) => [f.plain_english.slice(0, 120), f.quote] as const)
@@ -51,6 +71,8 @@ export async function POST(
         picks,
         related_scan_id: id,
         source: "document_scan",
+        leadDays,
+        includeDueDay,
       });
       return NextResponse.json(result);
     }
@@ -59,6 +81,8 @@ export async function POST(
     const result = await scheduleRemindersForScan(id, detail.findings, {
       documentName: detail.document.original_filename,
       pageText,
+      leadDays,
+      includeDueDay,
     });
 
     return NextResponse.json(result);

@@ -13,7 +13,12 @@ import {
 } from "@/lib/calendar/schedule";
 import type { DeadlineItem } from "@/lib/deadlines";
 import type { ViewFinding } from "@/lib/findings";
+import { resolveLeadDays } from "@/lib/reminderPrefs";
 import { CalendarIcon } from "./Icons";
+import {
+  DEFAULT_REMINDER_PREFS,
+  ReminderTimingFields,
+} from "./ReminderTimingFields";
 
 interface Props {
   scanId: string;
@@ -68,6 +73,7 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
   const [note, setNote] = useState<Note | null>(null);
   const [fp, setFp] = useState<FinePrintReminders | null>(null);
   const [realEmailEnabled, setRealEmailEnabled] = useState(false);
+  const [prefs, setPrefs] = useState(DEFAULT_REMINDER_PREFS);
 
   const anchors: CalendarAnchors = useMemo(
     () => ({
@@ -126,6 +132,10 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
   const saveFinePrintReminders = useCallback(async () => {
     const checked = rows.filter((r) => r.checked && isIsoDate(r.date));
     if (checked.length === 0) return null;
+    const leadDays = resolveLeadDays(prefs);
+    if (!prefs.includeDueDay && leadDays.length === 0) {
+      throw new Error("Choose at least one reminder time (due day and/or days before).");
+    }
     const findingById = new Map(findings.map((f) => [f.id, f]));
     const res = await fetch(`/api/scans/${scanId}/reminders`, {
       method: "POST",
@@ -136,6 +146,8 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
           date: r.date,
           quote: findingById.get(r.d.findingId)?.quote,
         })),
+        leadDays,
+        includeDueDay: prefs.includeDueDay,
       }),
     });
     const body = (await res.json().catch(() => ({}))) as {
@@ -149,7 +161,7 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
       calendar: body.calendar_events?.length ?? 0,
       emails: body.reminder_emails?.length ?? 0,
     };
-  }, [rows, findings, scanId, refreshFinePrint]);
+  }, [rows, findings, scanId, refreshFinePrint, prefs]);
 
   useEffect(() => {
     void fetch("/api/reminders/schedule-status")
@@ -364,9 +376,9 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
         <CalendarIcon size={18} /> Add to your calendar
       </h2>
       <p className="calpanel__intro">
-        Each deadline becomes an all-day event with FinePrint reminders 14, 7, and 1 day ahead.
-        Checking a date also writes matching inbox reminder emails so email and calendar stay
-        together. Verify every date against the {noun} itself.
+        Each checked deadline can become an all-day calendar event plus FinePrint inbox
+        reminders. Choose how many reminders and when below, then save. Verify every date
+        against the {noun} itself.
       </p>
 
       {fp && (fp.calendar > 0 || fp.emails > 0) ? (
@@ -430,6 +442,14 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
           );
         })}
       </ul>
+
+      <div className="calpanel__timing">
+        <ReminderTimingFields
+          value={prefs}
+          onChange={setPrefs}
+          disabled={busy !== null}
+        />
+      </div>
 
       <div className="calpanel__actions">
         {google === null ? (
