@@ -41,9 +41,17 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** Calendar export: Google Calendar sync, an .ics download that needs no sign-in, and FinePrint inbox reminders. */
 export function CalendarExport({ scanId, docHash, fileName, findings, deadlines, anchors, picks }: Props) {
   const [google, setGoogle] = useState<GoogleStatus | null>(null);
-  const [busy, setBusy] = useState<"connect" | "add" | "disconnect" | "inbox" | null>(null);
+  const [busy, setBusy] = useState<"connect" | "add" | "disconnect" | "inbox" | "schedule" | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [fp, setFp] = useState<FinePrintReminders | null>(null);
+  const [realEmailEnabled, setRealEmailEnabled] = useState(false);
+
+  useEffect(() => {
+    void fetch("/api/reminders/schedule-status")
+      .then((r) => r.json())
+      .then((r: { enabled?: boolean }) => setRealEmailEnabled(r.enabled === true))
+      .catch(() => setRealEmailEnabled(false));
+  }, []);
 
   const refreshFinePrint = useCallback(async () => {
     try {
@@ -226,6 +234,32 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
     }
   };
 
+  const scheduleRealEmails = async () => {
+    if (!window.confirm("This will send today's selected reminders now and schedule future real emails to your configured recipient. Continue?")) return;
+    setBusy("schedule");
+    setNote(null);
+    try {
+      const saved = await saveFinePrintReminders();
+      if (!saved) throw new Error("Select at least one dated deadline first.");
+      const res = await fetch(`/api/scans/${scanId}/email-schedule`, { method: "POST" });
+      const result = (await res.json()) as {
+        error?: string; opted_in?: number; scheduled?: number; sent_now?: number;
+        already_accepted?: number; awaiting_window?: number; failed?: number;
+      };
+      if (!res.ok && !result.opted_in) throw new Error(result.error ?? "Could not schedule email reminders.");
+      setNote({
+        tone: (result.failed ?? 0) > 0 ? "error" : "ok",
+        text: `${result.scheduled ?? 0} real email(s) scheduled with Resend, ${result.sent_now ?? 0} sent now, ${result.already_accepted ?? 0} previously accepted, ${result.awaiting_window ?? 0} awaiting the 29-day window.` +
+          ((result.failed ?? 0) ? ` ${result.failed} failed; check the server logs.` : ""),
+        mailbox: true,
+      });
+    } catch (err) {
+      setNote({ tone: "error", text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const saveInboxOnly = async () => {
     setBusy("inbox");
     setNote(null);
@@ -286,6 +320,11 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
         <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0 || busy !== null} onClick={() => void saveInboxOnly()}>
           {busy === "inbox" ? "Saving…" : "Save FinePrint inbox reminders"}
         </button>
+        {realEmailEnabled ? (
+          <button type="button" className="btn btn--primary btn--sm" disabled={count === 0 || busy !== null} onClick={() => void scheduleRealEmails()}>
+            {busy === "schedule" ? "Scheduling emails…" : "Schedule real emails"}
+          </button>
+        ) : null}
       </div>
       {google && !google.configured ? <p className="muted small">Google Calendar linking isn&rsquo;t set up on this server; the .ics file works with any calendar app, and FinePrint inbox reminders need no sign-in.</p> : null}
       <p className={`calnote${note ? ` calnote--${note.tone}` : ""}`} role="status" aria-live="polite">
