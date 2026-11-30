@@ -2826,6 +2826,59 @@ html:has(.lp) {
   font-size: 0.8125rem;
   margin: 0 0 var(--sp-1);
 }
+.deadlinepanel__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 var(--sp-2);
+  padding: 12px 14px;
+  border: 1px solid var(--border, #d8d2e4);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #5a4c94) 6%, transparent);
+}
+.deadlinepanel__ask-lead {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.deadlinepanel__ask-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.deadlinepanel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+}
+.deadlinepanel__field input,
+.deadlinepanel__field select {
+  max-width: 16rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cfc8dc);
+  background: var(--bg, #fff);
+  color: var(--text);
+}
+.deadlinepanel__preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+.deadlinepanel__preview li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.deadlinepanel__preview span {
+  color: var(--muted);
+}
 .mailbox {
   display: flex;
   flex-direction: column;

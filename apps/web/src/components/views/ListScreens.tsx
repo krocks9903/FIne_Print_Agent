@@ -30,7 +30,7 @@ export function TermsScreen({ scanId, docHash, fileName, noun, findings, deadlin
       <Title eyebrow="From your quotes">Key terms</Title>
       <div className="termsgrid">
         <div className="sidepanel">
-          <DeadlinePanel items={deadlines} onOpen={onOpen} scanId={scanId} />
+          <DeadlinePanel items={deadlines} onOpen={onOpen} scanId={scanId} noun={noun} />
           <CalendarPanel
             scanId={scanId}
             docHash={docHash}
