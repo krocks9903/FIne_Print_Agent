@@ -3,6 +3,7 @@
  * .ics download both build events here, so they say exactly the same thing. Event text comes
  * only from the finding and its quote, never from the request.
  */
+import { redactSensitiveText } from "@fineprint/shared";
 import type { DeadlineItem } from "../deadlines";
 import type { ViewFinding } from "../findings";
 import { addDays, isIsoDate, scheduleDeadline, type CalendarAnchors } from "./schedule";
@@ -72,7 +73,7 @@ function describe(
     .map((v) => v.text);
   if (amounts.length > 0) lines.push("", `Amounts in this clause: ${amounts.join(", ")}`);
   lines.push(`Date: ${basis}`, "", "From a FinePrint scan. Not legal advice: check the document itself.");
-  return lines.join("\n");
+  return redactSensitiveText(lines.join("\n")).text;
 }
 
 export interface EventsInput {

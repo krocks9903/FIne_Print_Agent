@@ -6,7 +6,7 @@ import { DeadlinePanel } from "../DeadlinePanel";
 import type { AnalysisContext } from "./types";
 
 /** The analysis at a glance: severity, key figures, quoted costs, dates and the top risks. */
-export function OverviewView({ noun, findings, deadlines, unreadable, openFinding, goto }: AnalysisContext) {
+export function OverviewView({ detail, noun, findings, deadlines, unreadable, openFinding, goto }: AnalysisContext) {
   const onOpen = (ref: PageRef) => openFinding(ref.findingId);
   const counts = countBySeverity(findings);
   const biggest = biggestAmount(findings);
@@ -36,7 +36,7 @@ export function OverviewView({ noun, findings, deadlines, unreadable, openFindin
       </div>
       <div className="overview-panels">
         <section className="panel cost-breakdown"><h2 className="panel__title">Quoted Costs &amp; Fees</h2><p className="panel-caption">Individual amounts; not a combined total.</p><ul>{amounts.slice(0, 4).map(({ f, v }, i) => <li key={`${f.id}-${i}`}><span className="cost-dot"/><div><strong>{RISK_LABELS[f.risk_type]}</strong><small>{f.risk_type === "payment_obligation" ? "Payment obligation · schedule in clause" : f.risk_type === "deposit_forfeiture" ? "Deposit at risk · refund terms in clause" : "Conditional exposure · terms in clause"}</small></div><button className="page-link" onClick={() => onOpen({ findingId: f.id, page: f.page })}>{v.text}</button></li>)}</ul>{amounts.length === 0 && <p className="docmap__none">No dollar amounts or rates were quoted. Costs may still apply.</p>}<button className="link-btn" onClick={() => goto("finances")}>See the full financial statement →</button></section>
-        <section className="panel overview-deadlines"><DeadlinePanel items={deadlines.slice(0, 3)} onOpen={onOpen}/><button className="link-btn" onClick={() => goto("timeline")}>All deadlines &amp; calendar reminders →</button></section>
+        <section className="panel overview-deadlines"><DeadlinePanel items={deadlines.slice(0, 3)} onOpen={onOpen} scanId={detail.scan.id}/><button className="link-btn" onClick={() => goto("timeline")}>All deadlines &amp; calendar reminders →</button></section>
         <section className="panel top-risks"><h2 className="panel__title">Top Risks to Review</h2><ul>{findings.slice(0, 3).map(f => <li key={f.id} data-sev={f.severity}><div><h3>{RISK_LABELS[f.risk_type]}</h3><p>{f.plain_english}</p></div><button className="page-link" onClick={() => onOpen({ findingId: f.id, page: f.page })}>Page {f.page} →</button></li>)}</ul>{findings.length === 0 && <p className="docmap__none">No clauses were quoted. Review the document yourself before signing.</p>}{findings.length > 0 && <button className="link-btn" onClick={() => goto("review")}>Review all {findings.length} finding{findings.length === 1 ? "" : "s"} in the document →</button>}</section>
       </div>
     </div>

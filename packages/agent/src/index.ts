@@ -41,6 +41,19 @@ export {
   type ScanEmitter,
 } from "./events.js";
 export { extractDeadlineEvents } from "./deadlines.js";
+export {
+  scheduleEmailReminders,
+  scheduleRemindersForScan,
+  scheduleRemindersFromDatedPicks,
+  DEFAULT_LEAD_DAYS,
+  type ReminderDatePick,
+} from "./reminders.js";
+export {
+  redactSensitiveText,
+  redactDocumentPages,
+  redactFindingFields,
+  redactCalendarFields,
+} from "@fineprint/shared";
 export { triageEmail, triageEmailBodyMock } from "./emailTriage.js";
 export { runExtractorAgent } from "./extractor.js";
 export { analysisConfig, analysisKey, PIPELINE_VERSION, type AnalysisConfig } from "./analysisKey.js";

@@ -12,6 +12,7 @@ import type {
   ScanEventData,
   ScanEventType,
 } from "@fineprint/shared";
+import { redactSensitiveText } from "@fineprint/shared";
 
 export interface EventSink {
   append(event: ScanEvent): Promise<void>;
@@ -175,6 +176,8 @@ export function publicEvent(e: ScanEvent): ScanEvent {
     // defence in depth: anything between double quotes could be document text
     message = message.replace(/"[^"]*"/g, '"…"');
   }
+  // Strip residual PII with the shared redactor (SSN, email, phone, card, etc.).
+  message = redactSensitiveText(message).text;
   if (message.length > MAX_FEED_MESSAGE) message = message.slice(0, MAX_FEED_MESSAGE - 1) + "…";
 
   return {

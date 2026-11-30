@@ -27,13 +27,59 @@ interface Note {
   tone: "ok" | "error";
   text: string;
   openDate?: string;
+  /** Link to the FinePrint inbox after local reminders are saved. */
+  mailbox?: boolean;
 }
 
-/** Calendar export: Google Calendar sync and an .ics download that needs no sign-in. */
+interface FinePrintReminders {
+  calendar: number;
+  emails: number;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Calendar export: Google Calendar sync, an .ics download that needs no sign-in, and FinePrint inbox reminders. */
 export function CalendarExport({ scanId, docHash, fileName, findings, deadlines, anchors, picks }: Props) {
   const [google, setGoogle] = useState<GoogleStatus | null>(null);
-  const [busy, setBusy] = useState<"connect" | "add" | "disconnect" | null>(null);
+  const [busy, setBusy] = useState<"connect" | "add" | "disconnect" | "inbox" | null>(null);
   const [note, setNote] = useState<Note | null>(null);
+  const [fp, setFp] = useState<FinePrintReminders | null>(null);
+
+  const refreshFinePrint = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/scans/${scanId}/reminders`, { cache: "no-store" });
+      if (!res.ok) return;
+      const body = (await res.json()) as { calendar_events?: unknown[]; reminder_emails?: unknown[] };
+      setFp({ calendar: body.calendar_events?.length ?? 0, emails: body.reminder_emails?.length ?? 0 });
+    } catch {
+      // the local mailbox may be unavailable in some deploys
+    }
+  }, [scanId]);
+
+  /** Save the same dated picks as FinePrint inbox + local calendar reminders. */
+  const saveFinePrintReminders = useCallback(async (): Promise<FinePrintReminders | null> => {
+    if (picks.length === 0) return null;
+    const deadlineByKey = new Map(deadlines.map((d) => [d.key, d]));
+    const findingById = new Map(findings.map((f) => [f.id, f]));
+    const body = picks.flatMap((p) => {
+      const d = deadlineByKey.get(p.key);
+      return d ? [{ title: d.action, date: p.date, quote: findingById.get(d.findingId)?.quote }] : [];
+    });
+    if (body.length === 0) return null;
+    const res = await fetch(`/api/scans/${scanId}/reminders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ picks: body }),
+    });
+    const out = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      calendar_events?: unknown[];
+      reminder_emails?: unknown[];
+    };
+    if (!res.ok) throw new Error(out.error ?? `Could not save FinePrint reminders (${res.status})`);
+    void refreshFinePrint();
+    return { calendar: out.calendar_events?.length ?? 0, emails: out.reminder_emails?.length ?? 0 };
+  }, [picks, deadlines, findings, scanId, refreshFinePrint]);
 
   const refresh = useCallback(async () => {
     try {
@@ -46,6 +92,10 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
   }, []);
 
   // The OAuth popup reports back over a BroadcastChannel (postMessage as a fallback).
+  useEffect(() => {
+    void refreshFinePrint();
+  }, [refreshFinePrint]);
+
   useEffect(() => {
     void refresh();
     const onResult = (data: unknown) => {
@@ -116,10 +166,22 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
       const updated = body.updated ?? 0;
       const failed = body.failed ?? [];
       const parts = [added ? `Added ${added} ${added === 1 ? "event" : "events"}` : null, updated ? `updated ${updated} already in your calendar` : null].filter(Boolean);
+      let mailboxNote = "";
+      let mailbox = false;
+      try {
+        const saved = await saveFinePrintReminders();
+        if (saved && (saved.calendar > 0 || saved.emails > 0)) {
+          mailboxNote = ` Also saved ${plural(saved.emails, "inbox reminder")} in FinePrint.`;
+          mailbox = true;
+        }
+      } catch {
+        mailboxNote = " Google events saved; FinePrint inbox reminders could not be written.";
+      }
       setNote({
         tone: failed.length ? "error" : "ok",
-        text: `${parts.length ? `${parts.join(", ")}.` : ""}${failed.length ? ` ${failed.length} failed: ${failed[0].error}` : ""}`.trim(),
+        text: `${parts.length ? `${parts.join(", ")}.` : ""}${failed.length ? ` ${failed.length} failed: ${failed[0].error}` : ""}${mailboxNote}`.trim(),
         openDate: [...picks].sort((a, b) => a.date.localeCompare(b.date))[0]?.date,
+        mailbox,
       });
     } catch {
       setNote({ tone: "error", text: "Couldn't reach the server. Check your connection and try again." });
@@ -139,7 +201,7 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
     }
   };
 
-  const download = () => {
+  const download = async () => {
     const { events } = eventsForPicks({ findings, deadlines, anchors, picks, fileName, docHash });
     const url = URL.createObjectURL(new Blob([buildIcs(events)], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
@@ -147,6 +209,42 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
     a.download = `${fileName.replace(/\.pdf$/i, "") || "fineprint"}-deadlines.ics`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setBusy("inbox");
+    setNote(null);
+    try {
+      const saved = await saveFinePrintReminders();
+      setNote(
+        saved && (saved.calendar > 0 || saved.emails > 0)
+          ? { tone: "ok", text: `Downloaded .ics and saved ${plural(saved.emails, "FinePrint inbox reminder")}.`, mailbox: true }
+          : { tone: "ok", text: "Downloaded .ics." }
+      );
+    } catch (err) {
+      setNote({ tone: "error", text: `Downloaded .ics, but FinePrint reminders failed: ${err instanceof Error ? err.message : String(err)}` });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const saveInboxOnly = async () => {
+    setBusy("inbox");
+    setNote(null);
+    try {
+      const saved = await saveFinePrintReminders();
+      if (!saved || (saved.calendar === 0 && saved.emails === 0)) {
+        setNote({ tone: "error", text: "No dated deadlines selected to remind you about." });
+        return;
+      }
+      setNote({
+        tone: "ok",
+        text: `Saved ${plural(saved.calendar, "calendar reminder")} and ${plural(saved.emails, "inbox reminder")} in FinePrint.`,
+        mailbox: true,
+      });
+    } catch (err) {
+      setNote({ tone: "error", text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const count = picks.length;
@@ -155,8 +253,15 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
       <h2 id="export-title" className="section__title">Add deadlines to your calendar</h2>
       <p className="muted">
         Each selected deadline becomes an all-day event with reminders two weeks and three days ahead (the day before, for monthly payments).
+        Adding them also keeps matching FinePrint inbox reminders.
         {count === 0 ? " Select at least one dated deadline above." : ` ${count} selected.`}
       </p>
+      {fp && (fp.calendar > 0 || fp.emails > 0) ? (
+        <p className="muted small">
+          FinePrint already has {plural(fp.calendar, "calendar reminder")} and {plural(fp.emails, "inbox reminder")} for this scan.{" "}
+          <a className="link" href="/mailbox">Open inbox →</a>
+        </p>
+      ) : null}
       <div className="export__actions">
         {google === null ? (
           <span className="muted">Checking Google Calendar…</span>
@@ -175,11 +280,14 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
             {busy === "connect" ? "Waiting for Google…" : "Connect Google Calendar"}
           </button>
         )}
-        <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0} onClick={download}>
+        <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0 || busy !== null} onClick={() => void download()}>
           Download .ics (Outlook, Apple)
         </button>
+        <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0 || busy !== null} onClick={() => void saveInboxOnly()}>
+          {busy === "inbox" ? "Saving…" : "Save FinePrint inbox reminders"}
+        </button>
       </div>
-      {google && !google.configured ? <p className="muted small">Google Calendar linking isn&rsquo;t set up on this server; the .ics file works with any calendar app.</p> : null}
+      {google && !google.configured ? <p className="muted small">Google Calendar linking isn&rsquo;t set up on this server; the .ics file works with any calendar app, and FinePrint inbox reminders need no sign-in.</p> : null}
       <p className={`calnote${note ? ` calnote--${note.tone}` : ""}`} role="status" aria-live="polite">
         {note?.text}
         {note?.openDate ? (
@@ -188,6 +296,12 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
             <a className="link" href={`https://calendar.google.com/calendar/r/month/${note.openDate.split("-").map(Number).join("/")}`} target="_blank" rel="noreferrer">
               Open Google Calendar
             </a>
+          </>
+        ) : null}
+        {note?.mailbox ? (
+          <>
+            {" "}
+            <a className="link" href="/mailbox">Open FinePrint inbox →</a>
           </>
         ) : null}
       </p>

@@ -20,6 +20,8 @@ import {
   MAX_UPLOAD_BYTES_DEFAULT,
   MCP_TOOL_DOCUMENT_PARSE,
   PROMPT_VERSION,
+  redactDocumentPages,
+  redactFindingFields,
   type CreateScanResponse,
   type HandoffFinding,
   type ScanAgentId,
@@ -35,6 +37,7 @@ import { getKnowledgeStore } from "./knowledge.js";
 import { resolveProvider, type ProviderClient } from "./provider.js";
 import { mergeRankerResults, runRankerAgent, type RankerResult } from "./ranker.js";
 import type { DocumentTools } from "./documentTools.js";
+import { scheduleRemindersForScan } from "./reminders.js";
 import { getStore, sha256, type LocalStore } from "./store.js";
 
 export interface UploadInput {
@@ -116,25 +119,44 @@ export class Orchestrator {
         // same bytes' pages, so they are reused too; the PDF is parsed again only if they are gone.
         await this.store.replaceFindings(
           scan.id,
-          cached.findings.map(({ id: _id, scan_id: _s, ...rest }) => rest)
+          cached.findings.map(({ id: _id, scan_id: _s, ...rest }) =>
+            redactFindingFields(rest)
+          )
         );
-        let pages = cached.pages;
-        if (!pages?.length) {
+        let rawPages = cached.pages;
+        if (!rawPages?.length) {
           const tools = await openDocumentTools(events);
           try {
-            pages = (await tools.parse(input.buffer)).pages;
+            rawPages = (await tools.parse(input.buffer)).pages;
           } finally {
             await tools.close();
           }
         }
+        // Cached pages may predate redaction; redact again before storing or chunking.
+        const { pages, redacted } = redactDocumentPages(rawPages);
         await this.store.setPages(doc.id, pages);
         // New document id: chunk it so document_search works for the cached copy too.
         await getKnowledgeStore().replaceDocumentChunks(doc.id, pages);
+        try {
+          await scheduleRemindersForScan(
+            scan.id,
+            cached.findings.map(({ id: _i, scan_id: _s, ...rest }) =>
+              redactFindingFields(rest)
+            ),
+            {
+              documentName: input.filename,
+              pageText: pages.map((p) => p.text).join("\n"),
+            }
+          );
+        } catch {
+          /* reminders are best-effort */
+        }
         await this.store.updateScanStatus(scan.id, "done");
         await events.emit(
           "intake",
           "finish",
-          `Seen this exact file before: reused ${cached.findings.length} saved findings`,
+          `Seen this exact file before: reused ${cached.findings.length} saved findings` +
+            (redacted ? ` (${redacted} sensitive value(s) redacted)` : ""),
           {
             filename: input.filename,
             bytes: input.buffer.length,
@@ -228,15 +250,18 @@ export class Orchestrator {
     if (parsed.meta.empty) {
       throw new Error("PDF produced no extractable text (empty or encrypted)");
     }
-    await this.store.setPages(documentId, parsed.pages);
-    const unreadable = unreadablePages(parsed.pages).length;
+    // Redact PII before storage, retrieval, model prompts, and citation checks.
+    const { pages, redacted } = redactDocumentPages(parsed.pages);
+    await this.store.setPages(documentId, pages);
+    const unreadable = unreadablePages(pages).length;
     await events.emit(
       "parser",
       "finish",
       `Read ${parsed.meta.pageCount} page${parsed.meta.pageCount === 1 ? "" : "s"}` +
         (unreadable ? `, ${unreadable} unreadable` : "") +
+        (redacted ? `, redacted ${redacted} sensitive value(s)` : "") +
         (tools.transport === "mcp" ? " (through the MCP server)" : ""),
-      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, mcp: tools.transport === "mcp" }
+      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, redacted, mcp: tools.transport === "mcp" }
     );
 
     // Agent 1 — Extractor (ReAct retrieval + structured extract + citation check)
@@ -251,7 +276,7 @@ export class Orchestrator {
     const handoff = await runExtractorAgent({
       documentId,
       scanId,
-      pages: parsed.pages,
+      pages,
       provider,
       events,
       tools,
@@ -303,10 +328,43 @@ export class Orchestrator {
     await this.store.replaceFindings(
       scanId,
       findings.map((f) => ({
-        ...f,
+        ...redactFindingFields(f),
         grounded: true as const,
       }))
     );
+
+    // Schedule local inbox + calendar reminders for dated notice/payment clauses.
+    const doc = await this.store.getDocument(documentId);
+    const pageText = pages.map((p) => p.text).join("\n");
+    let reminderCount = 0;
+    try {
+      const reminders = await scheduleRemindersForScan(scanId, findings, {
+        documentName: doc?.original_filename,
+        pageText,
+      });
+      reminderCount =
+        reminders.calendar_events.length + reminders.reminder_emails.length;
+      if (reminderCount > 0) {
+        await events.emit(
+          "ranker",
+          "progress",
+          `Scheduled ${reminders.calendar_events.length} calendar reminder(s) and ${reminders.reminder_emails.length} inbox reminder(s)`,
+          {
+            calendarReminders: reminders.calendar_events.length,
+            emailReminders: reminders.reminder_emails.length,
+          }
+        );
+      }
+    } catch (err) {
+      // Reminders are best-effort; do not fail the scan.
+      console.warn(
+        JSON.stringify({
+          event: "reminder_schedule_failed",
+          scan_id: scanId,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+    }
 
     await this.store.updateScanStatus(scanId, "done");
     await events.emit(
@@ -315,6 +373,7 @@ export class Orchestrator {
       `Ranked ${findings.length} risks` +
         (ranked.mode === "model" ? "" : ranked.mode === "rules" ? " with the built-in rules (offline mock)" : " with the built-in rules") +
         (severity_raised ? `, raised severity on ${severity_raised}` : "") +
+        (reminderCount ? `, ${reminderCount} reminders set` : "") +
         ", scan complete",
       {
         ranked: findings.length,
@@ -324,6 +383,7 @@ export class Orchestrator {
         rankerCalls: ranked.calls,
         explanationsRewritten: ranked.explanations_rewritten,
         explanationsFlagged: ranked.explanations_flagged,
+        reminders: reminderCount,
         scanDone: true,
       }
     );
@@ -352,8 +412,11 @@ export class Orchestrator {
     if (!scan) return null;
     const document = await this.store.getDocument(scan.document_id);
     if (!document) return null;
-    const findings = await this.store.getFindings(scanId);
-    const pages = (await this.store.getPages(scan.document_id)) ?? undefined;
+    const findings = (await this.store.getFindings(scanId)).map((f) =>
+      redactFindingFields(f)
+    );
+    const stored = await this.store.getPages(scan.document_id);
+    const pages = stored ? redactDocumentPages(stored).pages : undefined;
     return { scan, document, findings, pages };
   }
 }

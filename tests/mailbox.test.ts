@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp } from "node:fs/promises";
+import { access } from "node:fs/promises";
 import {
   DEMO_INBOX,
   resetMailboxStoreForTests,
 } from "@fineprint/mcp-mailbox";
 import {
   extractDeadlineEvents,
+  scheduleEmailReminders,
+  scheduleRemindersFromDatedPicks,
   triageEmailBodyMock,
 } from "@fineprint/agent";
 
@@ -32,9 +35,18 @@ describe("mailbox + calendar (M3)", () => {
       source: "email",
     });
     assert.ok(
-      events.some((e) => e.starts_at.startsWith("2026-11-15")),
-      `expected Nov 15 2026, got ${JSON.stringify(events)}`
+      events.some((e) => e.starts_at.startsWith("2026-12-20")),
+      `expected Dec 20 2026, got ${JSON.stringify(events)}`
     );
+  });
+
+  it("fixture attachment PDFs resolve on disk", async () => {
+    for (const msg of DEMO_INBOX) {
+      for (const att of msg.attachments) {
+        if (!att.path) continue;
+        await access(att.path);
+      }
+    }
   });
 
   it("mock-triages contractor email for payment / retainer language", () => {
@@ -63,5 +75,86 @@ describe("mailbox + calendar (M3)", () => {
     });
     const after = await store.listCalendar();
     assert.equal(after.length, before.length + 1);
+  });
+
+  it("schedules inbox + lead-time calendar reminders from dated deadline text", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "fp-remind-"));
+    resetMailboxStoreForTests(dir);
+    process.env.FINEPRINT_MAILBOX_DIR = dir;
+
+    const result = await scheduleEmailReminders({
+      text: "Notice deadline: December 20, 2026. Payment due: December 20, 2026.",
+      related_scan_id: "scan-test-1",
+      source: "document_scan",
+      titlePrefix: "Lease",
+      leadDays: [14, 7],
+    });
+
+    assert.ok(result.calendar_events.length >= 1, "expected deadline calendar events");
+    assert.ok(
+      result.calendar_events.some((e) => e.starts_at.startsWith("2026-12-20")),
+      `expected Dec 20 deadline, got ${JSON.stringify(result.calendar_events.map((e) => e.starts_at))}`
+    );
+    assert.ok(
+      result.calendar_events.some((e) => /Reminder \(14d\)/i.test(e.title)),
+      "expected 14-day lead reminder"
+    );
+    assert.ok(result.reminder_emails.length >= 1, "expected inbox reminder email");
+    assert.ok(
+      result.reminder_emails.every((m) => m.labels.includes("reminder")),
+      "reminder emails must carry reminder label"
+    );
+
+    const store = resetMailboxStoreForTests(dir);
+    const listed = await store.listReminders();
+    assert.ok(listed.length >= 1);
+  });
+
+  it("schedules FinePrint reminders from CalendarPanel-dated picks", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "fp-picks-"));
+    resetMailboxStoreForTests(dir);
+    process.env.FINEPRINT_MAILBOX_DIR = dir;
+
+    const result = await scheduleRemindersFromDatedPicks({
+      related_scan_id: "scan-picks-1",
+      leadDays: [14, 7],
+      picks: [
+        {
+          title: "Give notice to avoid auto-renewal",
+          date: "2026-12-20",
+          quote: "Tenant must give 60 days written notice",
+        },
+      ],
+    });
+
+    assert.ok(result.calendar_events.some((e) => e.starts_at.startsWith("2026-12-20")));
+    assert.ok(result.calendar_events.some((e) => /Reminder \(14d\)/i.test(e.title)));
+    assert.equal(result.reminder_emails.length, 1);
+    assert.ok(result.reminder_emails[0].thread_id.includes("scan-picks-1"));
+    assert.match(result.reminder_emails[0].subject, /auto-renewal/i);
+  });
+
+  it("redacts PII in reminder email and calendar quote fields", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "fp-redact-rem-"));
+    resetMailboxStoreForTests(dir);
+    process.env.FINEPRINT_MAILBOX_DIR = dir;
+
+    const result = await scheduleRemindersFromDatedPicks({
+      related_scan_id: "scan-pii-1",
+      leadDays: [],
+      picks: [
+        {
+          title: "Call landlord at (239) 555-0199",
+          date: "2026-12-20",
+          quote: "Contact jane.doe@fgcu.edu or SSN 123-45-6789 before renewing.",
+        },
+      ],
+    });
+
+    assert.match(result.calendar_events[0].title, /\[REDACTED_PHONE\]/);
+    assert.match(result.calendar_events[0].quote ?? "", /\[REDACTED_EMAIL\]/);
+    assert.match(result.calendar_events[0].quote ?? "", /\[REDACTED_SSN\]/);
+    assert.match(result.reminder_emails[0].body_text, /\[REDACTED_EMAIL\]/);
+    assert.ok(!/123-45-6789/.test(result.reminder_emails[0].body_text));
   });
 });
