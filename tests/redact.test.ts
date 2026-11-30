@@ -37,9 +37,9 @@ describe("redactSensitiveText", () => {
     assert.match(text, /\[REDACTED_DOB\]/);
   });
 
-  it("redacts labeled SSN without dashes and EIN/tax IDs", () => {
+  it("redacts labeled SSN without dashes and EIN (not bare tax IDs)", () => {
     const raw =
-      "SSN 123456789 on file. EIN: 12-3456789. Tax ID 98-7654321 for the LLC.";
+      "SSN 123456789 on file. EIN: 12-3456789. Federal tax id 98-7654321 for the LLC.";
     const { text } = redactSensitiveText(raw);
     assert.match(text, /\[REDACTED_SSN\]/);
     assert.match(text, /\[REDACTED_EIN\]/);
@@ -59,6 +59,39 @@ describe("redactSensitiveText", () => {
     const { text, redacted } = redactSensitiveText(raw);
     assert.equal(redacted, 0);
     assert.equal(text, raw);
+  });
+
+  it("does not redact rent, fees, deposits, or escrow account amounts", () => {
+    const raw = [
+      "Monthly rent is $2,450.00 USD payable on the first.",
+      "Early termination fee equal to two months rent ($4,900.00).",
+      "Security deposit of $1,225.00 held in escrow account 122500.",
+      "Fee schedule 100-50-2000 applies to transfers.",
+      "Invoice #1234567890 for $450.",
+      "Property tax ID 12-3456789 is on the county bill.",
+      "Lease ID 5500-0000-0000-0004 is not a card.",
+    ].join(" ");
+    const { text, redacted } = redactSensitiveText(raw);
+    assert.equal(redacted, 0, `unexpected hits on money text: ${text}`);
+    assert.match(text, /\$2,450\.00/);
+    assert.match(text, /\$4,900\.00/);
+    assert.match(text, /\$1,225\.00/);
+    assert.match(text, /escrow account 122500/);
+    assert.match(text, /100-50-2000/);
+    assert.match(text, /1234567890/);
+    assert.match(text, /12-3456789/);
+    assert.match(text, /5500-0000-0000-0004/);
+  });
+
+  it("still redacts real PII next to rent amounts", () => {
+    const raw =
+      "Rent $2,450.00. Call (239) 555-0199 or owner@oakridge.example. SSN 123-45-6789. Card on file 4111 1111 1111 1111.";
+    const { text } = redactSensitiveText(raw);
+    assert.match(text, /\$2,450\.00/);
+    assert.match(text, /\[REDACTED_PHONE\]/);
+    assert.match(text, /\[REDACTED_EMAIL\]/);
+    assert.match(text, /\[REDACTED_SSN\]/);
+    assert.match(text, /\[REDACTED_CARD\]/);
   });
 });
 

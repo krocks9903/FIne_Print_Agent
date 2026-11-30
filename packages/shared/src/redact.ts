@@ -1,6 +1,8 @@
 /**
- * Redact common PII / financial identifiers from untrusted document text.
- * Dollar amounts and ordinary dates are left alone — those are product signal.
+ * Redact common PII identifiers from untrusted document text.
+ *
+ * Intentionally leaves rent, fees, deposits, notice windows, and other
+ * money-loss amounts alone — those are FinePrint product signal, not secrets.
  */
 
 export type RedactionKind =
@@ -38,20 +40,34 @@ const PLACEHOLDER: Record<RedactionKind, string> = {
   ein: "[REDACTED_EIN]",
 };
 
-/** US SSN with dashes or spaces. */
-const SSN_RE = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/g;
+/**
+ * Words that mean the nearby digits are lease / money signal (keep them).
+ * Applied as a left-context check before redacting unlabeled digit patterns.
+ */
+const MONEY_CONTEXT_RE =
+  /\b(?:rent|fee|fees|deposit|retainer|payment|payments|amount|amounts|balance|price|cost|costs|due|owe|owes|payable|invoice|receipt|total|subtotal|credit|debit|charge|charges|penalty|penalties|damages|premium|premiums|salary|wage|wages|compensation|budget|escrow|consideration|dollars?|usd|eur|gbp)\b/i;
 
-/** Labeled SSN / ITIN written as nine digits without separators. */
+/** Left-context that means an ID / order code, not an SSN or phone. */
+const ID_CONTEXT_RE =
+  /\b(?:order|confirmation|confirm|ref(?:erence)?|ticket|case|file|member|lease\s*id|parcel|folio|policy|claim|tracking|sku|po|invoice\s*#?|work\s*order|schedule|fee\s*schedule|code)\b/i;
+
+/** Labeled SSN / ITIN (with or without separators). */
 const SSN_LABELED_RE =
-  /\b(?:SSN|ITIN|social\s*security(?:\s*number)?)\s*[:#]?\s*\d{9}\b/gi;
+  /\b(?:SSN|ITIN|social\s*security(?:\s*number)?)\s*[:#]?\s*\d{3}[-\s]?\d{2}[-\s]?\d{4}\b/gi;
+
+/** Unlabeled dashed/spaced SSN shape — only kept if context looks like PII, not fees. */
+const SSN_UNLABELED_RE = /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/g;
 
 /** Email addresses. */
 const EMAIL_RE =
   /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 
-/** US phone numbers (optional +1 / parens / dashes). */
+/**
+ * US phones that look intentionally formatted (+1, parens, or separators).
+ * Bare 10-digit runs (invoice / confirmation / glued amounts) are NOT matched.
+ */
 const PHONE_RE =
-  /(?<!\d)(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\d)/g;
+  /(?<!\d)(?:\+1[\s.-]*|1[\s.-]+)?(?:\(\d{3}\)[\s.-]*|\d{3}[\s.-]+)\d{3}[\s.-]*\d{4}(?!\d)/g;
 
 /** Labeled date of birth. */
 const DOB_RE =
@@ -65,17 +81,29 @@ const PASSPORT_RE =
 const DL_RE =
   /\b(?:driver'?s? license|dl(?:\s*number)?|lic(?:ense)?(?:\s*no\.?)?)\s*[:#]?\s*[A-Z0-9\-]{5,20}\b/gi;
 
-/** Labeled bank / routing / account numbers (avoid bare dollar amounts). */
+/**
+ * Bank identifiers. "routing"/"aba" are specific enough alone; bare "account"
+ * requires number/# so "escrow account 250000" (a deposit) is not eaten.
+ */
 const BANK_RE =
-  /\b(?:routing|aba|account|acct\.?|a\/c)\s*(?:number|no\.?|#)?\s*[:#]?\s*\d{6,17}\b/gi;
+  /\b(?:(?:routing|aba)(?:\s*(?:number|no\.?|#))?|(?:account|acct\.?|a\/c)\s*(?:number|no\.?|#))\s*[:#]?\s*\d{6,17}\b/gi;
 
-/** Employer / tax IDs (EIN). */
+/**
+ * Employer EIN only — avoid bare "tax ID" which catches property-tax IDs
+ * and other money-adjacent identifiers in leases.
+ */
 const EIN_RE =
-  /\b(?:EIN|employer\s*identification(?:\s*number)?|tax\s*id(?:\s*number)?|federal\s*tax\s*id)\s*[:#]?\s*\d{2}-?\d{7}\b/gi;
+  /\b(?:EIN|employer\s*identification(?:\s*number)?|federal\s*tax\s*id(?:\s*number)?)\s*[:#]?\s*\d{2}-?\d{7}\b/gi;
 
-/** Candidate payment-card digit runs (validated with Luhn). */
-const CARD_CANDIDATE_RE =
-  /\b(?:\d[ -]*?){13,19}\b/g;
+/**
+ * Payment cards: labeled (allowing short filler like "on file"), or clearly
+ * grouped 4-4-4-4. Bare 13–19 digit runs are left alone — often lease/member IDs.
+ */
+const CARD_LABELED_RE =
+  /\b(?:(?:card(?:\s*(?:number|no\.?|#|on\s+file)?)?)|visa|master\s*card|mastercard|amex|american\s*express|cvv|cvc)\s*[:#]?\s*(?:\d[ -]*?){13,19}\b/gi;
+
+const CARD_GROUPED_RE =
+  /\b\d{4}(?:[ -]\d{4}){3}(?:[ -]\d{1,3})?\b/g;
 
 function luhnOk(digits: string): boolean {
   if (digits.length < 13 || digits.length > 19) return false;
@@ -97,15 +125,31 @@ function bump(counts: Map<RedactionKind, number>, kind: RedactionKind, n = 1) {
   counts.set(kind, (counts.get(kind) ?? 0) + n);
 }
 
+/** True when the match itself is (or is mostly) a currency amount. */
+function looksLikeMoneyAmount(match: string): boolean {
+  const t = match.trim();
+  if (/^\$/.test(t)) return true;
+  // 1,234.56 / 1234.56 / 1,234
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d{2})?$/.test(t)) return true;
+  if (/^\d+\.\d{2}$/.test(t)) return true;
+  return false;
+}
+
+/** Peek ~40 chars before a match for money / ID context. */
+function leftContext(full: string, index: number, span = 40): string {
+  return full.slice(Math.max(0, index - span), index);
+}
+
 function replaceAll(
   text: string,
   re: RegExp,
   kind: RedactionKind,
   counts: Map<RedactionKind, number>,
-  test?: (match: string) => boolean
+  test?: (match: string, offset: number, full: string) => boolean
 ): string {
-  return text.replace(re, (match) => {
-    if (test && !test(match)) return match;
+  return text.replace(re, (match, offset: number) => {
+    if (looksLikeMoneyAmount(match)) return match;
+    if (test && !test(match, offset, text)) return match;
     bump(counts, kind);
     return PLACEHOLDER[kind];
   });
@@ -120,7 +164,7 @@ export function redactSensitiveText(input: string): RedactionResult {
   const counts = new Map<RedactionKind, number>();
   let text = input;
 
-  text = replaceAll(text, SSN_RE, "ssn", counts);
+  // Labeled forms first (high confidence).
   text = replaceAll(text, SSN_LABELED_RE, "ssn", counts);
   text = replaceAll(text, EIN_RE, "ein", counts);
   text = replaceAll(text, EMAIL_RE, "email", counts);
@@ -128,16 +172,31 @@ export function redactSensitiveText(input: string): RedactionResult {
   text = replaceAll(text, PASSPORT_RE, "passport", counts);
   text = replaceAll(text, DL_RE, "drivers_license", counts);
   text = replaceAll(text, BANK_RE, "bank_account", counts);
-  text = replaceAll(text, PHONE_RE, "phone", counts, (m) => {
-    // Avoid eating plain 7–10 digit IDs that fail a loose phone shape with area code.
+  text = replaceAll(text, CARD_LABELED_RE, "card", counts, (m) => {
     const digits = m.replace(/\D/g, "");
-    return digits.length === 10 || digits.length === 11;
+    return digits.length >= 13 && luhnOk(digits);
   });
-  text = replaceAll(text, CARD_CANDIDATE_RE, "card", counts, (m) => {
+
+  // Unlabeled dashed SSN — skip fee schedules, order ids, and money context.
+  text = replaceAll(text, SSN_UNLABELED_RE, "ssn", counts, (_m, offset, full) => {
+    const left = leftContext(full, offset);
+    return !(MONEY_CONTEXT_RE.test(left) || ID_CONTEXT_RE.test(left));
+  });
+
+  // Formatted phones: only skip invoice/order-style left context, not "rent"
+  // in the same paragraph (landlords put phones next to rent all the time).
+  text = replaceAll(text, PHONE_RE, "phone", counts, (m, offset, full) => {
+    if (m.includes(".")) return false; // glued decimals, not a phone
     const digits = m.replace(/\D/g, "");
-    // Skip short runs and things that look like dates / years only.
-    if (digits.length < 13) return false;
-    return luhnOk(digits);
+    if (!(digits.length === 10 || digits.length === 11)) return false;
+    return !ID_CONTEXT_RE.test(leftContext(full, offset));
+  });
+
+  // Grouped cards: skip lease/member ID context; still redact next to rent.
+  text = replaceAll(text, CARD_GROUPED_RE, "card", counts, (m, offset, full) => {
+    const digits = m.replace(/\D/g, "");
+    if (digits.length < 13 || !luhnOk(digits)) return false;
+    return !ID_CONTEXT_RE.test(leftContext(full, offset));
   });
 
   const hits: RedactionHit[] = [...counts.entries()].map(([kind, count]) => ({
