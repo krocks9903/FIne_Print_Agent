@@ -9,7 +9,7 @@ import {
   type CalendarAnchors,
 } from "@/lib/calendar/schedule";
 import { soonestDeadline, type DeadlineItem } from "@/lib/deadlines";
-import { resolveLeadDays } from "@/lib/reminderPrefs";
+import { isRentRelatedDeadline, resolveLeadDays } from "@/lib/reminderPrefs";
 import type { PageRef } from "@/lib/nav";
 import { RISK_LABELS } from "@/lib/findings";
 import { AlertIcon, CalendarIcon } from "./Icons";
@@ -55,8 +55,11 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
     [termEnd, dueDay]
   );
 
+  const hasRentDeadlines = items.some(isRentRelatedDeadline);
+
   const previewPicks = useMemo(() => {
     return items
+      .filter((d) => prefs.includeRentReminders || !isRentRelatedDeadline(d))
       .map((d) => {
         const s = scheduleDeadline(d, anchors);
         if (!s.date || !isIsoDate(s.date)) return null;
@@ -68,7 +71,7 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
         };
       })
       .filter((p): p is NonNullable<typeof p> => p !== null);
-  }, [items, anchors]);
+  }, [items, anchors, prefs.includeRentReminders]);
 
   const anchorsReady =
     (!needsTermEnd || isIsoDate(termEnd)) &&
@@ -134,6 +137,7 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
     }
     // Absolute dates in the doc: still send picks when we can resolve them from items.
     const dated = items
+      .filter((d) => prefs.includeRentReminders || !isRentRelatedDeadline(d))
       .map((d) => {
         const s = scheduleDeadline(d, {});
         if (!s.date || !isIsoDate(s.date)) return null;
@@ -168,7 +172,12 @@ export function DeadlinePanel({ items, onOpen, scanId, noun = "lease" }: Props) 
 
       {askPrefs ? (
         <div className="deadlinepanel__ask" role="group" aria-label="Reminder preferences">
-          <ReminderTimingFields value={prefs} onChange={setPrefs} disabled={busy} />
+          <ReminderTimingFields
+            value={prefs}
+            onChange={setPrefs}
+            disabled={busy}
+            askRentReminders={hasRentDeadlines}
+          />
 
           {relativeOnly ? (
             <>

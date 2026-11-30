@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  isRentRelatedDeadline,
   parseCustomDays,
   reminderCountLabel,
   resolveLeadDays,
@@ -18,6 +19,7 @@ describe("reminderPrefs", () => {
         includeDueDay: true,
         leadDays: [7, 14],
         customDays: "1, 14",
+        includeRentReminders: false,
       }),
       [14, 7, 1]
     );
@@ -29,6 +31,7 @@ describe("reminderPrefs", () => {
         includeDueDay: true,
         leadDays: [14, 7],
         customDays: "",
+        includeRentReminders: false,
       }),
       "3 reminders per deadline"
     );
@@ -37,8 +40,28 @@ describe("reminderPrefs", () => {
         includeDueDay: false,
         leadDays: [],
         customDays: "",
+        includeRentReminders: false,
       }),
       "No reminders selected"
+    );
+  });
+
+  it("detects rent-related deadlines", () => {
+    assert.equal(
+      isRentRelatedDeadline({
+        risk_type: "payment_obligation",
+        action: "Pay monthly rent",
+        when: { kind: "date" },
+      }),
+      true
+    );
+    assert.equal(
+      isRentRelatedDeadline({
+        risk_type: "notice_window",
+        action: "Give notice at least 60 days before the term ends",
+        when: { kind: "days", anchor: "before_end" },
+      }),
+      false
     );
   });
 });

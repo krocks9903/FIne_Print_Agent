@@ -13,7 +13,7 @@ import {
 } from "@/lib/calendar/schedule";
 import type { DeadlineItem } from "@/lib/deadlines";
 import type { ViewFinding } from "@/lib/findings";
-import { resolveLeadDays } from "@/lib/reminderPrefs";
+import { isRentRelatedDeadline, resolveLeadDays } from "@/lib/reminderPrefs";
 import { CalendarIcon } from "./Icons";
 import {
   DEFAULT_REMINDER_PREFS,
@@ -129,8 +129,15 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
   }, [scanId]);
 
   /** Persist the same dated picks into FinePrint inbox + local calendar. */
+  const hasRentDeadlines = deadlines.some(isRentRelatedDeadline);
+
   const saveFinePrintReminders = useCallback(async () => {
-    const checked = rows.filter((r) => r.checked && isIsoDate(r.date));
+    const checked = rows.filter(
+      (r) =>
+        r.checked &&
+        isIsoDate(r.date) &&
+        (prefs.includeRentReminders || !isRentRelatedDeadline(r.d))
+    );
     if (checked.length === 0) return null;
     const leadDays = resolveLeadDays(prefs);
     if (!prefs.includeDueDay && leadDays.length === 0) {
@@ -161,7 +168,7 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
       calendar: body.calendar_events?.length ?? 0,
       emails: body.reminder_emails?.length ?? 0,
     };
-  }, [rows, findings, scanId, refreshFinePrint, prefs]);
+  }, [rows, findings, scanId, refreshFinePrint, prefs, prefs.includeRentReminders]);
 
   useEffect(() => {
     void fetch("/api/reminders/schedule-status")
@@ -448,6 +455,7 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
           value={prefs}
           onChange={setPrefs}
           disabled={busy !== null}
+          askRentReminders={hasRentDeadlines}
         />
       </div>
 

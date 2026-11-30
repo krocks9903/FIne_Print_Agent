@@ -16,6 +16,8 @@ export const DEFAULT_REMINDER_PREFS = {
   includeDueDay: true,
   leadDays: [14, 7, 1] as number[],
   customDays: "",
+  /** User must opt in — rent is recurring and easy to over-notify. */
+  includeRentReminders: false,
 };
 
 export interface ReminderPrefs {
@@ -25,6 +27,22 @@ export interface ReminderPrefs {
   leadDays: number[];
   /** Optional extra day counts, comma/space separated (e.g. "21 45"). */
   customDays: string;
+  /**
+   * When true, also schedule reminders for rent / payment / late-fee deadlines.
+   * Notice and termination windows are always eligible.
+   */
+  includeRentReminders: boolean;
+}
+
+/** Rent, payment due, and late-fee style deadlines (vs notice / renewal). */
+export function isRentRelatedDeadline(d: {
+  risk_type: string;
+  action: string;
+  when: { kind: string; anchor?: string };
+}): boolean {
+  if (d.risk_type === "payment_obligation" || d.risk_type === "late_fee") return true;
+  if (d.when.kind === "days" && d.when.anchor === "after_due") return true;
+  return /\brent\b|\bpay(?:ment|able)?\b|\bdue date\b|\blate fee\b/i.test(d.action);
 }
 
 export function parseCustomDays(raw: string): number[] {

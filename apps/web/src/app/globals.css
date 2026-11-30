@@ -2928,6 +2928,21 @@ html:has(.lp) {
 .reminder-timing__count--bad {
   color: var(--sev-high-fg, #b00020);
 }
+.reminder-timing__rent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d8d2e4);
+  background: color-mix(in srgb, var(--accent, #5a4c94) 5%, transparent);
+}
+.reminder-timing__rent-q {
+  margin: 0 0 2px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
 .calpanel__timing {
   margin: 0 0 var(--sp-2);
   padding: 12px 14px;

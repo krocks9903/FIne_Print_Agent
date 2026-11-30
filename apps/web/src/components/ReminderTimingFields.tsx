@@ -12,10 +12,17 @@ interface Props {
   value: ReminderPrefs;
   onChange: (next: ReminderPrefs) => void;
   disabled?: boolean;
+  /** When the scan has rent/payment deadlines, ask whether to include them. */
+  askRentReminders?: boolean;
 }
 
 /** Ask how many reminders and when (days before the deadline). */
-export function ReminderTimingFields({ value, onChange, disabled }: Props) {
+export function ReminderTimingFields({
+  value,
+  onChange,
+  disabled,
+  askRentReminders = false,
+}: Props) {
   const toggleLead = (days: number) => {
     const has = value.leadDays.includes(days);
     onChange({
@@ -36,6 +43,32 @@ export function ReminderTimingFields({ value, onChange, disabled }: Props) {
         FinePrint can remind you on the deadline and/or several days before. Pick what you want
         for each deadline.
       </p>
+      {askRentReminders ? (
+        <div className="reminder-timing__rent" role="group" aria-label="Rent reminders">
+          <p className="reminder-timing__rent-q">
+            This document also has <strong>rent / payment</strong> deadlines. Should FinePrint
+            send reminders for those too?
+          </p>
+          <label className="reminder-timing__option">
+            <input
+              type="radio"
+              name="rent-reminders"
+              checked={value.includeRentReminders === true}
+              onChange={() => onChange({ ...value, includeRentReminders: true })}
+            />
+            <span>Yes — remind me about rent and payment due dates</span>
+          </label>
+          <label className="reminder-timing__option">
+            <input
+              type="radio"
+              name="rent-reminders"
+              checked={value.includeRentReminders === false}
+              onChange={() => onChange({ ...value, includeRentReminders: false })}
+            />
+            <span>No — only notice / renewal / other non-rent deadlines</span>
+          </label>
+        </div>
+      ) : null}
       <label className="reminder-timing__option">
         <input
           type="checkbox"
