@@ -104,6 +104,14 @@ describe("mailbox + calendar (M3)", () => {
       result.reminder_emails.every((m) => m.labels.includes("reminder")),
       "reminder emails must carry reminder label"
     );
+    assert.ok(
+      result.reminder_emails.some((m) => /\(14d\)/.test(m.subject)),
+      "expected a 14-day lead inbox reminder email"
+    );
+    assert.ok(
+      result.reminder_emails.some((m) => /\(due\)/.test(m.subject)),
+      "expected a deadline-day inbox reminder email"
+    );
 
     const store = resetMailboxStoreForTests(dir);
     const listed = await store.listReminders();
@@ -129,9 +137,13 @@ describe("mailbox + calendar (M3)", () => {
 
     assert.ok(result.calendar_events.some((e) => e.starts_at.startsWith("2026-12-20")));
     assert.ok(result.calendar_events.some((e) => /Reminder \(14d\)/i.test(e.title)));
-    assert.equal(result.reminder_emails.length, 1);
-    assert.ok(result.reminder_emails[0].thread_id.includes("scan-picks-1"));
-    assert.match(result.reminder_emails[0].subject, /auto-renewal/i);
+    // One inbox email per lead day that is still upcoming, plus the deadline-day email.
+    assert.equal(result.reminder_emails.length, 3);
+    assert.ok(result.reminder_emails.every((m) => m.thread_id.includes("scan-picks-1")));
+    assert.ok(result.reminder_emails.some((m) => /auto-renewal/i.test(m.subject)));
+    assert.ok(result.reminder_emails.some((m) => /\(14d\)/.test(m.subject)));
+    assert.ok(result.reminder_emails.some((m) => /\(7d\)/.test(m.subject)));
+    assert.ok(result.reminder_emails.some((m) => /\(due\)/.test(m.subject)));
   });
 
   it("redacts PII in reminder email and calendar quote fields", async () => {

@@ -61,10 +61,14 @@ export class MailboxStore {
   async listEmails(query = ""): Promise<EmailMessage[]> {
     const db = await this.ensure();
     const q = query.trim().toLowerCase();
+    // Default inbox: hide spam and FinePrint-generated reminder mails (those live under Reminders).
     if (!q) {
-      return db.emails.filter((m) => !m.labels.includes("noise"));
+      return db.emails.filter(
+        (m) => !m.labels.includes("noise") && !m.labels.includes("reminder")
+      );
     }
     return db.emails.filter((m) => {
+      if (m.labels.includes("noise")) return false;
       const hay = `${m.subject} ${m.snippet} ${m.body_text} ${m.from} ${m.labels.join(" ")}`.toLowerCase();
       const tokens = q.split(/\s+or\s+|[\s]+/i).filter(Boolean);
       return tokens.some((t) => hay.includes(t.replace(/[()]/g, "")));

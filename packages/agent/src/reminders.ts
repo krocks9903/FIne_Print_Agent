@@ -53,8 +53,11 @@ function buildReminderEmail(opts: {
   scanId?: string;
   emailId?: string;
   leadLabel?: string;
+  /** e.g. "14d" — keeps subjects unique so lead emails do not overwrite each other. */
+  leadTag?: string;
 }): Omit<EmailMessage, "id"> {
   const when = opts.leadLabel ?? `on ${opts.deadline}`;
+  const tag = opts.leadTag ? ` (${opts.leadTag})` : "";
   const body = [
     "FinePrint reminder",
     "",
@@ -77,7 +80,7 @@ function buildReminderEmail(opts: {
         : `thr_reminder_${randomUUID()}`,
     from: "reminders@fineprint.local",
     to: ["you@fineprint.local"],
-    subject: `Reminder: ${opts.title} (${opts.deadline})`,
+    subject: `Reminder${tag}: ${opts.title} (${opts.deadline})`,
     received_at: new Date().toISOString(),
     snippet: `Action needed ${when}: ${opts.title}`,
     body_text: body,
@@ -270,6 +273,22 @@ async function persistDeadlineReminders(opts: {
       notes: `Lead reminder ${lead} day(s) before ${opts.deadline}`,
     });
     calendar_events.push(leadEvent);
+
+    // Matching inbox email so "Email reminders" covers lead days, not only the deadline.
+    if (!opts.calendarOnly) {
+      const leadEmail = await mailbox.addEmail(
+        buildReminderEmail({
+          title,
+          deadline: opts.deadline,
+          quote,
+          scanId: opts.related_scan_id,
+          emailId: opts.related_email_id,
+          leadTag: `${lead}d`,
+          leadLabel: `in ${lead} day(s) — reminder date ${leadDate}`,
+        })
+      );
+      reminder_emails.push(leadEmail);
+    }
   }
 
   if (!opts.calendarOnly) {
@@ -280,6 +299,7 @@ async function persistDeadlineReminders(opts: {
         quote,
         scanId: opts.related_scan_id,
         emailId: opts.related_email_id,
+        leadTag: "due",
       })
     );
     reminder_emails.push(email);

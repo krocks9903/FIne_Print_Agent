@@ -364,9 +364,9 @@ export function CalendarPanel({ scanId, docHash, fileName, noun, findings, deadl
         <CalendarIcon size={18} /> Add to your calendar
       </h2>
       <p className="calpanel__intro">
-        Each deadline becomes an all-day event with reminders 2 weeks and 3 days ahead (the day
-        before, for monthly payments). Checking a date also keeps matching FinePrint inbox
-        reminders so email and calendar stay together. Verify every date against the {noun} itself.
+        Each deadline becomes an all-day event with FinePrint reminders 14, 7, and 1 day ahead.
+        Checking a date also writes matching inbox reminder emails so email and calendar stay
+        together. Verify every date against the {noun} itself.
       </p>
 
       {fp && (fp.calendar > 0 || fp.emails > 0) ? (
