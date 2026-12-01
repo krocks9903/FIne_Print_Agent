@@ -132,7 +132,7 @@ export class Orchestrator {
             await tools.close();
           }
         }
-        // Cached pages may predate redaction; redact again before storing or chunking.
+        // Redact PII before storage and retrieval (no-op for pages already redacted).
         const { pages, redacted } = redactDocumentPages(rawPages);
         await this.store.setPages(doc.id, pages);
         // New document id: chunk it so document_search works for the cached copy too.
@@ -261,7 +261,7 @@ export class Orchestrator {
         (unreadable ? `, ${unreadable} unreadable` : "") +
         (redacted ? `, redacted ${redacted} sensitive value(s)` : "") +
         (tools.transport === "mcp" ? " (through the MCP server)" : ""),
-      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, redacted, mcp: tools.transport === "mcp" }
+      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, mcp: tools.transport === "mcp" }
     );
 
     // Agent 1 — Extractor (ReAct retrieval + structured extract + citation check)

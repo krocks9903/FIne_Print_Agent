@@ -201,14 +201,16 @@ export class LocalStore {
     analysisKey: string,
     ownerId: string
   ): Promise<{ scan: ScanRecord; findings: FindingRecord[]; pages: DocumentPage[] | null } | null> {
+    // A missing owner must never enable a cross-user cache lookup.
+    if (!ownerId) return null;
     const db = await this.load();
     const hit = [...db.scans]
       .reverse()
       .find(
         (s) =>
+          s.owner_id === ownerId &&
           s.content_sha256 === contentSha256 &&
           s.analysis_key === analysisKey &&
-          s.owner_id === ownerId &&
           s.prompt_version === PROMPT_VERSION &&
           s.status === "done"
       );
