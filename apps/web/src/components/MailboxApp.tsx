@@ -209,7 +209,7 @@ export function MailboxApp() {
             </p>
           </header>
 
-          {process.env.NODE_ENV === "development" && (
+          {(
             <section className="panel" aria-label="Real email testing">
               <h2 className="panel__title">Real Email Delivery</h2>
               <p className="paper__sub">
@@ -236,7 +236,7 @@ export function MailboxApp() {
               {!realEmailAvailable && (
                 <p className="paper__sub">
                   Email availability could not be confirmed.
-                  Check your local email configuration.
+                  Check your server email configuration.
                 </p>
               )}
             </section>

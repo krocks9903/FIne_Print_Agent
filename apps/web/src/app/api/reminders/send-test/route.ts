@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isLocalDemo, isSameOrigin } from "@/lib/request-origin";
+import { isSameOrigin } from "@/lib/request-origin";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 import { isEmailConfigured, isoDay, sendReminderEmail } from "@/lib/outbound-email";
 
@@ -9,16 +9,13 @@ export const dynamic = "force-dynamic";
 let lastAttempt = 0;
 
 /** Configuration/status check (never returns credentials or full recipient). */
-export async function GET(req: Request) {
-  return NextResponse.json({ available: isLocalDemo(req) && isEmailConfigured() });
+export async function GET() {
+  return NextResponse.json({ available: isEmailConfigured() });
 }
 
-/** Explicitly clicked local-only send. Not accessible on public deployments. */
+/** Explicitly requested test email delivery. */
 export async function POST(req: Request) {
-  if (!isLocalDemo(req)) {
-    return NextResponse.json({ error: "Test sending is only enabled on localhost in development." }, { status: 403 });
-  }
-  if (req.headers.has("origin") && !isSameOrigin(req)) {
+  if (!isSameOrigin(req)) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   if (!isEmailConfigured()) {

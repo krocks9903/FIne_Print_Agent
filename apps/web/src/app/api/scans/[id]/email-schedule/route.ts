@@ -2,17 +2,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 import { getStore } from "@fineprint/agent";
 import { getScanOwner } from "@/lib/scan-session";
-import { isLocalDemo, isSameOrigin } from "@/lib/request-origin";
+import { isSameOrigin } from "@/lib/request-origin";
 import { isEmailConfigured } from "@/lib/outbound-email";
 import { approveScanEvents, processApprovedEvents } from "@/lib/real-email-scheduler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Explicit opt-in for real email in the local demo. */
+/** Explicit opt-in for real email delivery. */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
-  if (!isLocalDemo(req) || !isSameOrigin(req)) {
-    return NextResponse.json({ error: "Only the local demo can opt in to real email." }, { status: 403 });
+  if (!isSameOrigin(req)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   if (process.env.FINEPRINT_ENABLE_DUE_EMAILS !== "true" || !isEmailConfigured()) {
     return NextResponse.json({ error: "Enable automatic email and configure Resend first." }, { status: 503 });
