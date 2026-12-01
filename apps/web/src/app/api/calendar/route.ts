@@ -1,17 +1,18 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { redactCalendarFields, redactSensitiveText } from "@fineprint/shared";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
+import { visibleScanIds } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
 
-export async function GET() {
-  const events = await getMailboxStore().listCalendar();
+export async function GET(req: NextRequest) {
+  const [events, scanIds] = await Promise.all([getMailboxStore().listCalendar(), visibleScanIds(req)]);
   return NextResponse.json({
-    events: events.map((e) => redactCalendarFields(e)),
-  });
+    events: events.filter((e) => !e.related_scan_id || scanIds.has(e.related_scan_id)).map((e) => redactCalendarFields(e)),
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     if (!body?.title || !body?.starts_at) {
@@ -19,6 +20,9 @@ export async function POST(req: Request) {
         { error: "title and starts_at required" },
         { status: 400 }
       );
+    }
+    if (body.related_scan_id && !(await visibleScanIds(req)).has(body.related_scan_id)) {
+      return NextResponse.json({ error: "scan not found" }, { status: 404 });
     }
     const scrubbed = redactCalendarFields({
       title: String(body.title),

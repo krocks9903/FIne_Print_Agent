@@ -109,7 +109,7 @@ Also new: `scripts/eval-m4.mjs` (runs all 10 cases; `--build` for a frozen build
 - **Guardrails:** citation validator fails closed and its drops are reported live; the Ranker can only raise severity, never lower it, and cannot add findings or change quotes; PDF-only upload with a size cap; the prompt treats document text as data.
 - **New risk type:** `payment_obligation` for expected amounts (rent, retainers, hourly rates), separate from trap clauses.
 - **Live events + Mission Control:** per-scan event stream (`/api/scans/:id/events`) and a sanitized global feed that never contains document text.
-- **Parsing:** `pdfjs-dist` instead of `pdf-parse`; letter-spaced headings are collapsed; unreadable (symbol-font) pages are detected and skipped.
+- **Parsing:** `pdfjs-dist` instead of `pdf-parse`; letter-spaced headings are collapsed; filled-in form values are put back into their blanks (`placeFormFieldText`); unreadable (symbol-font) and scanned pages are read with local OCR (`tesseract.js`, English model in `node_modules`; `FINEPRINT_OCR=off` disables it), and pages OCR cannot read either are skipped and listed.
 - **Long documents:** the model reads 12,000-character parts, up to 4 at once, with an 8,000-token output budget. A part the model cannot read is reported with its page numbers instead of the scan claiming to be complete. On the 15-page HUD lease this took a scan from 13 minutes (most pages skipped) to 77 seconds.
 - **Live-run evaluation:** `scripts/live-scan.mjs` runs PDFs through the real model and prints events, findings, drops, tokens and time. Results and the bugs they found are in [docs/m3-live-run.md](docs/m3-live-run.md).
 - **Fixture mailbox MCP** (`packages/mcp-mailbox`) and inbox/calendar API routes for deadline demos — fixture data only, no Gmail OAuth.
@@ -151,7 +151,11 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:3000. Default `MODEL_PROVIDER=mock` needs no API keys.
+Open http://localhost:3000. For offline use, set `MODEL_PROVIDER=mock` in the local environment.
+
+Set `SCAN_SESSION_SECRET` in your local environment before uploading.
+Generate a value with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+Keep the same value across restarts so existing browser sessions can still open their scans.
 
 ### NRP / Anthropic (live model)
 
@@ -189,9 +193,9 @@ Apply `supabase/migrations/20260921_m2_init.sql` then `20261026_m3_chunks.sql`. 
 8. **Scans run in the web process** — large PDFs can hit serverless timeouts on Vercel.
 9. **Same file, cached result.** A re-uploaded file reuses its saved findings only for the same owner and the same analysis configuration (prompt version, `PIPELINE_VERSION`, model, retrieval mode, reasoning efforts, Ranker batch size, re-quote setting). Bump `PIPELINE_VERSION` in `packages/agent/src/analysisKey.ts` when code changes what a scan returns.
 10. **No legal advice** — quotes only; citation validation fails closed on invented fees.
-11. **Demo owner** — uses `DEMO_OWNER_ID` until the auth UI exists. `GET /api/scans/:id` has no owner check, so anyone with a scan id (now also in the page URL) can load its results.
+11. **Browser sessions** — scans belong to the signed session that created them. Use the same browser session to reopen results, download reports, and compare your scans.
 12. **Not built for B2B contracts.** On CUAD service contracts recall stays well under 70% per clause type (eval case 9); the M4 decision scopes the product to consumer leases.
-13. **The PDF viewer needs the PDF in the browser.** After a reload, Contract Review shows a labelled verified-quotation view until the user opens their copy of the PDF (checked against the analyzed file's hash; it never leaves the browser).
+13. **Contract Review** — the owner’s browser can reopen the PDF after a reload. The viewer covers detected sensitive values on screen and links verified quotes to their pages.
 14. **Scenario Lab and Compare read common clause wording.** Unusual wording leaves a scenario marked unavailable or incomplete with the reason; a heavily rewritten clause can appear in Compare as one clause not found plus one new clause, each labelled for checking.
 15. **The PDF report's lists are chosen by wording rules.** Responsibilities, restrictions, favorable terms and missing attachments are exact sentences from the document, picked by fixed patterns; on unusual or form-filled documents the sorting can be rough.
 

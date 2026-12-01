@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getOrchestrator } from "@fineprint/agent";
 import { unreadablePages } from "@fineprint/mcp-document";
 import { buildReport } from "@/lib/report/model";
 import { renderReport } from "@/lib/report/render";
+import { getScanOwner } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
 
@@ -11,10 +12,12 @@ export const runtime = "nodejs";
  * Built from the stored analysis and the document text, which stays on the server; only the
  * finished PDF is sent. No model is called.
  */
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const ownerId = getScanOwner(req);
+  if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
   const { id } = await ctx.params;
   const detail = await getOrchestrator().getScanDetail(id);
-  if (!detail) return NextResponse.json({ error: "scan not found" }, { status: 404 });
+  if (!detail || detail.scan.owner_id !== ownerId) return NextResponse.json({ error: "scan not found" }, { status: 404 });
   if (detail.scan.status !== "done") {
     return NextResponse.json({ error: "The analysis has not finished, so there is no report yet." }, { status: 409 });
   }
@@ -27,7 +30,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${base}-FinePrint-report.pdf"`,
         "Content-Length": String(pdf.length),
-        "Cache-Control": "no-store",
+        "Cache-Control": "private, no-store",
       },
     });
   } catch (err) {

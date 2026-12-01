@@ -338,8 +338,7 @@ all passing the layout checks.
   with the reason.
 - Compare pairs clauses by wording; a heavily rewritten clause can show up as one clause not found plus
   one new clause, each labelled for verification.
-- Anyone with a scan id can load its results (`GET /api/scans/:id` has no owner check; this predates the
-  redesign). The compare endpoint does check the owner.
+- The original redesign used a shared demo owner. The scan ownership update gives each browser a signed session for results, reports, and comparisons.
 - Run-to-run variance on the NRP endpoint is large, both in speed and in recall; see the ranges above.
 
 ## 8. Reproduce

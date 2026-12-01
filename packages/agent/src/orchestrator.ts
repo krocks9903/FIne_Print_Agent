@@ -145,6 +145,7 @@ export class Orchestrator {
             ),
             {
               documentName: input.filename,
+              includeRentReminders: false,
               pageText: pages.map((p) => p.text).join("\n"),
             }
           );
@@ -254,14 +255,16 @@ export class Orchestrator {
     const { pages, redacted } = redactDocumentPages(parsed.pages);
     await this.store.setPages(documentId, pages);
     const unreadable = unreadablePages(pages).length;
+    const ocr = parsed.meta.ocrPages?.length ?? 0;
     await events.emit(
       "parser",
       "finish",
       `Read ${parsed.meta.pageCount} page${parsed.meta.pageCount === 1 ? "" : "s"}` +
+        (ocr ? `, ${ocr} with OCR` : "") +
         (unreadable ? `, ${unreadable} unreadable` : "") +
         (redacted ? `, redacted ${redacted} sensitive value(s)` : "") +
         (tools.transport === "mcp" ? " (through the MCP server)" : ""),
-      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, mcp: tools.transport === "mcp" }
+      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, ocrPages: ocr, redacted, mcp: tools.transport === "mcp" }
     );
 
     // Agent 1 — Extractor (ReAct retrieval + structured extract + citation check)
@@ -333,13 +336,14 @@ export class Orchestrator {
       }))
     );
 
-    // Schedule local inbox + calendar reminders for dated notice/payment clauses.
+    // Schedule local notice reminders. Payment reminders are opt-in from the results.
     const doc = await this.store.getDocument(documentId);
     const pageText = pages.map((p) => p.text).join("\n");
     let reminderCount = 0;
     try {
       const reminders = await scheduleRemindersForScan(scanId, findings, {
         documentName: doc?.original_filename,
+        includeRentReminders: false,
         pageText,
       });
       reminderCount =

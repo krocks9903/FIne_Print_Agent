@@ -12,6 +12,7 @@ export {
   measureReadability,
   unreadablePages,
 } from "./readability.js";
+export { needsOcr, ocrSettings, ocrUnreadablePages, type OcrSettings } from "./ocr.js";
 export {
   createDocumentMcpServer,
   DOCUMENT_SERVER_NAME,

@@ -11,6 +11,8 @@
  * When a quote cannot be located, callers get null and must say so. Coordinates are never guessed.
  */
 
+import { findSensitiveSpans, type RedactionKind } from "@fineprint/shared";
+
 export interface TextItemLike {
   str: string;
 }
@@ -108,6 +110,57 @@ export function locateAll(sk: Skeleton, query: string, limit = 200): ItemRange[]
     from = at + q.length;
   }
   return out;
+}
+
+export interface SensitiveMark {
+  kind: RedactionKind;
+  ranges: ItemRange[];
+}
+
+/**
+ * Values the server redacts (phone numbers, SSNs, emails, card and account numbers, …), located in a
+ * page's text items so the viewer can cover them. The same rules run over the same text the server
+ * builds: items joined by single spaces, whitespace collapsed.
+ */
+export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
+  let text = "";
+  const map: Array<[number, number] | null> = [];
+  const space = () => {
+    if (text && !text.endsWith(" ")) {
+      text += " ";
+      map.push(null);
+    }
+  };
+  items.forEach((it, i) => {
+    const s = it.str ?? "";
+    space();
+    for (let k = 0; k < s.length; k++) {
+      if (/\s/.test(s[k])) {
+        space();
+        continue;
+      }
+      text += s[k];
+      map.push([i, k]);
+    }
+  });
+  const marks: SensitiveMark[] = [];
+  for (const span of findSensitiveSpans(text)) {
+    const ranges: ItemRange[] = [];
+    for (let c = span.start; c < span.end; c++) {
+      const at = map[c];
+      if (!at) continue;
+      const [item, off] = at;
+      const last = ranges[ranges.length - 1];
+      if (last && last.item === item) {
+        last.start = Math.min(last.start, off);
+        last.end = Math.max(last.end, off + 1);
+      } else {
+        ranges.push({ item, start: off, end: off + 1 });
+      }
+    }
+    if (ranges.length) marks.push({ kind: span.kind, ranges });
+  }
+  return marks;
 }
 
 export interface Rect {

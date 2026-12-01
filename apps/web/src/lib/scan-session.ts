@@ -3,6 +3,7 @@
  */
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
+import { getStore } from "@fineprint/agent";
 
 const COOKIE_NAME = "fineprint_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -53,4 +54,17 @@ export function setScanSessionCookie(res: NextResponse, ownerId: string): void {
     path: "/",
     maxAge: SESSION_SECONDS,
   });
+}
+
+export async function visibleScanIds(req: NextRequest): Promise<Set<string>> {
+  const ownerId = getScanOwner(req);
+  return ownerId ? getStore().getOwnedScanIds(ownerId) : new Set();
+}
+
+/** Scan-derived reminders use the scan UUID as the thread suffix, including existing reminders. */
+export function reminderScanId(threadId: string): string | undefined {
+  const prefix = "thr_reminder_";
+  if (!threadId.startsWith(prefix)) return undefined;
+  const id = threadId.slice(prefix.length);
+  return UUID.test(id) ? id : undefined;
 }

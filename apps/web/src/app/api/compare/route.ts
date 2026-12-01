@@ -1,11 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getOrchestrator } from "@fineprint/agent";
 import { unreadablePages } from "@fineprint/mcp-document";
 import { compareDocuments } from "@/lib/compare";
+import { getScanOwner } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
-
-const DEMO_OWNER = process.env.DEMO_OWNER_ID ?? "00000000-0000-4000-8000-000000000001";
 
 /**
  * GET /api/compare?base=<scanId>&other=<scanId>
@@ -13,15 +12,16 @@ const DEMO_OWNER = process.env.DEMO_OWNER_ID ?? "00000000-0000-4000-8000-0000000
  * check unmatched clauses against the other document; the response carries only quotes and the
  * matched sentences, never whole pages.
  */
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
+  const ownerId = getScanOwner(req);
+  if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
   const url = new URL(req.url);
   const baseId = url.searchParams.get("base");
   const otherId = url.searchParams.get("other");
   if (!baseId || !otherId) return NextResponse.json({ error: "base and other scan ids are required" }, { status: 400 });
   const orch = getOrchestrator();
   const [a, b] = await Promise.all([orch.getScanDetail(baseId), orch.getScanDetail(otherId)]);
-  if (!a || !b) return NextResponse.json({ error: "scan not found" }, { status: 404 });
-  if (a.scan.owner_id !== DEMO_OWNER || b.scan.owner_id !== DEMO_OWNER) {
+  if (!a || !b || a.scan.owner_id !== ownerId || b.scan.owner_id !== ownerId) {
     return NextResponse.json({ error: "scan not found" }, { status: 404 });
   }
   if (a.scan.status !== "done" || b.scan.status !== "done") {
@@ -33,5 +33,5 @@ export async function GET(req: Request) {
     { name: a.document.original_filename, findings: a.findings, pages: pagesA, unreadablePages: unreadablePages(pagesA) },
     { name: b.document.original_filename, findings: b.findings, pages: pagesB, unreadablePages: unreadablePages(pagesB) }
   );
-  return NextResponse.json(result);
+  return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -3285,6 +3285,14 @@ html:has(.lp) {
   outline-width: 2px;
 }
 
+/* Cover detected sensitive values in the PDF viewer. */
+.fx .redact {
+  position: absolute;
+  background: #111;
+  border-radius: 1px;
+  cursor: help;
+}
+
 .fx .sm-inline {
   background: rgba(102, 85, 143, 0.18);
   outline: 1px solid rgba(102, 85, 143, 0.4);
@@ -4300,6 +4308,123 @@ html:has(.lp) {
   color: var(--sev-high-fg, #ff9a9a);
   font-size: 0.8125rem;
   margin: 0 0 var(--sp-1);
+}
+.deadlinepanel__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 var(--sp-2);
+  padding: 12px 14px;
+  border: 1px solid var(--border, #d8d2e4);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #5a4c94) 6%, transparent);
+}
+.deadlinepanel__ask-lead {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.deadlinepanel__ask-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.deadlinepanel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+}
+.deadlinepanel__field input,
+.deadlinepanel__field select {
+  max-width: 16rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cfc8dc);
+  background: var(--bg, #fff);
+  color: var(--text);
+}
+.deadlinepanel__preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+.deadlinepanel__preview li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.deadlinepanel__preview span {
+  color: var(--muted);
+}
+.reminder-timing {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reminder-timing__legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0;
+  margin: 0 0 2px;
+}
+.reminder-timing__hint {
+  margin: 0 0 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.reminder-timing__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.reminder-timing__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  margin-top: 4px;
+}
+.reminder-timing__field input {
+  max-width: 14rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #cfc8dc);
+  background: var(--bg, #fff);
+  color: var(--text);
+}
+.reminder-timing__count {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--accent, #5a4c94);
+}
+.reminder-timing__count--bad {
+  color: var(--sev-high-fg, #b00020);
+}
+.reminder-timing__rent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d8d2e4);
+  background: color-mix(in srgb, var(--accent, #5a4c94) 5%, transparent);
+}
+.reminder-timing__rent-q {
+  margin: 0 0 2px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
 }
 .mailbox {
   display: flex;

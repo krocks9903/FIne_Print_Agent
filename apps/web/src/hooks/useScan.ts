@@ -14,7 +14,10 @@ export interface ScanState {
   detail: ScanDetail | null;
   cacheHit: boolean;
   error: ScanError | null;
-  /** Object URL of the PDF in this browser; null after a reload until the user re-opens the file. */
+  /**
+   * Where the viewer reads the PDF: an object URL of the file just uploaded in this browser, or,
+   * for an analysis opened by id (after a reload), /api/scans/:id/file (the owner's original).
+   */
   fileUrl: string | null;
   fileName: string | null;
   progress: ProgressState;
@@ -112,7 +115,9 @@ export function useScan() {
   const open = useCallback(
     (scanId: string) => {
       revokeUrl();
-      setState({ ...INITIAL, phase: "running", scanId, startedAt: Date.now() });
+      // The browser's own copy of the PDF is gone after a reload; the owner's original is served back
+      // (owner-checked) so Contract Review still shows the real document, with redactions covered.
+      setState({ ...INITIAL, phase: "running", scanId, startedAt: Date.now(), fileUrl: `/api/scans/${encodeURIComponent(scanId)}/file` });
       run(async (signal) => {
         const detail = await fetchDetail(scanId, signal);
         setState((s) => ({ ...s, fileName: detail.document.original_filename }));

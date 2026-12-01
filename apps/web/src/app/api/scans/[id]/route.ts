@@ -26,5 +26,10 @@ export async function GET(
     document: { ...detail.document, storage_path: undefined, owner_id: undefined },
     scan: { ...detail.scan, owner_id: undefined },
     unreadable_pages: pages ? unreadablePages(pages) : [],
+    ocr_pages: pages ? pages.filter((p) => p.ocr).map((p) => p.page) : [],
+    // Only box coordinates go to the browser, never the page text.
+    ocr_redactions: Object.fromEntries(
+      (pages ?? []).filter((p) => p.redact_boxes?.length).map((p) => [p.page, p.redact_boxes])
+    ),
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

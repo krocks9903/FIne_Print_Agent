@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { DocumentPage, FindingRecord, ScanEvent } from "@fineprint/shared";
 import { toViewFindings } from "../apps/web/src/lib/findings.ts";
 import { initialProgress, reduceProgress } from "../apps/web/src/lib/progress.ts";
-import { buildSkeleton, locateAll, locateQuote } from "../apps/web/src/lib/pdfText.ts";
+import { buildSkeleton, locateAll, locateQuote, locateSensitive } from "../apps/web/src/lib/pdfText.ts";
 import {
   earlyTermination,
   factsFrom,
@@ -215,6 +215,44 @@ describe("finances statement", () => {
     assert.equal(s.total, null);
     assert.match(s.noTotal ?? "", /same amount/);
   });
+
+  // Wording from a filled-in Florida student-housing lease form (values put back into their blanks).
+  const FORM_LEASE = toViewFindings([
+    rec({ risk_type: "payment_obligation", page: 1, quote: "Your rent for the term is $ 12600.00 ." }),
+    rec({ risk_type: "payment_obligation", page: 1, quote: "Your total amount due is payable in advance and without demand in 12 installments of $ 1050.00 each." }),
+    rec({ risk_type: "early_termination", page: 1, quote: "You shall be liable to us for liquidated damages in the sum of $ 1050.00 (equal to one (1) month’s rent) if we give you the advanced written notice required by Fla. Stat. § 83.575(2)." }),
+    rec({ risk_type: "fee_trap", page: 33, quote: "If a card is not returned or is returned damaged when you move out, there will be a $ 50.00 deduction from the security deposit." }),
+    rec({ risk_type: "fee_trap", page: 36, quote: "Monthly Pet Rent: $35.00 per pet." }),
+    rec({ risk_type: "fee_trap", page: 36, quote: "One-time Pet Fee: $300.00 per pet." }),
+    rec({ risk_type: "fee_trap", page: 36, quote: "Reserved Parking Monthly Rent: $40.00" }),
+  ]);
+
+  it("reads rent paid in 12 installments as monthly rent when it matches the rent for the term", () => {
+    const rows = buildStatement(FORM_LEASE).find((x) => x.category === "recurring")!.rows;
+    assert.deepEqual(rows.map((r) => [r.label, r.amountText, r.frequency]), [["Monthly rent", "$1050.00", "monthly"]]);
+    assert.equal(factsFrom(FORM_LEASE).monthlyRent?.amount, 1050);
+  });
+
+  it("calls a penalty sized like a month's rent liquidated damages, not rent", () => {
+    const row = buildStatement(FORM_LEASE).flatMap((s) => s.rows).find((r) => r.amountText === "$1050.00" && r.category === "conditional")!;
+    assert.equal(row.label, "Liquidated damages");
+  });
+
+  it("keeps optional charges and deposit deductions out of fixed costs and deposits", () => {
+    const sections = buildStatement(FORM_LEASE);
+    const conditional = sections.find((x) => x.category === "conditional")!.rows.map((r) => `${r.label} ${r.amountText}`);
+    for (const item of ["Deduction from deposit $50.00", "Pet rent $35.00", "One-time pet fee $300.00", "Parking $40.00"]) {
+      assert.ok(conditional.includes(item), `${item} in ${conditional.join(", ")}`);
+    }
+    assert.equal(sections.find((x) => x.category === "deposit")!.rows.length, 0);
+  });
+
+  it("does not call installments rent without a rent link", () => {
+    const rows = buildStatement(toViewFindings([
+      rec({ risk_type: "payment_obligation", page: 1, quote: "The balance is payable in 12 installments of $250.00 each." }),
+    ])).find((x) => x.category === "recurring")!.rows;
+    assert.deepEqual(rows.map((r) => [r.label, r.frequency]), [["Monthly installment", "monthly"]]);
+  });
 });
 
 describe("contract review guidance", () => {
@@ -288,6 +326,27 @@ describe("PDF highlight matching", () => {
 
   it("finds every occurrence for document search", () => {
     assert.equal(locateAll(sk, "renew").length, 3);
+  });
+
+  it("locates redacted values on the page, even when pdf.js splits them across items", () => {
+    const page = [
+      { str: "100 Example Street Springfield, FL 32000" },
+      { str: "(555)" },
+      { str: " " },
+      { str: "201-7788" },
+      { str: "Quiet Hours 10:00pm-8:00am. Rent is $1,050.00 per month." },
+    ];
+    const marks = locateSensitive(page);
+    assert.equal(marks.length, 1);
+    assert.equal(marks[0].kind, "phone");
+    assert.deepEqual(marks[0].ranges, [
+      { item: 1, start: 0, end: 5 },
+      { item: 3, start: 0, end: 8 },
+    ]);
+  });
+
+  it("covers nothing on a page with no sensitive values", () => {
+    assert.deepEqual(locateSensitive(items), []);
   });
 });
 

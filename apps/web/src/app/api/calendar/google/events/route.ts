@@ -11,6 +11,7 @@ import { isSameOrigin, sessionOf } from "@/lib/calendar/http.server";
 import { isDueDay, isIsoDate, type CalendarAnchors } from "@/lib/calendar/schedule";
 import { deleteTokens, loadTokens, saveTokens } from "@/lib/calendar/tokens.server";
 import { deadlinesFor, toViewFindings } from "@/lib/findings";
+import { getScanOwner } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,8 @@ const reconnect = (message: string) =>
  */
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const ownerId = getScanOwner(req);
+  if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
   const cfg = googleConfig(req);
   if (!cfg) return NextResponse.json({ error: "Google Calendar isn't set up on this server." }, { status: 503 });
 
@@ -56,7 +59,7 @@ export async function POST(req: NextRequest) {
   };
 
   const detail = await getOrchestrator().getScanDetail(body.scanId);
-  if (!detail) return NextResponse.json({ error: "scan not found" }, { status: 404 });
+  if (!detail || detail.scan.owner_id !== ownerId) return NextResponse.json({ error: "scan not found" }, { status: 404 });
   const findings = toViewFindings(detail.findings);
   const { events, rejected } = eventsForPicks({
     findings,

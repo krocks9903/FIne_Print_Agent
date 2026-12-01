@@ -1,27 +1,50 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   getOrchestrator,
+  getStore,
   scheduleRemindersForScan,
   scheduleRemindersFromDatedPicks,
   type ReminderDatePick,
 } from "@fineprint/agent";
+import { getMailboxStore } from "@fineprint/mcp-mailbox";
+import { isIsoDate } from "@/lib/calendar/schedule";
+import { getScanOwner } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
 
 interface ReminderPostBody {
-  /** UI-dated picks from CalendarExport (Google / .ics). When present, these win. */
+  /** Deadlines dated in Overview or Timeline. Omit to extract dates from the scan. */
   picks?: ReminderDatePick[];
+  /** Days before each deadline to remind (user-chosen). */
+  leadDays?: number[];
+  /** Reminder on the deadline day itself (default true). */
+  includeDueDay?: boolean;
+  includeRentReminders?: boolean;
+}
+
+function sanitizeLeadDays(raw: unknown): number[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const days = [
+    ...new Set(
+      raw
+        .map((n) => Number(n))
+        .filter((n) => Number.isInteger(n) && n > 0 && n <= 365)
+    ),
+  ].sort((a, b) => b - a);
+  return days;
 }
 
 /** Schedule inbox + calendar reminders for a finished scan's deadlines. */
 export async function POST(
-  req: Request,
+  req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const ownerId = getScanOwner(req);
+  if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
   try {
     const { id } = await ctx.params;
     const detail = await getOrchestrator().getScanDetail(id);
-    if (!detail) {
+    if (!detail || detail.scan.owner_id !== ownerId) {
       return NextResponse.json({ error: "scan not found" }, { status: 404 });
     }
     if (detail.scan.status !== "done") {
@@ -31,26 +54,28 @@ export async function POST(
       );
     }
 
-    let body: ReminderPostBody = {};
-    try {
-      body = (await req.json()) as ReminderPostBody;
-    } catch {
-      body = {};
-    }
+    const body = (await req.json().catch(() => null) ?? {}) as ReminderPostBody;
 
-    if (Array.isArray(body.picks) && body.picks.length > 0) {
+    const leadDays = sanitizeLeadDays(body.leadDays);
+    const includeDueDay =
+      typeof body.includeDueDay === "boolean" ? body.includeDueDay : undefined;
+
+    if (Array.isArray(body.picks)) {
       const quoteByTitle = new Map(
         detail.findings.map((f) => [f.plain_english.slice(0, 120), f.quote] as const)
       );
-      const picks: ReminderDatePick[] = body.picks.map((p) => ({
-        title: String(p.title ?? "").trim(),
-        date: String(p.date ?? "").trim(),
-        quote: p.quote ?? quoteByTitle.get(String(p.title ?? "").trim().slice(0, 120)),
-      }));
+      const picks: ReminderDatePick[] = body.picks.flatMap((p) => {
+        if (!p || typeof p.title !== "string" || !isIsoDate(p.date)) return [];
+        const title = p.title.trim();
+        const quote = typeof p.quote === "string" ? p.quote : quoteByTitle.get(title.slice(0, 120));
+        return title ? [{ title, date: p.date, quote }] : [];
+      });
       const result = await scheduleRemindersFromDatedPicks({
         picks,
         related_scan_id: id,
         source: "document_scan",
+        leadDays,
+        includeDueDay,
       });
       return NextResponse.json(result);
     }
@@ -59,6 +84,9 @@ export async function POST(
     const result = await scheduleRemindersForScan(id, detail.findings, {
       documentName: detail.document.original_filename,
       pageText,
+      leadDays,
+      includeDueDay,
+      includeRentReminders: body.includeRentReminders !== false,
     });
 
     return NextResponse.json(result);
@@ -69,17 +97,22 @@ export async function POST(
 }
 
 export async function GET(
-  _req: Request,
+  req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const ownerId = getScanOwner(req);
+  if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
   const { id } = await ctx.params;
-  const { getMailboxStore } = await import("@fineprint/mcp-mailbox");
+  const scan = await getStore().getScan(id);
+  if (!scan || scan.owner_id !== ownerId) return NextResponse.json({ error: "scan not found" }, { status: 404 });
   const store = getMailboxStore();
   const events = (await store.listCalendar()).filter(
     (e) => e.related_scan_id === id
   );
   const emails = (await store.listReminders()).filter((m) =>
-    m.thread_id.includes(id)
+    m.thread_id === "thr_reminder_" + id
   );
-  return NextResponse.json({ calendar_events: events, reminder_emails: emails });
+  return NextResponse.json({ calendar_events: events, reminder_emails: emails }, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }

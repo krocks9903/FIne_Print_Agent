@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrchestrator } from "@fineprint/agent";
+import { isSameOrigin } from "@/lib/request-origin";
 import { getOrCreateScanOwner, setScanSessionCookie } from "@/lib/scan-session";
 
 export const runtime = "nodejs";
@@ -7,8 +8,7 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   try {
     // The browser's session cookie should never authorize a cross-site upload.
-    const origin = req.headers.get("origin");
-    if (origin && new URL(origin).origin !== new URL(req.url).origin) {
+    if (req.headers.has("origin") && !isSameOrigin(req)) {
       return NextResponse.json({ error: "cross-origin request rejected" }, { status: 403 });
     }
 

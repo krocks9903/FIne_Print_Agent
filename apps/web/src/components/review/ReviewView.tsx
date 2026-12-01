@@ -75,6 +75,8 @@ export function ReviewView(ctx: Props) {
               onSelect={(id) => select(id, false)}
               onUnlocated={setUnlocated}
               onError={onPdfError}
+              ocrPages={ctx.detail.ocr_pages}
+              ocrRedactions={ctx.detail.ocr_redactions}
             />
           ) : (
             <QuoteViewer
@@ -173,8 +175,9 @@ export function ReviewView(ctx: Props) {
               />
               {selected && fileUrl && !pdfFailed && unlocated.has(selected.id) ? (
                 <p className="docmap__note">
-                  This quote matches the extracted text of page {selected.page}, but its exact position on the rendered page could
-                  not be determined, so it is not highlighted there.
+                  {ctx.detail.ocr_pages?.includes(selected.page)
+                    ? `Page ${selected.page} was read with OCR (text recognition), so this quote cannot be highlighted on the page. It matches the recognized text; check it against page ${selected.page} yourself.`
+                    : `This quote matches the extracted text of page ${selected.page}, but its exact position on the rendered page could not be determined, so it is not highlighted there.`}
                 </p>
               ) : null}
               <ImpactActions findings={findings} finding={selected} facts={ctx.facts} goto={ctx.goto} />

@@ -161,6 +161,40 @@ describe("PDF report rules on real contract wording", () => {
     assert.equal(paid.lateFee?.graceDays, 5);
   });
 
+  it("builds a filled-in lease form's headline from its installments and form-style dates", () => {
+    // Values as the parser now reads them: typed-in amounts put back into the printed form's blanks.
+    const pages: DocumentPage[] = [
+      {
+        page: 1,
+        text:
+          "3. TERM. The term of the Lease Contract begins on the 1st day of August , 2025 (year) , and ends at noon the 31st day of July , 2026 (year) . " +
+          "You shall be liable to us for liquidated damages in the sum of $ 1050.00 (equal to one (1) month’s rent) if we give you the advanced written notice required by Fla. Stat. § 83.575(2). " +
+          "4. RENT. Your rent for the term is $ 12600.00 . Under this Lease and in accordance with our policies, your total amount due is payable in advance and without demand in 12 installments of $ 1050.00 each.",
+      },
+      {
+        page: 2,
+        text:
+          "ADDITIONAL FEE SHEET. Application Fee: $60.00. Reserved Parking Monthly Rent: $40.00. One-time Pet Fee: $300.00 per pet. Monthly Pet Rent: $35.00 per pet. " +
+          "If a card is not returned or is returned damaged when you move out, there will be a $ 50.00 deduction from the security deposit.",
+      },
+    ];
+    const findings = [
+      rec({ risk_type: "early_termination", page: 1, quote: "You shall be liable to us for liquidated damages in the sum of $ 1050.00 (equal to one (1) month’s rent) if we give you the advanced written notice required by Fla. Stat. § 83.575(2)." }),
+      rec({ risk_type: "payment_obligation", page: 1, quote: "Your total amount due is payable in advance and without demand in 12 installments of $ 1050.00 each." }),
+    ];
+    const m = buildReport(detail(findings, pages, "lease-form.pdf"), { now: NOW });
+    const brief = blocks(m, "brief");
+    const hero = find(brief, "hero")[0];
+    assert.equal(hero.label, "SCHEDULED FIXED-TERM COST");
+    assert.equal(hero.value, "$12,660");
+    assert.match(hero.note, /12 × \$1,050 \+ \$60\.00/);
+    const stats = find(brief, "stats")[0].items.map((s) => `${s.label}: ${s.value}`);
+    assert.ok(stats.includes("Monthly fixed payment: $1,050"), stats.join(" | "));
+    assert.ok(stats.includes("Cash through first due date: $1,110"), stats.join(" | "));
+    assert.ok(stats.includes("Liquidated damages (if triggered): $1050.00"), stats.join(" | "));
+    assert.ok(!stats.some((s) => /Rent \(if triggered\)/.test(s)));
+  });
+
   it("keeps rights, negated refunds and the other side's limits out of the wrong lists", () => {
     const doc = new DocText([
       {

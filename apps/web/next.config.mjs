@@ -11,6 +11,7 @@ nextEnv.loadEnvConfig(rootDir);
 const nextConfig = {
   // A second dev server (e.g. a preview on another port) needs its own build folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  outputFileTracingRoot: rootDir,
   transpilePackages: [
     "@fineprint/shared",
     "@fineprint/agent",
@@ -18,7 +19,8 @@ const nextConfig = {
     "@fineprint/mcp-mailbox",
   ],
   // pdfkit (PDF reports) reads its font-metric files from its own folder, so it must not be bundled.
-  serverExternalPackages: ["pdfjs-dist", "@modelcontextprotocol/sdk", "pdfkit"],
+  // tesseract.js (OCR) likewise loads its worker script, wasm core and English model from disk.
+  serverExternalPackages: ["pdfjs-dist", "@modelcontextprotocol/sdk", "pdfkit", "tesseract.js", "@tesseract.js-data/eng"],
 };
 
 export default nextConfig;

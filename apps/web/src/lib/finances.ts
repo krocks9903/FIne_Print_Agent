@@ -9,7 +9,7 @@
  */
 import { extractValues } from "./extract";
 import { RISK_LABELS, type ViewFinding } from "./findings";
-import { factsFrom, isMoveOutCharge, money } from "./scenarios";
+import { factsFrom, installmentsIn, isMoveOutCharge, isRentInstallment, money } from "./scenarios";
 import { splitSentences } from "./sentences";
 
 export type FinanceCategory =
@@ -76,6 +76,13 @@ const FREQ: Array<[RegExp, Frequency]> = [
 /** "If ...", "Unless ...": a condition that opens the sentence governs every amount in it. */
 const OPENS_WITH_CONDITION = /^\s*(?:if|unless|in the event|should|upon)\b/i;
 const UPFRONT_RE = /\b(?:before move-in|move-in|at signing|upon signing|upon execution|prior to (?:move|occupancy|the start)|application fee|due at|one-time|upfront|initial)\b/i;
+/** "a $50.00 deduction from the security deposit": a charge taken out of the deposit, not the deposit. */
+const DEDUCTION_RE = /\bdeduct(?:ion|ed|s)?\s+(?:from|against|out of)\b/i;
+/**
+ * Charges that apply only if the resident has or chooses something: pet rent and fees ("per pet"),
+ * reserved parking, optional services. Owed only if that applies, so never counted as fixed costs.
+ */
+const OPTIONAL_RE = /\bper (?:pet|animal)\b|\bpet (?:rent|fee)s?\b|\breserved (?:parking|space|garage)\b|\boptional\b|\bif (?:applicable|elected|requested)\b/i;
 
 function frequencyOf(s: string): Frequency {
   for (const [re, f] of FREQ) if (re.test(s)) return f;
@@ -132,6 +139,7 @@ function sharedFrequency(sentence: string, values: Array<{ index: number; text: 
 
 function labelFor(f: ViewFinding, s: string, category: FinanceCategory): string {
   const l = s.toLowerCase();
+  if (DEDUCTION_RE.test(l) && /\bdeposit\b/.test(l)) return "Deduction from deposit";
   if (/security deposit/.test(l)) return "Security deposit";
   if (/pet deposit/.test(l)) return "Pet deposit";
   if (/\bdeposit\b/.test(l)) return "Deposit";
@@ -144,6 +152,8 @@ function labelFor(f: ViewFinding, s: string, category: FinanceCategory): string 
   if (/application fee/.test(l)) return "Application fee";
   if (/pet rent/.test(l)) return "Pet rent";
   if (/parking/.test(l)) return "Parking";
+  // "liquidated damages ... equal to one (1) month's rent" is a penalty sized like rent, not rent.
+  if (/liquidated damages/.test(l)) return "Liquidated damages";
   if (/\brent\b/.test(l)) return frequencyOf(s) === "monthly" ? "Monthly rent" : "Rent";
   if (/per hour|hourly/.test(l)) return "Hourly rate";
   // Keep the document's own noun: a "trash charge" stays a charge.
@@ -172,12 +182,14 @@ export function buildStatement(findings: ViewFinding[]): FinanceSection[] {
   const rows: FinanceRow[] = [];
   const seen = new Set<string>();
   const facts = factsFrom(findings);
+  const quotes = findings.map((f) => f.quote);
   for (const f of findings) {
     let any = false;
     for (const s of splitSentences(f.quote)) {
       const values = extractValues(s);
       const amounts = values.filter((v) => v.kind === "money" || v.kind === "percent");
       const shared = sharedFrequency(s, amounts);
+      const inst = installmentsIn(s);
       amounts.forEach((v, vi) => {
         if (v.kind === "money" && !(v.amount && v.amount > 0)) return;
         any = true;
@@ -190,6 +202,9 @@ export function buildStatement(findings: ViewFinding[]): FinanceSection[] {
         let category: FinanceCategory;
         let frequency: Frequency = frequencyNear(s, v.index, len, amounts[vi + 1]?.index ?? null);
         if (frequency === "not_stated" && v.kind === "money") frequency = shared;
+        // This amount is the installment of "12 installments of $1,050.00 each".
+        const installment = inst && v.kind === "money" && inst.index === v.index && inst.amount === v.amount ? inst : null;
+        let label: string | null = null;
         if (v.kind === "percent") {
           if (/interest|per annum|per year|annual|apr\b/i.test(near)) {
             category = "interest";
@@ -198,6 +213,19 @@ export function buildStatement(findings: ViewFinding[]): FinanceSection[] {
             category = "conditional";
             frequency = "per_occurrence";
           }
+        } else if (installment) {
+          category = "recurring";
+          if (installment.monthly) frequency = "monthly";
+          const rent = isRentInstallment(s, installment, quotes);
+          label = installment.monthly ? (rent ? "Monthly rent" : "Monthly installment") : rent ? "Rent installment" : "Installment";
+        } else if (DEDUCTION_RE.test(near) && /\bdeposit\b/i.test(near)) {
+          // Taken out of the deposit when something happens (a card not returned): a conditional charge.
+          category = "conditional";
+          frequency = "per_occurrence";
+          label = "Deduction from deposit";
+        } else if (OPTIONAL_RE.test(near)) {
+          category = "conditional";
+          if (frequency === "not_stated") frequency = /\bone-time\b|\bonce\b/i.test(near) ? "one_time" : "on_event";
         } else if (/non-?refundable/i.test(near)) {
           category = "nonrefundable";
           if (frequency === "not_stated") frequency = "one_time";
@@ -222,7 +250,7 @@ export function buildStatement(findings: ViewFinding[]): FinanceSection[] {
         rows.push({
           key,
           category,
-          label: labelOf(f, s, s.slice(vi > 0 ? amounts[vi - 1].index + valueLength(amounts[vi - 1].text) : 0, v.index), near, category),
+          label: label ?? labelOf(f, s, s.slice(vi > 0 ? amounts[vi - 1].index + valueLength(amounts[vi - 1].text) : 0, v.index), near, category),
           amountText: v.text,
           amount: v.kind === "money" ? v.amount ?? null : null,
           frequency,

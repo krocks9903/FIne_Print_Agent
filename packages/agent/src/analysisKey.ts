@@ -12,7 +12,7 @@ import type { ProviderClient } from "./provider.js";
 import { RANKER_BATCH } from "./ranker.js";
 import { DEFAULT_RETRIEVAL_MODE } from "./reasoning.js";
 
-export const PIPELINE_VERSION = "2026-11-28.1";
+export const PIPELINE_VERSION = "2026-11-30.2";
 
 export interface AnalysisConfig {
   prompt_version: string;

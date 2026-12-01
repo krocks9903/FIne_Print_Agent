@@ -50,7 +50,7 @@ export function TimelineView(ctx: AnalysisContext) {
   const { findings, deadlines, facts, noun } = ctx;
   const rentDueDay = facts.monthlyRent ? quotedDueDay(facts.monthlyRent.source.quote) : null;
   const [termEnd, setTermEnd] = useState("");
-  const [dueDay, setDueDay] = useState(String(rentDueDay ?? 1));
+  const [dueDay, setDueDay] = useState(rentDueDay !== null ? String(rentDueDay) : facts.monthlyRent ? "" : "1");
   const [dueDayTouched, setDueDayTouched] = useState(false);
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [included, setIncluded] = useState<Record<string, boolean>>({});
@@ -121,6 +121,8 @@ export function TimelineView(ctx: AnalysisContext) {
 
   const dated = items.filter((i) => i.date).sort((a, b) => (a.date! < b.date! ? -1 : a.date! > b.date! ? 1 : 0));
   const undated = items.filter((i) => !i.date);
+  const rent = dated.find((i) => i.key === "rent");
+  const rentReminder = rent?.date ? { title: rent.title, date: rent.date, quote: facts.monthlyRent?.source.quote } : undefined;
   const needsTermEnd = deadlines.some((d) => d.when.kind === "days" && d.when.anchor === "before_end");
   const needsDue = deadlines.some((d) => d.when.kind === "days" && d.when.anchor === "after_due") || Boolean(facts.monthlyRent);
 
@@ -207,6 +209,7 @@ export function TimelineView(ctx: AnalysisContext) {
             <label className="field">
               <span className="field__label">Payments due on</span>
               <select value={dueDay} onChange={(e) => { setDueDay(e.target.value); setDueDayTouched(true); }}>
+                <option value="">Choose the due day</option>
                 {Array.from({ length: 28 }, (_, k) => k + 1).map((n) => (
                   <option key={n} value={n}>{ordinal(n)} of each month</option>
                 ))}
@@ -239,7 +242,7 @@ export function TimelineView(ctx: AnalysisContext) {
         </>
       )}
 
-      {deadlines.length ? (
+      {deadlines.length || rentReminder ? (
         <div className="panel">
         <CalendarExport
           scanId={ctx.detail.scan.id}
@@ -249,6 +252,7 @@ export function TimelineView(ctx: AnalysisContext) {
           deadlines={deadlines}
           anchors={anchors}
           picks={picks}
+          rentReminder={rentReminder}
         />
         </div>
       ) : null}

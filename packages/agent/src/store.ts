@@ -186,6 +186,11 @@ export class LocalStore {
     return db.scans.find((s) => s.id === scanId) ?? null;
   }
 
+  async getOwnedScanIds(ownerId: string): Promise<Set<string>> {
+    const db = await this.load();
+    return new Set(db.scans.filter((s) => s.owner_id === ownerId).map((s) => s.id));
+  }
+
   async getFindings(scanId: string): Promise<FindingRecord[]> {
     const db = await this.load();
     return db.findings.filter((f) => f.scan_id === scanId);

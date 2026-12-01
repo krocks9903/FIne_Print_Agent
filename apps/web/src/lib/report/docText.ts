@@ -218,17 +218,34 @@ function monthsBetween(start: string, end: string): number | null {
 }
 
 /** The agreement's term: start and end dates written in one sentence, and/or a stated length. */
+const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** Form-style dates: "the 27th day of July, 2025" (filled-in lease forms) as ISO dates. */
+function ordinalDayDates(text: string): string[] {
+  const out: string[] = [];
+  const re = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+day\\s+of\\s+(${MONTH_NAMES.join("|")})\\s*,?\\s*(\\d{4})\\b`, "gi");
+  for (const m of text.matchAll(re)) {
+    const day = Number(m[1]);
+    const month = MONTH_NAMES.indexOf(m[2].toLowerCase()) + 1;
+    const d = new Date(Date.UTC(Number(m[3]), month - 1, day));
+    if (day >= 1 && d.getUTCMonth() === month - 1) out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
+}
+
 export function detectTerm(doc: DocText): TermInfo | null {
   let dated: TermInfo | null = null;
   let length: TermInfo | null = null;
   for (const s of doc.sentences) {
     if (!/\bterm\b|\bcommenc|\bbegin|\bstart|\bexpir|\bthrough\b|\buntil\b/i.test(s.text)) continue;
     if (!dated) {
-      const isos = extractValues(s.text)
-        .filter((v) => v.kind === "date")
-        .map((v) => parseClauseDate(v.text))
-        .filter((d): d is string => Boolean(d))
-        .sort();
+      const isos = [
+        ...extractValues(s.text)
+          .filter((v) => v.kind === "date")
+          .map((v) => parseClauseDate(v.text))
+          .filter((d): d is string => Boolean(d)),
+        ...ordinalDayDates(s.text),
+      ].sort();
       if (isos.length >= 2 && /\bterm\b|\bcommenc|\bbegin|\bstart/i.test(s.text)) {
         const start = isos[0];
         const end = isos[isos.length - 1];

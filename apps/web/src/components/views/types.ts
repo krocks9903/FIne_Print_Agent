@@ -14,7 +14,7 @@ export interface AnalysisContext {
   noun: "lease" | "contract";
   pageCount: number | null;
   unreadable: number[];
-  /** Object URL of the PDF in this browser, when available. */
+  /** Where the viewer reads the original PDF: a local object URL, or the owner-only /api/scans/:id/file. */
   fileUrl: string | null;
   attachFile: (file: File) => Promise<boolean>;
   /** Open Contract Review on this finding. */

@@ -76,6 +76,52 @@ const src = (f: ViewFinding): Source => ({ findingId: f.id, page: f.page, quote:
 
 const NUM_WORD = "(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|sixty|ninety)";
 
+export interface Installments {
+  count: number;
+  amount: number;
+  /** The sentence says "monthly", or there are 12 (a year of monthly installments). */
+  monthly: boolean;
+  /** Where the installment's "$" starts in the sentence. */
+  index: number;
+}
+
+/** "12 installments of $1,050.00 each", "twelve (12) equal monthly installments of $1,200". */
+const INSTALLMENTS_RE = new RegExp(
+  `\\b${NUM_WORD}\\s*(?:\\(\\d{1,2}\\)\\s*)?(?:(?:equal|consecutive)\\s+)*(monthly\\s+)?(?:rent(?:al)?\\s+)?installments?\\s+of\\s+\\$\\s?(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d{1,2})?`,
+  "i"
+);
+
+/** The installment plan a sentence states, if any. */
+export function installmentsIn(s: string): Installments | null {
+  const m = INSTALLMENTS_RE.exec(s);
+  if (!m) return null;
+  const count = num(m[1]);
+  const amount = Number(`${m[3].replace(/,/g, "")}${m[4] ?? ""}`);
+  if (!count || count < 2 || !amount) return null;
+  return { count, amount, monthly: Boolean(m[2]) || count === 12, index: m.index + m[0].indexOf("$") };
+}
+
+/** Totals quoted as the rent for the whole term: "Your rent for the term is $12,600.00". */
+function termRents(quotes: string[]): number[] {
+  const out: number[] = [];
+  for (const q of quotes) {
+    for (const m of q.matchAll(/\b(?:total\s+)?rent\b[^.$]{0,40}?\b(?:term|lease)\b[^.$]{0,20}?\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?/gi)) {
+      out.push(Number(`${m[1].replace(/,/g, "")}${m[2] ?? ""}`));
+    }
+  }
+  return out;
+}
+
+/**
+ * Installments are rent when their sentence says rent, or when count × amount equals a rent for the
+ * term quoted elsewhere (12 × $1,050 = $12,600): forms often split those into two sentences.
+ */
+export function isRentInstallment(sentence: string, inst: Installments, quotes: string[]): boolean {
+  if (/\brent(?:al)?\b/i.test(sentence)) return true;
+  const total = inst.count * inst.amount;
+  return termRents(quotes).some((t) => Math.abs(t - total) < 1);
+}
+
 /** The unit a charge accrues in: "$32 per hour", "$10 a day", "$50/week". */
 export type RateUnit = "hour" | "day" | "week";
 export interface Rate {
@@ -171,9 +217,23 @@ export function factsFrom(findings: ViewFinding[]): ContractFacts {
     for (const s of splitSentences(f.quote)) {
       if (!/\brent\b/i.test(s) || !/\b(?:monthly|per month|each month|a month|every month)\b/i.test(s)) continue;
       if (/\b(?:late|fee|deposit|penalt|terminat)\w*/i.test(s) && !/monthly rent|rent is \$/i.test(s)) continue;
+      // "Monthly Pet Rent: $30.00 per pet", "Reserved Parking Monthly Rent: $30.00" are add-ons, not the rent.
+      if (/\b(?:pet|parking|garage|storage|carport)\s+(?:monthly\s+)?rent\b|\bper pet\b/i.test(s)) continue;
       const m = extractValues(s).find((v) => v.kind === "money" && (v.amount ?? 0) > 0);
       if (m?.amount) {
         facts.monthlyRent = { amount: m.amount, source: src(f) };
+        break;
+      }
+    }
+  }
+  // Rent paid in monthly installments: "payable ... in 12 installments of $1,050.00 each".
+  const quotes = findings.map((f) => f.quote);
+  for (const f of findings) {
+    if (facts.monthlyRent) break;
+    for (const s of splitSentences(f.quote)) {
+      const inst = installmentsIn(s);
+      if (inst?.monthly && isRentInstallment(s, inst, quotes)) {
+        facts.monthlyRent = { amount: inst.amount, source: src(f) };
         break;
       }
     }

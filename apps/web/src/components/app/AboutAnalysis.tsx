@@ -47,7 +47,9 @@ export function AboutContent({ detail, cacheHit, unreadable = [] }: { detail?: S
       <ol className="about__steps">
         <li>
           <strong>Reading.</strong> The PDF&rsquo;s text is extracted page by page. Pages whose text
-          cannot be decoded are skipped and listed; scanned images are not read (no OCR).
+          cannot be decoded, and scanned pages, are read with OCR (text recognition run by FinePrint
+          itself; the page image is not sent to any other service). Pages OCR cannot read either are
+          skipped and listed.
         </li>
         <li>
           <strong>Identifying.</strong> A language model searches the document for clauses that can
@@ -89,7 +91,7 @@ export function AboutContent({ detail, cacheHit, unreadable = [] }: { detail?: S
           <h3 className="about__h">This analysis</h3>
           <dl className="about__facts">
             <div><dt>Document</dt><dd>{detail.document.original_filename}</dd></div>
-            <div><dt>Pages read</dt><dd>{detail.page_count ?? detail.pages?.length ?? "—"}{unreadable.length ? ` (could not read page${unreadable.length === 1 ? "" : "s"} ${formatPageRanges(unreadable)})` : ""}</dd></div>
+            <div><dt>Pages read</dt><dd>{detail.page_count ?? detail.pages?.length ?? "—"}{detail.ocr_pages?.length ? ` (page${detail.ocr_pages.length === 1 ? "" : "s"} ${formatPageRanges(detail.ocr_pages)} read with OCR)` : ""}{unreadable.length ? ` (could not read page${unreadable.length === 1 ? "" : "s"} ${formatPageRanges(unreadable)})` : ""}</dd></div>
             <div><dt>Verified findings</dt><dd>{detail.findings.length}</dd></div>
             <div><dt>Model</dt><dd>{detail.scan.model}</dd></div>
             <div><dt>Prompt version</dt><dd>{detail.scan.prompt_version}</dd></div>

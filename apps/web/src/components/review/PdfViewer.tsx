@@ -1,16 +1,28 @@
 "use client";
 
 /**
- * The original PDF, rendered in this browser with pdf.js. The file is read from a local object
- * URL; it is not sent anywhere for viewing. Verified quotes are located in each page's text items
+ * The original PDF, rendered in this browser with pdf.js: the file just uploaded (a local object
+ * URL) or, after a reload, the owner's original from /api/scans/:id/file. Values the redaction rules
+ * hide are covered with black boxes on screen. Verified quotes are located in each page's text items
  * (lib/pdfText.ts) and highlighted at their real position. A quote that cannot be located is
  * reported to the parent and is never drawn at a guessed position.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from "pdfjs-dist";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
+import { placeFormFieldText } from "@fineprint/shared";
 import { RISK_LABELS, type ViewFinding } from "@/lib/findings";
-import { buildSkeleton, locateAll, locateQuote, rectFor, type Rect, type Skeleton } from "@/lib/pdfText";
+import {
+  buildSkeleton,
+  locateAll,
+  locateQuote,
+  locateSensitive,
+  rectFor,
+  type Rect,
+  type SensitiveMark,
+  type Skeleton,
+} from "@/lib/pdfText";
+import type { PageBox, RedactionKind } from "@fineprint/shared";
 import { ViewerToolbar } from "./ViewerToolbar";
 
 type PdfJs = typeof import("pdfjs-dist");
@@ -29,7 +41,21 @@ function loadPdfJs(): Promise<PdfJs> {
 interface PageText {
   items: TextItem[];
   skeleton: Skeleton;
+  /** Values the server redacts, covered on the page too. */
+  sensitive: SensitiveMark[];
 }
+
+const REDACTED_LABEL: Record<RedactionKind, string> = {
+  ssn: "Social Security number",
+  email: "email address",
+  phone: "phone number",
+  card: "card number",
+  bank_account: "bank account number",
+  dob: "date of birth",
+  passport: "passport number",
+  drivers_license: "driver's license number",
+  ein: "employer identification number",
+};
 
 export interface FocusTarget {
   findingId: string;
@@ -46,11 +72,17 @@ interface Props {
   /** Findings whose quote could not be located on the rendered page. */
   onUnlocated: (ids: Set<string>) => void;
   onError: () => void;
+  /** Pages the server read with OCR: their PDF text is unusable, so redactions come from ocrRedactions. */
+  ocrPages?: number[];
+  /** Per OCR page, where redacted values sit (page units, top-left origin). */
+  ocrRedactions?: Record<number, PageBox[]>;
 }
 
 const PAD = 28;
+/** One shared empty list: a new [] per render would look like new findings to every page without any. */
+const NO_FINDINGS: ViewFinding[] = [];
 
-export function PdfViewer({ fileUrl, findings, activeId, focus, onSelect, onUnlocated, onError }: Props) {
+export function PdfViewer({ fileUrl, findings, activeId, focus, onSelect, onUnlocated, onError, ocrPages, ocrRedactions }: Props) {
   const [pdfjs, setPdfjs] = useState<PdfJs | null>(null);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [base, setBase] = useState<{ width: number; height: number } | null>(null);
@@ -69,7 +101,9 @@ export function PdfViewer({ fileUrl, findings, activeId, focus, onSelect, onUnlo
     let task: ReturnType<PdfJs["getDocument"]> | null = null;
     loadPdfJs()
       .then(async (lib) => {
-        task = lib.getDocument({ url: fileUrl });
+        // wasmUrl: JBIG2/JPEG 2000 decoders copied to public/ (scripts/copy-pdf-worker.mjs); without them,
+        // forms that draw letters as JBIG2 images show blank text.
+        task = lib.getDocument({ url: fileUrl, wasmUrl: "/pdfjs-wasm/" });
         const loaded = await task.promise;
         const first = await loaded.getPage(1);
         const vp = first.getViewport({ scale: 1 });
@@ -137,6 +171,9 @@ export function PdfViewer({ fileUrl, findings, activeId, focus, onSelect, onUnlo
 
   const reportUnlocated = useCallback(
     (pageNum: number, ids: string[]) => {
+      // Report only real changes: a new Set on every call re-renders the parent, which re-renders the
+      // pages, which report again (an update loop).
+      if ((unlocated.current.get(pageNum) ?? []).join("|") === ids.join("|") && unlocated.current.has(pageNum)) return;
       unlocated.current.set(pageNum, ids);
       onUnlocated(new Set([...unlocated.current.values()].flat()));
     },
@@ -195,7 +232,9 @@ export function PdfViewer({ fileUrl, findings, activeId, focus, onSelect, onUnlo
               pageNum={n}
               scale={scale}
               placeholder={{ width: base.width * scale, height: base.height * scale }}
-              findings={byPage.get(n) ?? []}
+              findings={byPage.get(n) ?? NO_FINDINGS}
+              ocr={ocrPages?.includes(n) ?? false}
+              ocrBoxes={ocrRedactions?.[n]}
               activeId={activeId}
               focusNonce={focus && focus.page === n ? focus.nonce : null}
               focusId={focus && focus.page === n ? focus.findingId : null}
@@ -227,6 +266,8 @@ interface PageProps {
   scale: number;
   placeholder: { width: number; height: number };
   findings: ViewFinding[];
+  ocr: boolean;
+  ocrBoxes?: PageBox[];
   activeId: string | null;
   focusNonce: number | null;
   focusId: string | null;
@@ -262,7 +303,11 @@ function PdfPage(p: PageProps) {
   useEffect(() => {
     if (!needText || proxy) return;
     let alive = true;
-    void doc.getPage(pageNum).then((pg) => alive && setProxy(pg));
+    // Rejects with "Transport destroyed" when the document closes first (switching scans): ignore.
+    void doc
+      .getPage(pageNum)
+      .then((pg) => alive && setProxy(pg))
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -271,11 +316,15 @@ function PdfPage(p: PageProps) {
   useEffect(() => {
     if (!proxy || text) return;
     let alive = true;
-    void proxy.getTextContent().then((tc) => {
-      if (!alive) return;
-      const items = tc.items.filter((it): it is TextItem => "str" in it);
-      setText({ items, skeleton: buildSkeleton(items) });
-    });
+    void proxy
+      .getTextContent()
+      .then((tc) => {
+        if (!alive) return;
+        // Same reordering as the server parser, so quotes with filled-in form values still highlight.
+        const items = placeFormFieldText(tc.items.filter((it): it is TextItem => "str" in it));
+        setText({ items, skeleton: buildSkeleton(items), sensitive: locateSensitive(items) });
+      })
+      .catch(() => {}); // document closed while reading this page
     return () => {
       alive = false;
     };
@@ -324,6 +373,18 @@ function PdfPage(p: PageProps) {
     if (!marks) return;
     p.onUnlocated(pageNum, marks.filter((m) => m.rects.length === 0).map((m) => m.f.id));
   }, [marks, pageNum, p.onUnlocated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The same values the server replaced with [REDACTED_…] placeholders, blacked out on the page.
+  // OCR pages: the PDF's own text there is garbage, so use the boxes the server measured on the image.
+  const redactions = useMemo((): Array<{ label: string; rects: Rect[] }> => {
+    if (p.ocr) {
+      return (p.ocrBoxes ?? []).map(([left, top, width, height]) => ({
+        label: "value",
+        rects: [{ left: left * scale, top: top * scale, width: width * scale, height: height * scale }],
+      }));
+    }
+    return text ? text.sensitive.map((m) => ({ label: REDACTED_LABEL[m.kind], rects: rectsOf(m.ranges) })) : [];
+  }, [p.ocr, p.ocrBoxes, scale, text, rectsOf]);
 
   const searchRects = useMemo(() => {
     if (!text || !query) return [];
@@ -378,6 +439,21 @@ function PdfPage(p: PageProps) {
               className={`sm${p.activeMatch !== null && Math.abs((rs[0]?.top ?? -1) - p.activeMatch) < 0.5 ? " sm--active" : ""}`}
               style={{ left: r.left - 1, top: r.top, width: r.width + 2, height: r.height }}
               aria-hidden="true"
+            />
+          ))
+        )}
+        {redactions.map((m, i) =>
+          m.rects.map((r, j) => (
+            <span
+              key={`r${i}-${j}`}
+              className="redact"
+              // Positions inside a text item are estimated by character share, so pad about half a
+              // character on each side; a box must never leave the first or last character showing.
+              style={{ left: r.left - r.height * 0.4, top: r.top, width: r.width + r.height * 0.8, height: r.height }}
+              title={`Redacted ${m.label}`}
+              role="img"
+              aria-label={j === 0 ? `Redacted ${m.label}` : undefined}
+              aria-hidden={j === 0 ? undefined : true}
             />
           ))
         )}

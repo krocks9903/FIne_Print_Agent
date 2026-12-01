@@ -34,10 +34,19 @@ export const SCAN_STATUSES = [
 ] as const;
 export type ScanStatus = (typeof SCAN_STATUSES)[number];
 
-/** One page of extracted document text (citation target). */
+/** [left, top, width, height] in page units (PDF points at scale 1), measured from the top-left corner. */
+export type PageBox = [number, number, number, number];
+
 export interface DocumentPage {
   page: number;
   text: string;
+  /** True when the text came from OCR because the PDF's own text could not be read. */
+  ocr?: boolean;
+  /**
+   * OCR pages only: where the redaction rules matched on the page image, so the PDF viewer can cover
+   * them (on other pages the viewer finds them in the PDF's own text).
+   */
+  redact_boxes?: PageBox[];
 }
 
 export interface ParseResult {
@@ -46,6 +55,8 @@ export interface ParseResult {
     pageCount: number;
     charCount: number;
     empty: boolean;
+    /** Pages whose text was read with OCR. */
+    ocrPages?: number[];
   };
 }
 
@@ -113,6 +124,10 @@ export interface ScanDetail {
   page_count?: number;
   /** Pages whose text could not be decoded (broken PDF fonts); never scanned. */
   unreadable_pages?: number[];
+  /** Pages read with OCR. Their quotes cannot be highlighted on the page (the PDF has no usable text there). */
+  ocr_pages?: number[];
+  /** OCR pages: where redacted values sit on the page, keyed by page number, for the viewer to cover. */
+  ocr_redactions?: Record<number, PageBox[]>;
 }
 
 export interface CreateScanResponse {
@@ -296,11 +311,15 @@ export interface CalendarEvent {
 export interface ReminderScheduleResult {
   calendar_events: CalendarEvent[];
   reminder_emails: EmailMessage[];
+  /** Calendar event IDs corresponding to the chosen email times. */
+  email_event_ids?: string[];
   skipped: string[];
 }
 
 export {
   redactSensitiveText,
+  findSensitiveSpans,
+  type SensitiveSpan,
   redactDocumentPages,
   redactFindingFields,
   redactCalendarFields,
@@ -308,3 +327,5 @@ export {
   type RedactionHit,
   type RedactionResult,
 } from "./redact.js";
+
+export { placeFormFieldText, type PositionedText } from "./formLayout.js";

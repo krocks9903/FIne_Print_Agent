@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isLocalDemo, isSameOrigin } from "@/lib/request-origin";
 import { isEmailConfigured, isoDay, sendReminderEmail } from "@/lib/outbound-email";
 
 export const runtime = "nodejs";
@@ -8,10 +9,7 @@ let lastAttempt = 0;
 
 /** Demonstrates Resend's independent timed delivery in two minutes. */
 export async function POST(req: Request) {
-  const url = new URL(req.url);
-  if (process.env.NODE_ENV !== "development" ||
-      !["localhost", "127.0.0.1"].includes(url.hostname) ||
-      req.headers.get("origin") !== url.origin) {
+  if (!isLocalDemo(req) || !isSameOrigin(req)) {
     return NextResponse.json({ error: "Scheduled test is local-only." }, { status: 403 });
   }
   if (!isEmailConfigured()) return NextResponse.json({ error: "Configure Resend first." }, { status: 503 });

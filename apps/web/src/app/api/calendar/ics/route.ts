@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { visibleScanIds } from "@/lib/scan-session";
 import { redactCalendarFields } from "@fineprint/shared";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 
@@ -17,14 +19,14 @@ function toIcsDate(iso: string): string {
 }
 
 /** Download upcoming FinePrint calendar reminders as a .ics file. */
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const scanId = url.searchParams.get("scan_id");
-  const all = await getMailboxStore().listCalendar();
-  const events = (scanId
-    ? all.filter((e) => e.related_scan_id === scanId)
-    : all
-  ).map((e) => redactCalendarFields(e));
+  const [calendar, scanIds] = await Promise.all([getMailboxStore().listCalendar(), visibleScanIds(req)]);
+  if (scanId && !scanIds.has(scanId)) return Response.json({ error: "scan not found" }, { status: 404 });
+  const events = calendar
+    .filter((e) => (!scanId || e.related_scan_id === scanId) && (!e.related_scan_id || scanIds.has(e.related_scan_id)))
+    .map((e) => redactCalendarFields(e));
 
   const lines = [
     "BEGIN:VCALENDAR",
@@ -55,7 +57,7 @@ export async function GET(req: Request) {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": 'attachment; filename="fineprint-reminders.ics"',
-      "Cache-Control": "no-store",
+      "Cache-Control": "private, no-store",
     },
   });
 }
