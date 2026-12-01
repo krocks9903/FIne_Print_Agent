@@ -23,8 +23,24 @@ export async function POST(req: Request) {
   if (!localDemo(req)) {
     return NextResponse.json({ error: "Test sending is only enabled on localhost in development." }, { status: 403 });
   }
+  // Use the actual Host header for same-origin verification; req.url may
+  // resolve to an internal server address behind a local dev proxy.
   const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin) {
+  const host = req.headers.get("host");
+  let trusted = false;
+  try {
+    if (origin && host) {
+      const parsed = new URL(origin);
+      const h = parsed.hostname;
+      const lan = /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h);
+      trusted = parsed.protocol === "http:" &&
+        (["localhost", "127.0.0.1"].includes(h) || lan) &&
+        parsed.host === host;
+    }
+  } catch { /* malformed Origin is rejected */ }
+  if (!trusted) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   if (!isEmailConfigured()) {

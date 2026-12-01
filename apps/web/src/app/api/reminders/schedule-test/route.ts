@@ -9,9 +9,22 @@ let lastAttempt = 0;
 /** Demonstrates Resend's independent timed delivery in two minutes. */
 export async function POST(req: Request) {
   const url = new URL(req.url);
-  if (process.env.NODE_ENV !== "development" ||
-      !["localhost", "127.0.0.1"].includes(url.hostname) ||
-      req.headers.get("origin") !== url.origin) {
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+  let trusted = false;
+  try {
+    if (origin && host) {
+      const parsed = new URL(origin);
+      const h = parsed.hostname;
+      const lan = /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h);
+      trusted = parsed.protocol === "http:" &&
+        (["localhost", "127.0.0.1"].includes(h) || lan) &&
+        parsed.host === host;
+    }
+  } catch { /* malformed Origin is rejected */ }
+  if (process.env.NODE_ENV !== "development" || !trusted) {
     return NextResponse.json({ error: "Scheduled test is local-only." }, { status: 403 });
   }
   if (!isEmailConfigured()) return NextResponse.json({ error: "Configure Resend first." }, { status: 503 });
