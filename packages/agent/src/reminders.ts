@@ -10,6 +10,7 @@ import type {
   ReminderScheduleResult,
   RiskFinding,
 } from "@fineprint/shared";
+import { redactSensitiveText } from "@fineprint/shared";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 import { extractDeadlineEvents } from "./deadlines.js";
 
@@ -52,8 +53,11 @@ function buildReminderEmail(opts: {
   scanId?: string;
   emailId?: string;
   leadLabel?: string;
+  /** e.g. "14d" — keeps subjects unique so lead emails do not overwrite each other. */
+  leadTag?: string;
 }): Omit<EmailMessage, "id"> {
   const when = opts.leadLabel ?? `on ${opts.deadline}`;
+  const tag = opts.leadTag ? ` (${opts.leadTag})` : "";
   const body = [
     "FinePrint reminder",
     "",
@@ -76,7 +80,7 @@ function buildReminderEmail(opts: {
         : `thr_reminder_${randomUUID()}`,
     from: "reminders@fineprint.local",
     to: ["you@fineprint.local"],
-    subject: `Reminder: ${opts.title} (${opts.deadline})`,
+    subject: `Reminder${tag}: ${opts.title} (${opts.deadline})`,
     received_at: new Date().toISOString(),
     snippet: `Action needed ${when}: ${opts.title}`,
     body_text: body,
@@ -92,10 +96,13 @@ export interface ScheduleRemindersInput {
   related_email_id?: string;
   source?: CalendarEvent["source"];
   titlePrefix?: string;
-  /** Lead times (days before deadline). Empty = deadline day only. */
+  /** Lead times (days before deadline). Empty = no lead reminders. */
   leadDays?: readonly number[];
   /** When true, skip creating inbox reminder emails. */
   calendarOnly?: boolean;
+  /** Create an inbox reminder on the deadline day (default true). */
+  includeDueDay?: boolean;
+  includeRentReminders?: boolean;
 }
 
 /** Explicit deadline chosen in the UI (Google Calendar / .ics picks). */
@@ -113,9 +120,15 @@ export async function scheduleEmailReminders(
 ): Promise<ReminderScheduleResult> {
   const mailbox = getMailboxStore();
   const leadDays = input.leadDays ?? DEFAULT_LEAD_DAYS;
+  const includeDueDay = input.includeDueDay !== false;
   const skipped: string[] = [];
   const calendar_events: CalendarEvent[] = [];
   const reminder_emails: EmailMessage[] = [];
+
+  if (!includeDueDay && leadDays.length === 0 && !input.calendarOnly) {
+    skipped.push("Choose at least one reminder time (due day and/or days before).");
+    return { calendar_events, reminder_emails, skipped };
+  }
 
   const corpus = [input.text ?? "", findingsCorpus(input.findings ?? [])]
     .filter(Boolean)
@@ -131,11 +144,13 @@ export async function scheduleEmailReminders(
     related_email_id: input.related_email_id,
     source: input.source ?? (input.related_scan_id ? "document_scan" : "email"),
     titlePrefix: input.titlePrefix,
+    includePayment: input.includeRentReminders,
   });
 
   if (drafts.length === 0) {
     // Relative notice windows (e.g. "60 days") with no calendar date still get an inbox note.
     const noticeFindings = (input.findings ?? []).filter((f) =>
+      (input.includeRentReminders !== false || (f.risk_type !== "payment_obligation" && f.risk_type !== "late_fee")) &&
       /notice|renew|days/i.test(`${f.risk_type} ${f.quote}`)
     );
     if (noticeFindings.length && !input.calendarOnly) {
@@ -175,6 +190,7 @@ export async function scheduleEmailReminders(
           : undefined),
       leadDays,
       calendarOnly: input.calendarOnly,
+      includeDueDay,
     });
     calendar_events.push(...saved.calendar_events);
     reminder_emails.push(...saved.reminder_emails);
@@ -193,15 +209,23 @@ export async function scheduleRemindersFromDatedPicks(opts: {
   source?: CalendarEvent["source"];
   leadDays?: readonly number[];
   calendarOnly?: boolean;
+  includeDueDay?: boolean;
 }): Promise<ReminderScheduleResult> {
   const skipped: string[] = [];
   const calendar_events: CalendarEvent[] = [];
   const reminder_emails: EmailMessage[] = [];
+  const email_event_ids: string[] = [];
   const leadDays = opts.leadDays ?? DEFAULT_LEAD_DAYS;
+  const includeDueDay = opts.includeDueDay !== false;
   const picks = opts.picks.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.date) && p.title.trim());
 
   if (picks.length === 0) {
     skipped.push("No dated deadlines selected to remind you about.");
+    return { calendar_events, reminder_emails, skipped };
+  }
+
+  if (!includeDueDay && leadDays.length === 0 && !opts.calendarOnly) {
+    skipped.push("Choose at least one reminder time (due day and/or days before).");
     return { calendar_events, reminder_emails, skipped };
   }
 
@@ -215,12 +239,14 @@ export async function scheduleRemindersFromDatedPicks(opts: {
       notes: `From calendar picks for scan ${opts.related_scan_id}`,
       leadDays,
       calendarOnly: opts.calendarOnly,
+      includeDueDay,
     });
     calendar_events.push(...saved.calendar_events);
     reminder_emails.push(...saved.reminder_emails);
+    email_event_ids.push(...saved.email_event_ids);
   }
 
-  return { calendar_events, reminder_emails, skipped };
+  return { calendar_events, reminder_emails, email_event_ids, skipped };
 }
 
 async function persistDeadlineReminders(opts: {
@@ -233,21 +259,27 @@ async function persistDeadlineReminders(opts: {
   notes?: string;
   leadDays: readonly number[];
   calendarOnly?: boolean;
-}): Promise<ReminderScheduleResult> {
+  includeDueDay?: boolean;
+}): Promise<ReminderScheduleResult & { email_event_ids: string[] }> {
   const mailbox = getMailboxStore();
+  const email_event_ids: string[] = [];
   const calendar_events: CalendarEvent[] = [];
   const reminder_emails: EmailMessage[] = [];
   const today = todayIso();
 
+  const title = redactSensitiveText(opts.title).text;
+  const quote = opts.quote ? redactSensitiveText(opts.quote).text : undefined;
+  const notes = opts.notes ? redactSensitiveText(opts.notes).text : undefined;
+
   const savedDeadline = await mailbox.proposeCalendarEvent({
-    title: opts.title,
+    title,
     starts_at: opts.deadline,
     all_day: true,
     source: opts.source,
     related_scan_id: opts.related_scan_id,
     related_email_id: opts.related_email_id,
-    quote: opts.quote,
-    notes: opts.notes,
+    quote,
+    notes,
   });
   calendar_events.push(savedDeadline);
 
@@ -255,39 +287,64 @@ async function persistDeadlineReminders(opts: {
     const leadDate = shiftIsoDate(opts.deadline, -lead);
     if (!leadDate || leadDate < today) continue;
     const leadEvent = await mailbox.proposeCalendarEvent({
-      title: `Reminder (${lead}d): ${opts.title}`,
+      title: `Reminder (${lead}d): ${title}`,
       starts_at: leadDate,
       all_day: true,
       source: opts.source,
       related_scan_id: opts.related_scan_id,
       related_email_id: opts.related_email_id,
-      quote: opts.quote,
+      quote,
       notes: `Lead reminder ${lead} day(s) before ${opts.deadline}`,
     });
     calendar_events.push(leadEvent);
+
+    // Matching inbox email so "Email reminders" covers lead days, not only the deadline.
+    if (!opts.calendarOnly) {
+      const leadEmail = await mailbox.addEmail(
+        buildReminderEmail({
+          title,
+          deadline: opts.deadline,
+          quote,
+          scanId: opts.related_scan_id,
+          emailId: opts.related_email_id,
+          leadTag: `${lead}d`,
+          leadLabel: `in ${lead} day(s) — reminder date ${leadDate}`,
+        })
+      );
+      reminder_emails.push(leadEmail);
+      email_event_ids.push(leadEvent.id);
+    }
   }
 
-  if (!opts.calendarOnly) {
+  if (!opts.calendarOnly && opts.includeDueDay !== false) {
     const email = await mailbox.addEmail(
       buildReminderEmail({
-        title: opts.title,
+        title,
         deadline: opts.deadline,
-        quote: opts.quote,
+        quote,
         scanId: opts.related_scan_id,
         emailId: opts.related_email_id,
+        leadTag: "due",
       })
     );
     reminder_emails.push(email);
+    email_event_ids.push(savedDeadline.id);
   }
 
-  return { calendar_events, reminder_emails, skipped: [] };
+  return { calendar_events, reminder_emails, email_event_ids, skipped: [] };
 }
 
 /** Convenience: schedule reminders for a finished scan's grounded findings. */
 export async function scheduleRemindersForScan(
   scanId: string,
   findings: RiskFinding[],
-  opts: { documentName?: string; pageText?: string } = {}
+  opts: {
+    documentName?: string;
+    pageText?: string;
+    leadDays?: readonly number[];
+    includeDueDay?: boolean;
+    includeRentReminders?: boolean;
+  } = {}
 ): Promise<ReminderScheduleResult> {
   return scheduleEmailReminders({
     findings,
@@ -295,5 +352,8 @@ export async function scheduleRemindersForScan(
     related_scan_id: scanId,
     source: "document_scan",
     titlePrefix: opts.documentName?.slice(0, 40),
+    leadDays: opts.leadDays,
+    includeDueDay: opts.includeDueDay,
+    includeRentReminders: opts.includeRentReminders,
   });
 }

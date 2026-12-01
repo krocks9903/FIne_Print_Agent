@@ -14,10 +14,11 @@ interface Props {
   sampleBusy: boolean;
   error: ScanError | null;
   onResume?: () => void;
+  onAbout: () => void;
 }
 
 /** The home page: dark hero with nav, the upload card over the wave, steps and FAQ. */
-export function Landing({ onFile, onSample, sampleBusy, error, onResume }: Props) {
+export function Landing({ onFile, onSample, sampleBusy, error, onResume, onAbout }: Props) {
   return (
     <div className="lp">
       <div className="lp-top">
@@ -52,7 +53,7 @@ export function Landing({ onFile, onSample, sampleBusy, error, onResume }: Props
         <HowItWorks />
         <Faq />
         <footer className="lp-foot">
-          <Disclaimer />
+          <Disclaimer onAbout={onAbout} />
         </footer>
       </div>
     </div>

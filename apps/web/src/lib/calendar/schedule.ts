@@ -54,7 +54,7 @@ export function addDays(iso: string, n: number): string {
 }
 
 /** Steps back n weekdays. Public holidays aren't known, so the result can only be early. */
-function subtractBusinessDays(iso: string, n: number): string {
+export function subtractBusinessDays(iso: string, n: number): string {
   const d = toUtc(iso);
   let left = n;
   while (left > 0) {

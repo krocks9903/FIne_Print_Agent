@@ -1,0 +1,405 @@
+{
+  "status": "done",
+  "file": "apps/web/public/sample-lease.pdf",
+  "build": "packages",
+  "provider": "nrp",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 39726,
+    "polled_ms": 39749,
+    "serialize_ms": 17.7,
+    "response_bytes": 4692,
+    "findings": 9,
+    "page_count": 3,
+    "stages": {
+      "intake_ms": 3,
+      "mcp_connect_ms": 497,
+      "parse_ms": 579,
+      "planning_retrieval_ms": 1365,
+      "planner_llm_ms": 1315,
+      "extraction_ms": 22818,
+      "extract_llm_ms_sum": 22805,
+      "verification_ms": 7,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": 14942,
+      "ranker_llm_ms_sum": 28181,
+      "after_last_stage_ms": 0,
+      "total_ms": 39726
+    },
+    "calls": [
+      {
+        "kind": "planner",
+        "start": 615,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 1930,
+        "prompt_tokens": 629,
+        "completion_tokens": 110,
+        "reasoning_tokens": 34,
+        "cached_tokens": null,
+        "total_tokens": 739,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 1962,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 24767,
+        "prompt_tokens": 1269,
+        "completion_tokens": 1692,
+        "reasoning_tokens": 969,
+        "cached_tokens": null,
+        "total_tokens": 2961,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 24791,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 38057,
+        "prompt_tokens": 680,
+        "completion_tokens": 852,
+        "reasoning_tokens": 710,
+        "cached_tokens": null,
+        "total_tokens": 1532,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 24791,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 39706,
+        "prompt_tokens": 758,
+        "completion_tokens": 958,
+        "reasoning_tokens": 787,
+        "cached_tokens": null,
+        "total_tokens": 1716,
+        "finish_reason": "stop"
+      }
+    ],
+    "tokens": {
+      "prompt": 3336,
+      "completion": 3612,
+      "reasoning": 2500,
+      "cached": 0,
+      "total": 6948
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received sample-lease.pdf"
+      },
+      {
+        "t": 3,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 8,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 505,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 587,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 3 pages (through the MCP server)"
+      },
+      {
+        "t": 590,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 1931,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 1: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 1937,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"late fee\") → pages 1, 2, 3"
+      },
+      {
+        "t": 1941,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"rent increase\") → pages 1, 2, 3"
+      },
+      {
+        "t": 1946,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"security deposit\") → pages 1, 2, 3"
+      },
+      {
+        "t": 1951,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"auto renewal\") → pages 1, 2, 3"
+      },
+      {
+        "t": 1952,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 4 queries (chosen by the model)."
+      },
+      {
+        "t": 1955,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading all 3 pages (short document)"
+      },
+      {
+        "t": 1958,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 1 of 1)"
+      },
+      {
+        "t": 24769,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 1 of 1: proposed 9 risks"
+      },
+      {
+        "t": 24773,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 9 risks"
+      },
+      {
+        "t": 24777,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 9 quotes against the document"
+      },
+      {
+        "t": 24784,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 9 verified risks (re-quote pass may add more)"
+      },
+      {
+        "t": 24784,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 9 findings in 2 parallel batches: check each explanation against its quote, raise severity where needed, set the or"
+      },
+      {
+        "t": 24784,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 9: every quote found in the document"
+      },
+      {
+        "t": 39707,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 0 explanations did not match their quotes, rewrote 0, raised severity on 4"
+      },
+      {
+        "t": 39726,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 9 risks, raised severity on 4, scan complete"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "mandatory_arbitration",
+        "severity": "critical",
+        "page": 3,
+        "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+        "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "high",
+        "page": 3,
+        "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+        "plain_english": "You are responsible for all appliance and plumbing repairs at your own expense."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 2,
+        "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+        "plain_english": "To end the lease early you must pay a fee equal to two months’ rent."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 2,
+        "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+        "plain_english": "The lease automatically renews each year unless you give 60 days written notice before the term ends."
+      },
+      {
+        "risk_type": "deposit_forfeiture",
+        "severity": "medium",
+        "page": 2,
+        "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+        "plain_english": "If you leave without proper notice, you lose the security deposit."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 1,
+        "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+        "plain_english": "If rent is more than five days late, you’ll be charged a $75 fee plus 18% annual interest."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 1,
+        "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+        "plain_english": "If a check bounces, you’ll owe a $40 returned‑payment charge for each one."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 2,
+        "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+        "plain_english": "You must pay a $2,500 security deposit before moving in."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 1,
+        "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+        "plain_english": "You must pay $1,850 rent each month on the first day."
+      }
+    ]
+  },
+  "warm": {
+    "tag": "warm",
+    "status": "done",
+    "error": null,
+    "wall_ms": 43,
+    "polled_ms": 107,
+    "serialize_ms": 19.2,
+    "response_bytes": 4692,
+    "findings": 9,
+    "page_count": 3,
+    "stages": {
+      "intake_ms": 43,
+      "mcp_connect_ms": null,
+      "parse_ms": null,
+      "planning_retrieval_ms": null,
+      "planner_llm_ms": 0,
+      "extraction_ms": null,
+      "extract_llm_ms_sum": 0,
+      "verification_ms": null,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": null,
+      "ranker_llm_ms_sum": 0,
+      "after_last_stage_ms": null,
+      "total_ms": 43
+    },
+    "calls": [],
+    "tokens": {
+      "prompt": 0,
+      "completion": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received sample-lease.pdf"
+      },
+      {
+        "t": 43,
+        "agent": "intake",
+        "type": "finish",
+        "message": "Seen this exact file before: reused 9 saved findings"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "mandatory_arbitration",
+        "severity": "critical",
+        "page": 3,
+        "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+        "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "high",
+        "page": 3,
+        "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+        "plain_english": "You are responsible for all appliance and plumbing repairs at your own expense."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 2,
+        "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+        "plain_english": "To end the lease early you must pay a fee equal to two months’ rent."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 2,
+        "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+        "plain_english": "The lease automatically renews each year unless you give 60 days written notice before the term ends."
+      },
+      {
+        "risk_type": "deposit_forfeiture",
+        "severity": "medium",
+        "page": 2,
+        "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+        "plain_english": "If you leave without proper notice, you lose the security deposit."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 1,
+        "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+        "plain_english": "If rent is more than five days late, you’ll be charged a $75 fee plus 18% annual interest."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 1,
+        "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+        "plain_english": "If a check bounces, you’ll owe a $40 returned‑payment charge for each one."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 2,
+        "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+        "plain_english": "You must pay a $2,500 security deposit before moving in."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 1,
+        "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+        "plain_english": "You must pay $1,850 rent each month on the first day."
+      }
+    ]
+  }
+}

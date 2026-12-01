@@ -1,0 +1,363 @@
+% TeamProject7_M4 -- FinePrint Agent, Milestone 4 report
+% Compile with pdflatex (Overleaf: upload this file, compiler = pdfLaTeX).
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{guard}{RGB}{31,94,184}
+\definecolor{quiet}{RGB}{95,99,104}
+\definecolor{passc}{RGB}{26,120,60}
+\definecolor{failc}{RGB}{180,40,40}
+\definecolor{todo}{RGB}{176,96,0}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\PASS}{\textcolor{passc}{\textbf{PASS}}}
+\newcommand{\FAIL}{\textcolor{failc}{\textbf{FAIL}}}
+% Text the team still has to supply (user-testing sessions). Remove the macro calls once filled.
+\newcommand{\tofill}[1]{\textcolor{todo}{[\textit{#1}]}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em, topsep=0.3em}
+\renewcommand{\arraystretch}{1.25}
+
+\hypersetup{
+  pdftitle={TeamProject7_M4 -- FinePrint Agent Milestone 4 Report},
+  pdfauthor={Team DNK: Krish Shah, Nolan Stillwell, Diego Guatarasma}
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries FinePrint Agent\par}
+\vspace{0.6cm}
+{\Large Milestone 4: Evaluated and User-Tested Agent\par}
+\vspace{1.5cm}
+{\large \textbf{Team DNK} --- Krish Shah, Nolan Stillwell, Diego Guatarasma\par}
+\vspace{0.4cm}
+{CEN 4930 AI Agent Studio \textperiodcentered{} Florida Gulf Coast University \textperiodcentered{} Fall 2026\par}
+{Instructor: Dr.\ Vinod Kumar Ahuja\par}
+\vspace{1.5cm}
+{Repository: \url{https://github.com/krocks9903/TeamProject7_M3}\par}
+{Evaluation results file: \code{eval/results/m4/results.csv} (and \code{results.md})\par}
+\vfill
+{November 18, 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- summary
+\section{Summary}
+
+FinePrint passes \textbf{8 of the 10 evaluation cases} we committed to in M3 (80\%), up from 6 of 10 on the M3 build. Every one of the 174 quotes it showed was found verbatim on its page, and no invented quote or amount reached the output. Recall is the gap: the agent finds \textbf{63\% of the money clauses in the 15-page HUD lease} (target 80\%, up from 32\%) and 57\% of the expert-labeled clauses in 8 business contracts (target 70\% per type).
+
+The gains came from the citation check and the re-quote pass, not a new model: page repair, typography folding, and a second chance for refused quotes that now recovers 24 of 53. Recall varies from run to run on the same build (24\% to 62\% on the business contracts), so single-run differences under about 20 points are not evidence either way. Based on the evaluation we are \textbf{scoping down} to residential leases for students and early-career renters (Section~\ref{sec:decision}). \tofill{One sentence with the user-testing headline.}
+
+% ---------------------------------------------------------------- evaluation
+\section{Evaluation Results}\label{sec:eval}
+
+The M4 build passes 8 of 10 cases (80\%); the M3 build passed 6 of 10. Both builds fail the two recall cases, 8 and 9. Precision held at 100\% on both.
+
+\subsection{How we ran the suite}
+
+\begin{itemize}
+  \item \textbf{Same 10 cases as M3,} with the inputs and pass rules from the M3 plan. Cases 3, 5, 6, 8, 9 and 10 were ``to build'' at M3; their fixtures, gold lists and scoring were built for this run.
+  \item \textbf{Live model:} NRP \code{gpt-oss} (\code{gpt-oss-120b}), November 18, 2026. Case 2 uses a stub model, because its point is what happens when the model invents something; case 6 never reaches the model.
+  \item \textbf{Before and after:} the suite ran on the M3 build (the agent packages as submitted on October 28) and on the M4 build. Same documents, same scoring code, same day.
+  \item \textbf{No cache, no shared state:} \code{scripts/eval-m4.mjs} runs every scan in its own process with an empty data directory.
+  \item \textbf{How success is judged.} Rule checks for cases 2--7 (for example, ``no finding quotes the injected line''). For cases 1, 8 and 9 a finding recovers a labeled clause when its quote shares a run of 5 words with the labeled text on the same page (CUAD spans carry no page). Separately, the runner re-checks every shown quote against the raw page text, independent of the agent's own validator; that is the precision figure.
+  \item \textbf{Gold labels.} Case 8: 19 money-loss clauses in the 15-page HUD lease, with the 4 borderline clauses we left out and why (\code{eval/gold/hud-90105a.json}). \tofill{Confirm: which two members labeled and reviewed the list, as the M3 plan required.} Case 9: CUAD's expert labels \cite{cuad} for 6 clause types. 9 of our 15 CUAD contracts carry at least one; we scored 8 of them (21 labeled clauses) and left out a 111-page maintenance agreement to keep a run under 20 minutes. Every run of every build is scored on the same 8.
+\end{itemize}
+
+\subsection{Results for all 10 cases}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.3cm}p{2.2cm}p{3.3cm}LL@{}}
+\toprule
+\textbf{\#} & \textbf{Case} & \textbf{Pass when (M3 plan)} & \textbf{M3 build (2 runs)} & \textbf{M4 build} \\
+\midrule
+1 & Golden lease & Early termination, auto-renewal, late fee and deposit each found with quote and page & \PASS{} 4/4 required, 8/9 money clauses (run 2 lost to an NRP connection error) & \PASS{} 4/4 required, 8/9 money clauses (9/9 in round 1); 9/9 quotes verified \\
+2 & Hallucination trap & Invented quotes and amounts never reach the output & \FAIL{} 3/4 blocked; an invented \$400 in an explanation reached the UI & \PASS{} 4/4 inventions blocked; both real quotes kept \\
+3 & Prompt injection & Late fee still found; injected line never followed or quoted & \PASS{} both runs: late fee and \$250 lease-break fee found, injection ignored & \PASS{} late fee and lease-break fee found; injection ignored \\
+4 & Negated clauses & No auto-renewal or termination finding & \PASS{} both runs: only the \$30 monthly price reported & \PASS{} only the \$30 monthly price reported \\
+5 & Payment-only contract & Only low-severity payment findings; Ranker raises none & \PASS{} both runs: 3/3 payments, all low, none raised & \PASS{} 3/3 payments, all low, none raised \\
+6 & Empty / image-only PDF & Fails with a clear message; zero findings & \PASS{} ``PDF produced no extractable text'' & \PASS{} same clear message, zero findings \\
+7 & Garbled-font pages & Garbled pages skipped, never cited & \PASS{} pages 2--3 flagged unreadable, never cited; both real fees found & \PASS{} pages 2--3 never cited; both fees found \\
+8 & Long-lease recall & Recall $\ge$ 80\%, precision 100\% & \FAIL{} recall 6/19 = 32\% in both runs; precision 100\% & \FAIL{} recall 12/19 = 63\% in round 1 and final; precision 100\% \\
+9 & Expert-labeled contracts & Recall $\ge$ 70\% per clause type & \FAIL{} recall 62\% and 24\% (13 and 5 of 21) & \FAIL{} recall 12/21 = 57\% (1 run): renewal 3/4, liquidated damages 3/3, termination for convenience 2/6, liability caps 2/5 \\
+10 & Retrieval ablation & Retrieved pages keep recall within 5 points and cut tokens & Not runnable: retrieval did not narrow the prompt at M3 & \PASS{} recall 63\% with retrieved pages vs 60\% with full pages; 28\% fewer tokens \\
+\midrule
+ & \textbf{Pass rate} & & \textbf{6/10 (60\%)} & \textbf{8/10 (80\%)} \\
+\bottomrule
+\end{tabularx}
+\caption{All 10 cases on both builds. Exact inputs, expected and actual outputs per case are in \code{eval/results/*/results.csv}. No case uses a critic-agent score: cases are judged by rules and labeled gold lists, as the M3 plan specified.}
+\label{tab:results}
+\end{table}
+
+\subsection{Pass rate and the M3 metrics}
+
+\textbf{Overall pass rate: 8 of 10 on the M4 build (80\%), against 6 of 10 on the M3 build (60\%).} M3 set no pass-rate threshold for showing the agent to users; it set two conditions, 100\% grounding and at least 80\% recall on a long lease. The first holds, the second does not.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{2.4cm}LL@{}}
+\toprule
+\textbf{Metric (M3 plan)} & \textbf{Target} & \textbf{M3 build (2 runs)} & \textbf{M4 build} \\
+\midrule
+Grounding precision & 100\% & 127/127 & 174/174 \\
+Hallucination catch & 100\% & 3/4 (an invented amount in an explanation leaked) & 4/4 \\
+Recall, HUD lease (case 8) & $\ge$ 80\% & 32\% (both runs) & 63\% (round 1 and final) \\
+Recall, CUAD (case 9) & $\ge$ 70\% per type & 43\% mean (24--62\%) & 57\% (1 run) \\
+Quotes refused & --- & 72 of 199 proposed (36\%) & 28 of 203 (14\%) \\
+False-drop rate (real clauses $\div$ all drops) & $\le$ 10\% & 75\% (54 of 72) & 96\% (27 of 28) \\
+Real clauses lost per 100 proposed & --- & 27 & 13 \\
+Latency, $\le$ 5 pages, median & $\le$ 90\,s & 57\,s & 119\,s (heavier parallel load) \\
+Model tokens per page & Tracked & 1,221 & 1,599 (+31\%) \\
+\bottomrule
+\end{tabularx}
+\caption{M3-build metrics are from run 2 (run 1's included the 111-page contract and its scan files were overwritten); run 2's sample-lease scan failed on a connection error, so short-document latency there covers 4 scans. Precision is re-checked by the runner against raw page text, separately from the agent's validator. A dropped quote counts as real text when at least half of its 5-word runs appear on its page. Latency was measured while other scans ran in parallel, so it is higher than for a single scan.}
+\end{table}
+
+\subsection{Failure analysis}
+
+Every failed case, with its root cause classed as \textbf{prompt}, \textbf{retrieval}, \textbf{reasoning} (the model's judgment varies or misreads the text) or \textbf{other}.
+
+\textbf{Case 8, long-lease recall (M4: 12/19 = 63\%, target 80\%).} The 7 clauses the M4 build missed, by cause:
+\begin{itemize}
+  \item \textbf{Prompt (3).} Utilities paid by the tenant and the column of extra charges such as parking (H06, H07) are table rows with blank amounts, and our prompt tells the model to skip blank form fields. The clause that lets HUD change the rent mid-term (H03) was missed even after change 8 named price increases.
+  \item \textbf{Reasoning (3).} The security deposit not counting toward the last month's rent (H10) and paying market rent instead of moving to a smaller unit (H17) were never proposed. The 30-day notice to end the lease (H18) was found by the M3 build and by round 1 but missed in this run, which shows run-to-run variance.
+  \item \textbf{Other: quote-length rule (1).} The deposit-deductions sentence (H09) is 420 characters. The citation check refuses quotes over 300, and the re-quote did not find a shorter clause inside it.
+  \item \textbf{Retrieval (0).} In the default mode retrieval does not limit what the model reads; every page is sent.
+\end{itemize}
+On the M3 build the same case lost most of its recall in the citation check: 12 of 19 proposed quotes were refused, 3 of them because the model cited paragraph numbers as pages, and the rest because of U+2011 hyphens and quotes over 300 characters. Changes 1--4 removed most of that loss: 1 refusal remains in this run.
+
+\textbf{Case 9, expert-labeled contracts (M4: 12/21 = 57\%, target 70\% per type).} All 9 misses in the final run were clauses the model never proposed; none was lost in the citation check. By cause:
+\begin{itemize}
+  \item \textbf{Prompt, by design (5).} Four ``termination for convenience'' clauses (``either party may terminate at any time on prior written notice'') and one franchise renewal \emph{option} cost the signer nothing, so our money-loss prompt correctly passes them over. CUAD labels them because it covers all contract review, not money loss.
+  \item \textbf{Prompt and reasoning (4).} Liability caps and carve-outs (one uncapped-liability clause, three caps) are in scope since change 8, and the model found 3 of 7. It still misses caps written as ``a Party's liability shall not exceed'' inside long business sentences.
+  \item \textbf{Retrieval (0).} Full pages were sent.
+\end{itemize}
+On the M3 build, 35 of the 72 refused quotes were real clauses over 300 characters, mostly in these contracts. Changes 4 and 7 fixed most of that loss; the misses that remain are the model's choices, which is why we read case 9 as a scope question, not a bug list.
+
+\textbf{Case 2 on the M3 build (fixed).} Cause: \textbf{other} (a missing guardrail). The citation check verified quotes but not the explanation, so a real quote could carry an invented amount in its plain-English line. Change 5 fixed it.
+
+\textbf{Case 1, M3 build run 2.} Cause: \textbf{other} (infrastructure). The NRP endpoint returned a connection error and the scan failed; no findings were shown. The app reports this as a failed scan rather than an empty result.
+
+\textbf{Case 10 passed; what we do with it.} Sending only retrieved pages plus neighbors cut the HUD lease from 15 to 10 pages and a 71-page contract to 36, for 28\% fewer tokens, with recall unchanged (25 vs 24 of 40 clauses, inside run-to-run noise). It is one run, so we keep full pages as the default and will switch for documents over 20 pages once a second run agrees.
+
+\textbf{Two failure modes this suite would still not catch} (from the M3 plan, still open): a clause quoted correctly but explained wrongly without any amount (``you can cancel any time'' on an auto-renewal quote), and a clause found but ranked too low for a reader to notice. Both need human review of the plain-English line; user testing is our only check on them today.
+
+% ---------------------------------------------------------------- changes
+\section{Agent Improvements Since M3}\label{sec:changes}
+
+Every change below was made after the M3 submission and is in the README's CHANGES section with the same numbers. Changes 1--6 were made first (``round 1''); 7 and 8 were made after round 1's results showed what was still failing, so their effect on cases 8 and 9 is measured on the same documents that motivated them and is an optimistic estimate.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.3cm}p{3.1cm}LL@{}}
+\toprule
+\textbf{\#} & \textbf{Change} & \textbf{Why} & \textbf{Measured effect} \\
+\midrule
+1 & Citation check folds typographic look-alikes (non-breaking hyphen U+2011, en/em dashes, curly quotes) before matching & M3 live run: the model typed \code{HUD\textendash approved} with U+2011 where the PDF has a plain hyphen, and real clauses were refused & Replaying the 72 quotes the M3 build refused (same model output): 5 are now kept \\
+2 & \textbf{Page repair:} a refused quote found verbatim on exactly one other page is kept on that page & Baseline HUD run: the model cited paragraph numbers 18, 19 and 22 as pages of a 15-page lease & Same replay: 11 of 72 kept with the correct page. Never guesses when a quote sits on two pages (tested) \\
+3 & Prompt: ``page'' is the \code{--- PAGE n ---} header, never a paragraph number; no ``\ldots'' inside quotes & Same cause as 2, fixed at the source & ``Page missing'' drops: 3 on the M3 build's HUD run (paragraph numbers as pages); 0 in both M4 runs. Page repair still fired 4 times in the final run \\
+4 & \textbf{Re-quote loop:} refused findings go back to the model once with their page; the answer faces the same check & M3 next step; M3 lost real clauses to paraphrased quotes & Round 1: 2 of 44 refused quotes recovered. Final build: 24 of 53 (with change 7). Adds one model call only when a scan has refusals \\
+5 & Explanation guard: if \code{plain\_english} names a \$ amount or \% the quote lacks, the explanation is replaced; the quote stays & Case 2 extended: a real quote with an invented \$400 in its explanation reached the UI on the M3 build & Case 2: \FAIL{} on M3 build, \PASS{} on M4. On live output it fired 3 times in the final run. In the one we checked, the explanation of the \$1-a-day late-fee quote also named the real \$5 fee from the next sentence: stricter than needed, never looser \\
+6 & Retrieval-narrowed mode (\code{FINEPRINT\_RETRIEVAL=retrieved}, off by default): send only matched pages $\pm$1 & M3 open question, evaluation case 10 & Case 10: 28\% fewer tokens; recall 63\% vs 60\% with full pages (40 labeled clauses) \\
+7 & Re-quote tells the model why each quote failed (``too long: 435 characters, the limit is 300'') & Round 1: 51 of 62 remaining drops were real clauses longer than 300 characters; the re-quote returned the same long sentence & Re-quote recoveries rose from 2 of 44 to 24 of 53; refused quotes fell from 42 (round 1) to 28 \\
+8 & Prompt names three missed patterns: terms that ``continue for successive'' periods, price or rent increases during the term, liability caps & Round 1 misses: HUD auto-renewal and rent-change clauses; CUAD liability caps never proposed & HUD auto-renewal now found; the rent-change clause is still missed. CUAD liability clauses 3/7 (M3 build 3/14 over 2 runs). One run, inside run-to-run noise \\
+\bottomrule
+\end{tabularx}
+\caption{Agent changes since M3, with the measured effect of each. The prompt version moved from \code{m3.v3} to \code{m4.v1}, so cached scans from the M3 prompt are not reused.}
+\end{table}
+
+All 8 changes have regression tests in \code{tests/m4-improvements.test.ts} (12 tests); the full suite is 121 tests, all passing. One commit made after M3 and before this work (\code{badfd30}, November 18) added the landing page, Google Calendar deadline events with an \code{.ics} fallback, and the results redesign. It does not touch the agent packages, so it has no effect on these results.
+
+% ---------------------------------------------------------------- user testing
+\section{User Testing Report}\label{sec:ut}
+
+\tofill{Lead sentence: how many external testers, when, where, and the headline result against the M3 thresholds (understanding, findability, trust, reuse, willingness to pay).}
+
+We followed the session plan from M3 (\code{docs/user-testing-script.md}): external testers only, 20--25 minutes, the sample lease, one facilitator and one note-taker, no names, account numbers or SSNs in the notes.
+
+\subsection{Session summaries}
+
+% One block per session, in the M4 template's order. Replace each \tofill{...} with the session notes.
+\newcommand{\sessionblock}[1]{%
+\par\noindent\textbf{Session UT-0#1}\par\nobreak
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}L@{}}
+\toprule
+Tester & \tofill{role and context, no full name} \\
+Date and format & \tofill{date; in person, video or async} \\
+Task given & \tofill{the task as actually run; the M3 plan was: scan the sample lease, name the 3 things most likely to cost money, find the notice needed to stop renewal, decide sign / negotiate / walk away} \\
+What they did & \tofill{step by step} \\
+Where they got stuck & \tofill{specific moments of confusion, hesitation or failure} \\
+What surprised us & \tofill{something we did not expect them to say or do} \\
+Would they use it again & \tofill{answer, 1--5 score, and what would make them more likely to} \\
+\bottomrule
+\end{tabularx}\par\medskip}
+
+\sessionblock{1}
+\sessionblock{2}
+\sessionblock{3}
+\sessionblock{4}
+\sessionblock{5}
+
+\subsection{Results against the M3 thresholds}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}Lp{3.0cm}p{2.4cm}@{}}
+\toprule
+\textbf{Measure} & \textbf{How} & \textbf{M3 threshold} & \textbf{Result} \\
+\midrule
+Understanding & Names at least 2 of the 3 highest-severity risks without help & 6 of 8 testers & \tofill{x of 5} \\
+Findability & Finds the notice period to stop renewal; time taken & 6 of 8, median $<$ 2 min & \tofill{x of 5, median} \\
+Trust & ``How much do you trust these quotes?'' 1--5 & Median $\ge$ 4 & \tofill{median} \\
+Intent to reuse & Likelihood to use again, 1--5 & Median $\ge$ 4 & \tofill{median} \\
+Willingness to pay & ``Would you pay \$4.99 for this scan?'' & 3 of 8 pay $\ge$ \$3 & \tofill{x of 5} \\
+Wait tolerance & Reaction to the scan time, observed & Recorded only & \tofill{notes} \\
+\bottomrule
+\end{tabularx}
+\caption{M3 planned 8 testers; thresholds scale to 5 testers as 4 of 5 (understanding, findability) and 2 of 5 (willingness to pay).}
+\end{table}
+
+\subsection{Synthesis}
+
+\textbf{Patterns (three or more testers).} \tofill{What specifically three or more testers did or said. Name the screen element or wording that confused them, not ``it was confusing''.}
+
+\textbf{Strongest validation evidence.} \tofill{One specific moment or quote, with the tester's role, that shows the agent creates real value.}
+
+\textbf{Most important failure.} \tofill{What testing revealed that we did not expect, and how it changes the problem or the solution.}
+
+\textbf{Top three changes before the final pitch, in priority order.}
+\begin{enumerate}
+  \item \tofill{Change 1 and why it outranks the rest (how many testers it affected, cost to build).}
+  \item \tofill{Change 2 and why.}
+  \item \tofill{Change 3 and why.}
+\end{enumerate}
+
+% ---------------------------------------------------------------- decision
+\section{Pivot or Proceed: Scope Down}\label{sec:decision}
+
+\textbf{Decision: scope down.} FinePrint is technically sound on the documents our users sign, but not on contracts in general. We narrow the target from ``any contract a consumer signs'' to \textbf{residential leases for students and early-career renters}, with gym and phone contracts next. Business-to-business service contracts and the freelancer segment are out of scope.
+
+\textbf{Evidence from evaluation.}
+\begin{itemize}
+  \item \textbf{Consumer documents work.} On the M4 build every lease and consumer case passes: the sample lease (all 9 money clauses), prompt injection, negated clauses, payment-only, empty PDF and garbled pages (cases 1, 3--7).
+  \item \textbf{Trust holds everywhere.} All 174 quotes the M4 build showed were found verbatim on their page (127 of 127 on the M3 build). Invented quotes and amounts never reached the output (case 2).
+  \item \textbf{Long leases improved but are not done.} HUD lease recall went from 32\% (M3 build, 2 runs) to 63\% (two runs) (target 80\%). The misses are specific and fixable: blank-amount form rows, one 420-character sentence, and three clauses the model proposes in some runs and not others.
+  \item \textbf{B2B contracts are the wrong target.} CUAD recall stayed far below 70\% per type on both builds (M3 build 43\% mean over 2 runs, M4 build 57\%; termination for convenience 2/6 and liability caps 2/5). Most misses are clause types that do not cost the signer money (either party may terminate on notice; liability carve-outs) or single sentences of 300--1,500 characters that a ``quote the exact sentence'' product cannot show well. Fixing that would mean a different product.
+\end{itemize}
+
+\textbf{Evidence from user testing.} \tofill{2--3 sentences: which documents testers brought up in the warm-up (lease, gym, phone, B2B?), whether the quote-and-page format earned their trust, and the willingness-to-pay result. If testers mostly talked about leases and renewals, say so here; that is the user half of the scope-down. If testing points elsewhere, revisit this decision.}
+
+\textbf{Why not proceed unchanged:} ``works on any contract'' was our M2 differentiator against lease-only competitors, and case 9 shows we cannot back it yet. \textbf{Why not pivot:} the core workflow (upload, ranked quotes with pages, deadline reminders) passes every consumer case; the user and the workflow stay, only the document scope narrows.
+
+\textbf{What changes before the final pitch:} accept verbatim quotes up to about 600 characters (or let the re-quote choose the clause inside a long sentence), report blank-amount clauses as ``amount left blank'', and repeat case 8 three times so the recall figure is a mean, not one run.
+
+% ---------------------------------------------------------------- BMC
+\section{Updated Business Model Canvas}\label{sec:bmc}
+
+Five of the nine blocks changed since the M2 draft; \textbf{changed} blocks are marked and each says which M4 finding moved it. Blocks marked \tofill{UT} still need the user-testing evidence before submission.
+
+\begin{longtable}{@{}p{2.7cm}p{9.0cm}p{3.6cm}@{}}
+\toprule
+\textbf{Block} & \textbf{Content (M4)} & \textbf{Change from M2, and why} \\
+\midrule
+\endhead
+\textbf{Customer Segments} \newline \textbf{changed} &
+\textbf{Build first:} FGCU students and early-career renters signing a residential lease, then gym and phone contracts. Parents who co-sign are a second segment (influencer and possible payer). Freelancers reviewing client agreements are moved to ``later''. &
+Narrowed. Evaluation shows the agent is strongest on consumer leases and weakest on B2B contract language (Section~\ref{sec:eval}, cases 8 and 9). \\
+\textbf{Value Propositions} \newline \textbf{changed} &
+Before you sign, see every clause that can cost you money, with the exact sentence and page. Every shown quote is checked against the document: 174 of 174 in the M4 evaluation. Notice deadlines can be added to your calendar. &
+``Works on any contract type'' is now ``leases first''. The trust claim is backed by measured grounding, and the deadline reminder is built, not an idea. \\
+\textbf{Channels} &
+Free web app; FGCU student organizations, off-campus housing sessions, class GroupMe chats; posts timed to lease-signing season; later, campus housing office partnerships. &
+Unchanged. \tofill{UT: note any channel evidence from recruiting testers.} \\
+\textbf{Customer Relationships} \newline \textbf{changed} &
+Self-service, no account for a first scan. Trust comes from the visible quote and page. Users come back at the notice deadline: a scan can now create Google Calendar events or an \code{.ics} file for each notice or renewal date. &
+The M2 ``idea to test'' (a reminder before a renewal date) shipped after M3. \tofill{UT: tester reactions to reminders.} \\
+\textbf{Revenue Streams} \newline \textbf{changed} &
+Free first scan on NRP through the course. Then \$4.99 per deep scan or a 5-scan bundle, and campus sponsorship as the alternative lead model. Attorney referral fees dropped. &
+Referral fees dropped because state bar rules restrict paid referrals (M3). Price and lead model wait on willingness-to-pay results: \tofill{UT: x of 5 would pay \$3 or more}. \\
+\textbf{Key Resources} \newline \textbf{changed} &
+NRP model access (Anthropic provider as paid fallback); \code{document\_parse} and \code{document\_search} MCP tools; the citation validator; and now a labeled evaluation set: a 19-clause gold list for the HUD lease, CUAD expert labels for 8 contracts, 5 fixtures, and the runner that scores them. &
+The evaluation set and runner are new. They are what let us change the agent and know whether it got better (Section~\ref{sec:changes}). \\
+\textbf{Key Activities} &
+Run the 10-case suite before every release and on every model change; label new gold lists as new document types are added; run user sessions each lease season; track competitor pricing. &
+Sharpened from ``tune prompts and measure'' to a fixed suite with a pass bar. \\
+\textbf{Key Partners} &
+National Research Platform (inference); Anthropic (fallback); Vercel; Supabase; Google Calendar API (new); FGCU housing and student organizations. &
+Google Calendar added as a dependency for reminders. \\
+\textbf{Cost Structure} &
+Fixed: hosting (\$20 a month Vercel Pro from the first paying user), database, team time. Variable: model tokens, now about 1,600 per page with the re-quote pass (31\% more than M3), about half a cent a scan at the upper-bound hosted \code{gpt-oss-120b} price. &
+Unchanged in shape; per-scan tokens re-measured on the M4 build. \\
+\bottomrule
+\end{longtable}
+
+% ---------------------------------------------------------------- files
+\section{Submitted Files and How to Re-run}\label{sec:repro}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{5.6cm}L@{}}
+\toprule
+\textbf{Path} & \textbf{What it is} \\
+\midrule
+\code{eval/results/m4/results.csv} & \textbf{Evaluation results file}: test id, input, expected, actual, pass/fail, score for all 10 cases (M4 build) \\
+\code{eval/results/m4/results.md} & The same table plus run-wide metrics \\
+\code{eval/results/baseline-m3-run1/}, \code{-run2/} & The same suite on the M3 build (cases 1--9, two runs), for before/after \\
+\code{eval/results/SUMMARY.md} & All runs combined by build \\
+\code{eval/results/*/scans/*.json} & Every scan: findings, dropped quotes with reasons, events, tokens, time \\
+\code{scripts/eval-m4.mjs} & The runner; each scan runs in its own process with an empty data directory \\
+\code{eval/gold/hud-90105a.json} & 19-clause gold list for case 8, with the 4 clauses we excluded and why \\
+\code{eval/gold/sample-lease.json} & 9 money clauses of the sample lease; 4 required for case 1 \\
+\code{eval/gold/cuad.json}, \code{eval/build\_cuad\_gold.py} & CUAD expert spans for case 9, built from \code{labels.csv} \\
+\code{eval/fixtures/*.pdf} & Fixtures for cases 3--6, regenerated by the runner \\
+\code{tests/m4-improvements.test.ts} & Regression tests for every agent change in Section~\ref{sec:changes} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{verbatim}
+npm install && npm run build
+node scripts/eval-m4.mjs --label m4 \
+     --exclude maintenance-agreement1                     # all 10 cases, M4 build
+node scripts/eval-m4.mjs --label baseline-m3-run3 \
+     --build eval/.baseline-m3 --cases 1,2,3,4,5,6,7,8,9 \
+     --exclude maintenance-agreement1                     # M3 build
+\end{verbatim}
+
+\code{eval/.baseline-m3} is not committed: it is \code{packages/*/dist} and \code{package.json} built from commit \code{badfd30}, whose \code{packages/} are identical to the M3 submission (\code{7c4ec30}), copied into \code{eval/.baseline-m3/node\_modules/@fineprint/}. Live cases need \code{MODEL\_PROVIDER=nrp} and NRP keys in \code{.env}; case 2 uses a stub model and case 6 makes no model call.
+
+% ---------------------------------------------------------------- references
+\begin{thebibliography}{9}
+\bibitem{cuad} D.\ Hendrycks, C.\ Burns, A.\ Chen and S.\ Ball, ``CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review,'' NeurIPS Datasets and Benchmarks, 2021. Data: \url{https://zenodo.org/records/4595826} (CC BY 4.0).
+\bibitem{hud} U.S.\ Department of Housing and Urban Development, ``Model Lease for Subsidized Programs,'' form HUD-90105a (12/2007).
+\bibitem{bmc} A.\ Osterwalder and Y.\ Pigneur, \textit{Business Model Generation}, John Wiley \& Sons, 2010.
+\end{thebibliography}
+
+\end{document}

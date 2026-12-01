@@ -5,5 +5,6 @@
 export {
   redactSensitiveText,
   redactFindingFields,
+  redactCalendarFields,
   type RedactionResult,
 } from "@fineprint/shared";

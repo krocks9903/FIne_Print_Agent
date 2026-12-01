@@ -1,22 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
-import { getOrchestrator } from "@fineprint/agent";
+import { getStore } from "@fineprint/agent";
+import { getScanOwner } from "@/lib/scan-session";
+import { isLocalDemo, isSameOrigin } from "@/lib/request-origin";
 import { isEmailConfigured } from "@/lib/outbound-email";
 import { approveScanEvents, processApprovedEvents } from "@/lib/real-email-scheduler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Explicit opt-in for the local one-user demo only.
- * The upstream mailbox branch has no production scan ownership guard here;
- * never enable this browser-triggered endpoint in production without one.
- */
-export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const url = new URL(req.url);
-  if (process.env.NODE_ENV !== "development" ||
-      !["localhost", "127.0.0.1"].includes(url.hostname) ||
-      req.headers.get("origin") !== url.origin) {
+/** Explicit opt-in for real email in the local demo. */
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  if (!isLocalDemo(req) || !isSameOrigin(req)) {
     return NextResponse.json({ error: "Only the local demo can opt in to real email." }, { status: 403 });
   }
   if (process.env.FINEPRINT_ENABLE_DUE_EMAILS !== "true" || !isEmailConfigured()) {
@@ -24,11 +19,19 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   try {
     const { id } = await ctx.params;
-    const scan = await getOrchestrator().getScanDetail(id);
-    if (!scan || scan.scan.status !== "done") {
+    const ownerId = getScanOwner(req);
+    if (!ownerId) return NextResponse.json({ error: "session required" }, { status: 401 });
+    const scan = await getStore().getScan(id);
+    if (!scan || scan.owner_id !== ownerId || scan.status !== "done") {
       return NextResponse.json({ error: "Completed scan not found." }, { status: 404 });
     }
-    const events = (await getMailboxStore().listCalendar()).filter((e) => e.related_scan_id === id);
+    const body: { eventIds?: unknown } = await req.json().catch(() => ({})) ?? {};
+    if (!Array.isArray(body.eventIds) || !body.eventIds.length) {
+      return NextResponse.json({ error: "Choose reminder dates first." }, { status: 400 });
+    }
+    const selected = new Set<unknown>(body.eventIds);
+    const events = (await getMailboxStore().listCalendar())
+      .filter((e) => e.related_scan_id === id && selected.has(e.id));
     if (!events.length) {
       return NextResponse.json({ error: "Save FinePrint inbox reminders for this scan first." }, { status: 400 });
     }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isLocalDemo, isSameOrigin } from "@/lib/request-origin";
 import { getMailboxStore } from "@fineprint/mcp-mailbox";
 import { isEmailConfigured, isoDay, sendReminderEmail } from "@/lib/outbound-email";
 
@@ -7,40 +8,17 @@ export const dynamic = "force-dynamic";
 
 let lastAttempt = 0;
 
-function localDemo(req: Request): boolean {
-  const hostname = new URL(req.url).hostname;
-  return process.env.NODE_ENV === "development" &&
-    (hostname === "localhost" || hostname === "127.0.0.1");
-}
-
 /** Configuration/status check (never returns credentials or full recipient). */
 export async function GET(req: Request) {
-  return NextResponse.json({ available: localDemo(req) && isEmailConfigured() });
+  return NextResponse.json({ available: isLocalDemo(req) && isEmailConfigured() });
 }
 
 /** Explicitly clicked local-only send. Not accessible on public deployments. */
 export async function POST(req: Request) {
-  if (!localDemo(req)) {
+  if (!isLocalDemo(req)) {
     return NextResponse.json({ error: "Test sending is only enabled on localhost in development." }, { status: 403 });
   }
-  // Use the actual Host header for same-origin verification; req.url may
-  // resolve to an internal server address behind a local dev proxy.
-  const origin = req.headers.get("origin");
-  const host = req.headers.get("host");
-  let trusted = false;
-  try {
-    if (origin && host) {
-      const parsed = new URL(origin);
-      const h = parsed.hostname;
-      const lan = /^192\.168\.\d{1,3}\.\d{1,3}$/.test(h) ||
-        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h) ||
-        /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h);
-      trusted = parsed.protocol === "http:" &&
-        (["localhost", "127.0.0.1"].includes(h) || lan) &&
-        parsed.host === host;
-    }
-  } catch { /* malformed Origin is rejected */ }
-  if (!trusted) {
+  if (req.headers.has("origin") && !isSameOrigin(req)) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   if (!isEmailConfigured()) {

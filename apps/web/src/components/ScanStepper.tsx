@@ -1,48 +1,72 @@
 "use client";
 
-import { PROGRESS_STEPS } from "@/lib/findings";
+import { useEffect, useState } from "react";
+import { ANALYSIS_STAGES, formatElapsed, type ProgressState, type StageStatus } from "@/lib/progress";
 import { AnimatedCheck } from "./AnimatedCheck";
 
 interface Props {
-  step: number;
-  cacheHit: boolean;
+  progress: ProgressState;
 }
 
-const STATE_LABEL = { done: "Completed", active: "In progress", todo: "Pending" } as const;
+const STATE_LABEL: Record<StageStatus, string> = {
+  done: "Completed",
+  active: "In progress",
+  pending: "Pending",
+  failed: "Stopped",
+};
 
-/** Reading document > Finding risks > Checking quotes > Done, mapped from ScanStatus. */
-export function ScanStepper({ step, cacheHit }: Props) {
-  const last = PROGRESS_STEPS.length - 1;
-  const clamped = Math.min(step, last);
+const CLASS: Record<StageStatus, string> = { done: "done", active: "active", pending: "todo", failed: "failed" };
+
+/**
+ * The four real stages of an analysis, each driven by backend events. A stage is "in progress"
+ * only after its first event arrives; nothing is simulated.
+ */
+export function ScanStepper({ progress }: Props) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (progress.done || progress.failed) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [progress.done, progress.failed]);
+  const active = ANALYSIS_STAGES.find((s) => progress.stages[s.id].status === "active");
   return (
     <div className="stepper">
-      {/* Polite live region: announces step changes, not the decorative list below. */}
+      {/* Polite live region: announces stage changes, not the decorative list below. */}
       <p className="visually-hidden" role="status" aria-live="polite">
-        Step {clamped + 1} of {PROGRESS_STEPS.length}: {PROGRESS_STEPS[clamped]}
-        {cacheHit ? ". We’ve seen this exact document before, so this is quick." : ""}
+        {progress.done
+          ? "Analysis complete."
+          : active
+            ? `${active.label}${progress.stages[active.id].detail ? `: ${progress.stages[active.id].detail}` : ""}`
+            : "Starting."}
       </p>
       <ol className="stepper__list">
-        {PROGRESS_STEPS.map((label, i) => {
-          // The last step ("Done") counts as complete once reached.
-          const state = i < step || (i === last && step >= last) ? "done" : i === step ? "active" : "todo";
+        {ANALYSIS_STAGES.map((s) => {
+          const st = progress.stages[s.id];
+          const ms = st.startedAt ? (st.endedAt ?? (st.status === "active" ? now : st.startedAt)) - st.startedAt : null;
           return (
             <li
-              key={label}
-              className={`stepper__item stepper__item--${state}`}
-              aria-current={state === "active" ? "step" : undefined}
+              key={s.id}
+              className={`stepper__item stepper__item--${CLASS[st.status]}`}
+              aria-current={st.status === "active" ? "step" : undefined}
             >
               <span className="stepper__dot" aria-hidden="true">
-                {state === "done" ? <AnimatedCheck size={12} /> : state === "active" ? <span className="stepper__pulse" /> : null}
+                {st.status === "done" ? <AnimatedCheck size={12} /> : st.status === "active" ? <span className="stepper__pulse" /> : null}
               </span>
-              <span className="stepper__label">{label}</span>
-              <span className="stepper__state">{STATE_LABEL[state]}</span>
+              <span className="stepper__text">
+                <span className="stepper__label">{s.label}</span>
+                {st.detail && st.status !== "pending" ? <span className="stepper__detail">{st.detail}</span> : null}
+              </span>
+              <span className="stepper__state">
+                {STATE_LABEL[st.status]}
+                {ms !== null && st.status !== "pending" ? ` · ${formatElapsed(ms)}` : ""}
+              </span>
             </li>
           );
         })}
       </ol>
-      {cacheHit ? (
+      {progress.cacheHit ? (
         <p className="stepper__cache">
-          Cached result: we&rsquo;ve scanned this exact file before, so we&rsquo;re reusing the earlier analysis.
+          This exact file was analyzed before with the same settings, so its verified result is being reused.
         </p>
       ) : null}
     </div>

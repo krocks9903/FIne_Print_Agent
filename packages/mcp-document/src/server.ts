@@ -1,6 +1,7 @@
 /**
- * MCP server exposing `document_parse`.
- * Run: `npm run mcp:document` (stdio). The web/orchestrator also imports parsePdfBuffer directly.
+ * MCP server exposing `document_parse` and `document_search`.
+ * Run: `npm run mcp:document` (stdio). The agent's orchestrator starts this same server as a child
+ * process for every scan and calls both tools through an MCP client (packages/agent/src/documentTools.ts).
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -14,22 +15,36 @@ import {
 import { parsePdfBuffer } from "./parse.js";
 import { searchDocumentChunks } from "./retrieve.js";
 
+export const DOCUMENT_SERVER_NAME = "fineprint-document";
+export const DOCUMENT_SERVER_VERSION = "0.4.0";
+
 export function createDocumentMcpServer(): McpServer {
   const server = new McpServer({
-    name: "fineprint-document",
-    version: "0.3.0",
+    name: DOCUMENT_SERVER_NAME,
+    version: DOCUMENT_SERVER_VERSION,
   });
 
   server.tool(
     MCP_TOOL_DOCUMENT_PARSE,
-    "Parse a PDF file on disk into page-mapped plain text for FinePrint citation grounding.",
+    "Parse a PDF into page-mapped plain text for FinePrint citation grounding. Pass file_path (a PDF the server can read) or pdf_base64 (the file's bytes).",
     {
       file_path: z
         .string()
+        .optional()
         .describe("Absolute path to a PDF file the server can read"),
+      pdf_base64: z
+        .string()
+        .optional()
+        .describe("The PDF's bytes, base64-encoded (used by the FinePrint orchestrator)"),
     },
-    async ({ file_path }) => {
-      const buffer = await readFile(file_path);
+    async ({ file_path, pdf_base64 }) => {
+      if (!file_path === !pdf_base64) {
+        return {
+          isError: true,
+          content: [{ type: "text" as const, text: "Pass exactly one of file_path or pdf_base64." }],
+        };
+      }
+      const buffer = pdf_base64 ? Buffer.from(pdf_base64, "base64") : await readFile(file_path!);
       const result = await parsePdfBuffer(buffer);
       return {
         content: [
@@ -44,7 +59,7 @@ export function createDocumentMcpServer(): McpServer {
 
   server.tool(
     MCP_TOOL_DOCUMENT_SEARCH,
-    "Search chunked document text (knowledge layer) for stipulation / payment language. Requires a prior FinePrint scan that wrote chunks for document_id.",
+    "Search chunked document text (knowledge layer) for stipulation / payment language. Requires a prior FinePrint scan that wrote chunks for document_id. An empty query lists the chunks that match the clause library.",
     {
       document_id: z.string().describe("Document id from a FinePrint scan"),
       query: z

@@ -52,6 +52,7 @@ export function extractDeadlineEvents(
     related_scan_id?: string;
     source?: CalendarEvent["source"];
     titlePrefix?: string;
+    includePayment?: boolean;
   } = {}
 ): CalendarEvent[] {
   const events: CalendarEvent[] = [];
@@ -101,7 +102,10 @@ export function extractDeadlineEvents(
       const lower = quote.toLowerCase();
       let specific = title;
       if (lower.includes("notice")) specific = "Notice / non-renewal deadline";
-      else if (lower.includes("payment") || lower.includes("due")) specific = "Payment due";
+      else if (lower.includes("payment") || lower.includes("due")) {
+        if (opts.includePayment === false) continue;
+        specific = "Payment due";
+      }
       else if (lower.includes("signing") || lower.includes("sign")) specific = "Signing deadline";
 
       events.push({

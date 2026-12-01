@@ -56,7 +56,10 @@ export function chunkPages(
   return chunks;
 }
 
-/** Default retrieval queries covering money-loss + payment patterns. */
+/**
+ * Fallback retrieval queries covering money-loss + payment patterns. The model chooses its own
+ * queries (reasoning.ts); these run only with the offline mock or when the planner reply is unusable.
+ */
 export const DEFAULT_RETRIEVAL_QUERIES = [
   "early termination fee cancel",
   "automatic renewal notice days",
@@ -72,9 +75,12 @@ interface KnowledgeDb {
 
 export class KnowledgeStore {
   private dbPath: string;
+  /** Folder holding chunks.json; the MCP document server is pointed at the same folder. */
+  readonly root: string;
 
   constructor(root = knowledgeDir()) {
-    this.dbPath = knowledgeDbPath(root);
+    this.root = path.resolve(root);
+    this.dbPath = knowledgeDbPath(this.root);
   }
 
   private async load(): Promise<KnowledgeDb> {

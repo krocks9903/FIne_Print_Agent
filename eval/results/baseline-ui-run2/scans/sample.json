@@ -1,0 +1,126 @@
+{
+  "file": "apps/web/public/sample-lease.pdf",
+  "retrieval": "retrieved",
+  "status": "done",
+  "error": null,
+  "wall_ms": 75097,
+  "tokens": 6782,
+  "page_count": 3,
+  "pages_sent": 3,
+  "proposed": 9,
+  "dropped": [],
+  "requoted": 0,
+  "pages_repaired": 0,
+  "explanations_reset": 0,
+  "severity_raised": 4,
+  "ranker_mode": "model",
+  "explanations_rewritten": 0,
+  "explanations_flagged": 0,
+  "planner": "model",
+  "searches": 4,
+  "document_tools": "mcp",
+  "warnings": [],
+  "findings": [
+    {
+      "risk_type": "auto_renewal",
+      "severity": "high",
+      "page": 2,
+      "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+      "plain_english": "The lease will automatically renew each year unless you give 60 days written notice before the term ends."
+    },
+    {
+      "risk_type": "early_termination",
+      "severity": "high",
+      "page": 2,
+      "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+      "plain_english": "If you end the lease early, you must pay a fee equal to two months’ rent."
+    },
+    {
+      "risk_type": "deposit_forfeiture",
+      "severity": "high",
+      "page": 2,
+      "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+      "plain_english": "If you leave without giving proper notice, you lose the security deposit."
+    },
+    {
+      "risk_type": "late_fee",
+      "severity": "high",
+      "page": 1,
+      "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+      "plain_english": "If rent is more than five days late, you will be charged a $75 fee plus 18% annual interest."
+    },
+    {
+      "risk_type": "liability_shift",
+      "severity": "medium",
+      "page": 3,
+      "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+      "plain_english": "You are responsible for all appliance and plumbing repairs at your own cost."
+    },
+    {
+      "risk_type": "fee_trap",
+      "severity": "medium",
+      "page": 1,
+      "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+      "plain_english": "If a check bounces, you must pay a $40 returned‑payment charge for each check."
+    },
+    {
+      "risk_type": "mandatory_arbitration",
+      "severity": "medium",
+      "page": 3,
+      "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+      "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+    },
+    {
+      "risk_type": "payment_obligation",
+      "severity": "low",
+      "page": 2,
+      "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+      "plain_english": "You must provide a security deposit of $2,500 before moving in."
+    },
+    {
+      "risk_type": "payment_obligation",
+      "severity": "low",
+      "page": 1,
+      "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+      "plain_english": "You must pay $1,850 in rent each month on the first day of the month."
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "text": "SAMPLE RESIDENTIAL LEASE AGREEMENT (FICTIONAL) This sample lease is made up for demonstration. It is between Maple Court Apartments (Landlord) and the resident (Tenant) for Unit 4B. Monthly rent is $1,850 and is due on the first day of each month. A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due. Tenant shall pay a returned-payment charge of $40 for every check that is not honored."
+    },
+    {
+      "page": 2,
+      "text": "SECURITY DEPOSIT AND TERM Tenant will pay a security deposit of $2,500 before move-in. The security deposit may be forfeited if Tenant vacates without giving proper notice. This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term. Tenant may terminate early only by paying an early termination fee equal to two months rent."
+    },
+    {
+      "page": 3,
+      "text": "RESPONSIBILITIES AND DISPUTES Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense. Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial. Move-out inspection must be requested at least 10 business days before the lease ends."
+    }
+  ],
+  "events": [
+    "[intake/start] Received sample-lease.pdf",
+    "[intake/finish] File accepted: PDF, size OK",
+    "[parser/start] Opening the PDF (document_parse)",
+    "[parser/progress] Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search",
+    "[parser/finish] Read 3 pages (through the MCP server)",
+    "[extractor/start] Searching the document for money-related clauses",
+    "[extractor/progress] Planning round 1: gpt-oss chose 4 searches",
+    "[extractor/progress] Step 1: document_search(document_id, query=\"late fee\") → pages 1, 2, 3",
+    "[extractor/progress] Step 2: document_search(document_id, query=\"rent increase\") → pages 1, 2, 3",
+    "[extractor/progress] Step 3: document_search(document_id, query=\"notice to terminate\") → pages 1, 2, 3",
+    "[extractor/progress] Step 4: document_search(document_id, query=\"early termination fee\") → pages 1, 2, 3",
+    "[extractor/progress] Step 5: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 4 queries (chosen by the model).",
+    "[extractor/progress] Reading all 3 pages (short document)",
+    "[extractor/progress] Asking gpt-oss (part 1 of 1)",
+    "[extractor/progress] Part 1 of 1: proposed 9 risks",
+    "[extractor/finish] Proposed 9 risks",
+    "[validator/start] Checking 9 quotes against the document",
+    "[validator/finish] Kept all 9: every quote found in the document",
+    "[ranker/start] Handoff from Extractor: 9 grounded risks, 5 reasoning steps",
+    "[ranker/progress] Asking gpt-oss to review 9 findings: check each explanation against its quote, raise severity where needed, set the order",
+    "[ranker/progress] Ranker review: 0 explanations did not match their quotes, rewrote 0, raised severity on 4",
+    "[ranker/finish] Ranked 9 risks, raised severity on 4, scan complete"
+  ]
+}

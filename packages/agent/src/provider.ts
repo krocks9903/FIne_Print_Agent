@@ -13,6 +13,34 @@ export interface ProviderClient {
   client: OpenAI | null;
 }
 
+/**
+ * Most model calls in flight across the whole process (all scans together). Each scan already
+ * limits itself (4 extraction parts, 3 Ranker batches); this keeps several simultaneous scans from
+ * flooding the endpoint. Calls over the limit wait their turn.
+ */
+const MAX_MODEL_CALLS = Math.max(1, Number(process.env.FINEPRINT_MAX_MODEL_CALLS ?? 8) || 8);
+let inFlight = 0;
+const waiting: Array<() => void> = [];
+
+async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (inFlight >= MAX_MODEL_CALLS) await new Promise<void>((resolve) => waiting.push(resolve));
+  inFlight++;
+  try {
+    return await fn();
+  } finally {
+    inFlight--;
+    waiting.shift()?.();
+  }
+}
+
+/** Routes every chat.completions.create call on this client through the process-wide limit. */
+function gated(client: OpenAI): OpenAI {
+  const completions = client.chat.completions;
+  const create = completions.create.bind(completions);
+  completions.create = ((...args: Parameters<typeof create>) => withSlot(() => create(...args))) as typeof completions.create;
+  return client;
+}
+
 export function resolveProvider(
   env: NodeJS.ProcessEnv = process.env
 ): ProviderClient {
@@ -26,10 +54,12 @@ export function resolveProvider(
     return {
       name,
       model: env.ANTHROPIC_MODEL ?? "claude-sonnet-4-20250514",
-      client: new OpenAI({
-        apiKey: key,
-        baseURL: "https://api.anthropic.com/v1",
-      }),
+      client: gated(
+        new OpenAI({
+          apiKey: key,
+          baseURL: "https://api.anthropic.com/v1",
+        })
+      ),
     };
   }
 
@@ -44,7 +74,7 @@ export function resolveProvider(
     return {
       name,
       model: env.NRP_MODEL ?? "gpt-oss",
-      client: new OpenAI({ apiKey: key, baseURL }),
+      client: gated(new OpenAI({ apiKey: key, baseURL })),
     };
   }
 

@@ -4,7 +4,8 @@
  */
 
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { DocumentPage, ParseResult } from "@fineprint/shared";
+import { placeFormFieldText, type DocumentPage, type ParseResult } from "@fineprint/shared";
+import { ocrUnreadablePages, pdfjsWasmUrl, type RenderablePdf } from "./ocr.js";
 
 /**
  * PDFs often draw titles as spaced glyphs ("E a r l y T e r m").
@@ -60,19 +61,24 @@ export async function parsePdfBuffer(buffer: Buffer): Promise<ParseResult> {
   const loadingTask = getDocument({
     data: bytes,
     useSystemFonts: true,
+    // JBIG2 / JPEG 2000 decoders: needed to render pages whose letters are JBIG2 images (for OCR).
+    wasmUrl: pdfjsWasmUrl(),
   });
 
   try {
     const doc = await loadingTask.promise;
-    const pages: DocumentPage[] = [];
+    const textPages: DocumentPage[] = [];
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
-      const text = normalizePageText(
-        content.items.map((item) => ("str" in item ? item.str : "")).join(" ")
-      );
-      pages.push({ page: i, text });
+      // Filled-in form values are drawn after the printed form; put them back into their blanks.
+      const items = placeFormFieldText(content.items.filter((item) => "str" in item));
+      const text = normalizePageText(items.map((item) => item.str).join(" "));
+      textPages.push({ page: i, text });
     }
+
+    // Pages whose text can't be decoded (or that have none) are read from the rendered page instead.
+    const { pages, ocrPages } = await ocrUnreadablePages(doc as unknown as RenderablePdf, textPages);
 
     const charCount = pages.reduce((n, p) => n + p.text.length, 0);
     return {
@@ -81,6 +87,7 @@ export async function parsePdfBuffer(buffer: Buffer): Promise<ParseResult> {
         pageCount: pages.length,
         charCount,
         empty: charCount === 0,
+        ...(ocrPages.length ? { ocrPages } : {}),
       },
     };
   } finally {

@@ -1,0 +1,218 @@
+{
+  "status": "done",
+  "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+  "build": "eval/.baseline-ui",
+  "provider": "mock",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 1753,
+    "polled_ms": 1843,
+    "serialize_ms": 53.9,
+    "response_bytes": 857,
+    "findings": 0,
+    "page_count": 30,
+    "stages": {
+      "intake_ms": 2,
+      "mcp_connect_ms": 694,
+      "parse_ms": 1184,
+      "planning_retrieval_ms": 198,
+      "planner_llm_ms": 0,
+      "extraction_ms": 156,
+      "extract_llm_ms_sum": 0,
+      "verification_ms": 19,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": 88,
+      "ranker_llm_ms_sum": 0,
+      "after_last_stage_ms": 0,
+      "total_ms": 1753
+    },
+    "calls": [],
+    "tokens": {
+      "prompt": 0,
+      "completion": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+      },
+      {
+        "t": 2,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 18,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 712,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 1202,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 30 pages (through the MCP server)"
+      },
+      {
+        "t": 1239,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 1307,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"early termination fee cancel\") → pages 2, 8, 13"
+      },
+      {
+        "t": 1327,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"automatic renewal notice days\") → pages 22, 24, 25"
+      },
+      {
+        "t": 1349,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"security deposit non-refundable retainer\") → pages 17, 18, 21"
+      },
+      {
+        "t": 1372,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"late fee past due\") → pages 3, 16, 24, 28"
+      },
+      {
+        "t": 1390,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: document_search(document_id, query=\"monthly rent rental fee payment\") → pages 4, 17"
+      },
+      {
+        "t": 1413,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 6: document_search(document_id, query=\"arbitration liability expense\") → pages 2, 20"
+      },
+      {
+        "t": 1430,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 7: extract_structured_findings → Retrieved 22 unique chunks on 14 pages across 6 queries (default list, offline mock)."
+      },
+      {
+        "t": 1437,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading 26 of 30 pages: the ones retrieval matched, plus their neighbors"
+      },
+      {
+        "t": 1588,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Mock extractor (no model) proposed 0 risks"
+      },
+      {
+        "t": 1593,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 0 risks"
+      },
+      {
+        "t": 1604,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 0 quotes against the document"
+      },
+      {
+        "t": 1623,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 0: every quote found in the document"
+      },
+      {
+        "t": 1665,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 0 grounded risks, 7 reasoning steps"
+      },
+      {
+        "t": 1753,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 0 risks with the built-in rules (offline mock), scan complete"
+      }
+    ],
+    "finding_list": []
+  },
+  "warm": {
+    "tag": "warm",
+    "status": "done",
+    "error": null,
+    "wall_ms": 1343,
+    "polled_ms": 1472,
+    "serialize_ms": 56.7,
+    "response_bytes": 857,
+    "findings": 0,
+    "page_count": 30,
+    "stages": {
+      "intake_ms": 1343,
+      "mcp_connect_ms": null,
+      "parse_ms": null,
+      "planning_retrieval_ms": null,
+      "planner_llm_ms": 0,
+      "extraction_ms": null,
+      "extract_llm_ms_sum": 0,
+      "verification_ms": null,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": null,
+      "ranker_llm_ms_sum": 0,
+      "after_last_stage_ms": null,
+      "total_ms": 1343
+    },
+    "calls": [],
+    "tokens": {
+      "prompt": 0,
+      "completion": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+      },
+      {
+        "t": 749,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 1343,
+        "agent": "intake",
+        "type": "finish",
+        "message": "Seen this exact file before: reused 0 saved findings"
+      }
+    ],
+    "finding_list": []
+  }
+}

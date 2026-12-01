@@ -1,38 +1,30 @@
-/** Brand mark: a document with a magnifier lens. */
-export function Logo({ size = 32 }: { size?: number }) {
+/**
+ * FinePrint brand mark: a violet "F" behind an ink "P", with a lavender bar for the
+ * highlighted line of fine print. Vector trace of public/brand/fineprint-logo.png.
+ *
+ * The "P" uses currentColor so it follows the surrounding text (ink on light, white on
+ * dark). Dark surfaces set --logo-violet to a brighter violet so the "F" stays legible.
+ * `size` is the rendered height in px.
+ */
+export function Logo({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg
-      width={size}
+      className={className ? `fp-logo ${className}` : "fp-logo"}
+      width={Math.round((size * 304) / 321)}
       height={size}
-      viewBox="0 0 32 32"
-      fill="none"
+      viewBox="0 0 304 321"
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <linearGradient id="fp-logo-grad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#b3c6ff" />
-          <stop offset="1" stopColor="#8d7cff" />
-        </linearGradient>
-      </defs>
       <path
-        d="M8 3h9.5L24 9.5V15"
-        stroke="url(#fp-logo-grad)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        style={{ fill: "var(--logo-violet, #5e39b7)" }}
+        d="M9 0H263L222 53H67V75H110V109H67V225L0 294V9A9 9 0 0 1 9 0Z"
       />
       <path
-        d="M8 3a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h6"
-        stroke="url(#fp-logo-grad)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="currentColor"
+        d="M93 75H211C268.4 75 303.5 108.2 303.5 162.25C303.5 216.3 268.4 249.5 211 249.5H154V320.5H93V205.5H209C235 205.5 251 188.9 251 161.75C251 134.6 235 118 209 118H93Z"
       />
-      <path d="M17.5 3v6.5H24" stroke="url(#fp-logo-grad)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M10 13h6M10 17h4" stroke="url(#fp-logo-grad)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="21" cy="22" r="5" stroke="#7fa6ff" strokeWidth="2" />
-      <path d="m24.7 25.7 3.3 3.3" stroke="#7fa6ff" strokeWidth="2.4" strokeLinecap="round" />
+      <rect style={{ fill: "var(--logo-lavender, #cabce8)" }} x="93" y="141" width="132" height="42" />
     </svg>
   );
 }

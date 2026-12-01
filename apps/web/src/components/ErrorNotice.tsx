@@ -19,7 +19,7 @@ export function ErrorNotice({ error, onResume }: Props) {
         </p>
         {onResume ? (
           <button type="button" className="btn btn--secondary" onClick={onResume}>
-            Keep waiting
+            Check again
           </button>
         ) : null}
       </div>

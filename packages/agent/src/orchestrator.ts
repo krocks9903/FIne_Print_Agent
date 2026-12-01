@@ -1,9 +1,16 @@
 /**
- * Scan orchestrator — M3 multi-agent pipeline:
- * queued → parsing → analyzing (Extractor: ReAct retrieval + extract + citation check)
- *        → validating (Ranker: severity + plain_english; quotes frozen) → done | failed
+ * Scan orchestrator — multi-agent pipeline:
+ * queued → parsing (document_parse via the MCP document server)
+ *        → analyzing (Extractor: model-planned ReAct retrieval via document_search + extract + citation check)
+ *        → validating (Ranker: model critic + severity + order; quotes frozen) → done | failed
  *
+ * Every scan starts its own MCP document server (documentTools.ts) and closes it when the scan ends.
  * Every real step also emits a ScanEvent (see events.ts) for Mission Control.
+ *
+ * The Ranker starts on the findings that passed the first citation check while the Extractor's
+ * re-quote pass is still running; re-quoted findings (which face the same check) are reviewed when
+ * they arrive. Nothing unverified ever reaches the Ranker. A cache hit (same bytes, same owner, same
+ * analysis configuration) reuses the stored verified result and pages without parsing again.
  *
  * Teammates: extend extraction in persona.ts; do not bypass citation validation.
  */
@@ -11,19 +18,25 @@
 import {
   ALLOWED_MIME,
   MAX_UPLOAD_BYTES_DEFAULT,
+  MCP_TOOL_DOCUMENT_PARSE,
+  PROMPT_VERSION,
   redactDocumentPages,
   redactFindingFields,
   type CreateScanResponse,
+  type HandoffFinding,
   type ScanAgentId,
   type ScanDetail,
   type ScanEvent,
 } from "@fineprint/shared";
-import { parsePdfBuffer, unreadablePages } from "@fineprint/mcp-document";
+import { unreadablePages } from "@fineprint/mcp-document";
+import { analysisConfig, analysisKey } from "./analysisKey.js";
+import { openDocumentTools } from "./documentTools.js";
 import { EventEmitter, TeeSink } from "./events.js";
 import { runExtractorAgent } from "./extractor.js";
 import { getKnowledgeStore } from "./knowledge.js";
-import { resolveProvider } from "./provider.js";
-import { runRankerAgent } from "./ranker.js";
+import { resolveProvider, type ProviderClient } from "./provider.js";
+import { mergeRankerResults, runRankerAgent, type RankerResult } from "./ranker.js";
+import type { DocumentTools } from "./documentTools.js";
 import { scheduleRemindersForScan } from "./reminders.js";
 import { getStore, sha256, type LocalStore } from "./store.js";
 
@@ -40,7 +53,11 @@ export class Orchestrator {
   private emitters = new Map<string, EventEmitter>();
   private activeAgent = new Map<string, ScanAgentId>();
 
-  constructor(private store: LocalStore = getStore()) {}
+  constructor(
+    private store: LocalStore = getStore(),
+    /** Which model client scans use. Default: MODEL_PROVIDER from the environment. Tests inject one. */
+    private provider: () => ProviderClient = () => resolveProvider()
+  ) {}
 
   private emitterFor(scanId: string): EventEmitter {
     let e = this.emitters.get(scanId);
@@ -69,9 +86,10 @@ export class Orchestrator {
   /** Validates and stores the upload and creates the scan row; does not run the pipeline. */
   private async create(input: UploadInput) {
     this.checkUpload(input);
-    const provider = resolveProvider();
+    const provider = this.provider();
     const hash = sha256(input.buffer);
-    const cached = await this.store.findCachedScan(hash, provider.model);
+    const key = analysisKey(analysisConfig(provider));
+    const cached = await this.store.findCachedScan(hash, key, input.ownerId);
     const doc = await this.store.savePdf(
       input.ownerId,
       input.filename,
@@ -83,6 +101,7 @@ export class Orchestrator {
       owner_id: input.ownerId,
       content_sha256: hash,
       model: provider.model,
+      analysis_key: key,
     });
     await this.emitterFor(scan.id).emit("intake", "start", `Received ${input.filename}`, {
       filename: input.filename,
@@ -96,17 +115,27 @@ export class Orchestrator {
     const events = this.emitterFor(scan.id);
     try {
       if (cached) {
-        // Reuse the cached findings on a new scan row, and parse once for this document's pages.
+        // Reuse the cached verified findings on a new scan row. The cached scan's pages are the
+        // same bytes' pages, so they are reused too; the PDF is parsed again only if they are gone.
         await this.store.replaceFindings(
           scan.id,
           cached.findings.map(({ id: _id, scan_id: _s, ...rest }) =>
             redactFindingFields(rest)
           )
         );
-        const parsed = await parsePdfBuffer(input.buffer);
-        const { pages, redacted } = redactDocumentPages(parsed.pages);
+        let rawPages = cached.pages;
+        if (!rawPages?.length) {
+          const tools = await openDocumentTools(events);
+          try {
+            rawPages = (await tools.parse(input.buffer)).pages;
+          } finally {
+            await tools.close();
+          }
+        }
+        // Redact PII before storage and retrieval (no-op for pages already redacted).
+        const { pages, redacted } = redactDocumentPages(rawPages);
         await this.store.setPages(doc.id, pages);
-        // New document id: re-chunk so document_search works for the cached copy too.
+        // New document id: chunk it so document_search works for the cached copy too.
         await getKnowledgeStore().replaceDocumentChunks(doc.id, pages);
         try {
           await scheduleRemindersForScan(
@@ -116,6 +145,7 @@ export class Orchestrator {
             ),
             {
               documentName: input.filename,
+              includeRentReminders: false,
               pageText: pages.map((p) => p.text).join("\n"),
             }
           );
@@ -132,7 +162,7 @@ export class Orchestrator {
             filename: input.filename,
             bytes: input.buffer.length,
             cacheHit: true,
-            pageCount: parsed.meta.pageCount,
+            pageCount: pages.length,
             findings: cached.findings.length,
             scanDone: true,
           }
@@ -200,48 +230,104 @@ export class Orchestrator {
 
     phase("parser");
     await this.store.updateScanStatus(scanId, "parsing");
-    await events.emit("parser", "start", "Opening the PDF (document_parse)");
-    const buffer = await this.store.readPdf(scan.document_id);
-    const parsed = await parsePdfBuffer(buffer);
+    await events.emit("parser", "start", `Opening the PDF (${MCP_TOOL_DOCUMENT_PARSE})`);
+    const tools = await openDocumentTools(events);
+    try {
+      await this.runAgents(scanId, scan.document_id, tools, events, phase);
+    } finally {
+      await tools.close();
+    }
+  }
+
+  private async runAgents(
+    scanId: string,
+    documentId: string,
+    tools: DocumentTools,
+    events: EventEmitter,
+    phase: (agent: ScanAgentId) => void
+  ): Promise<void> {
+    const buffer = await this.store.readPdf(documentId);
+    const parsed = await tools.parse(buffer);
     if (parsed.meta.empty) {
       throw new Error("PDF produced no extractable text (empty or encrypted)");
     }
     // Redact PII before storage, retrieval, model prompts, and citation checks.
     const { pages, redacted } = redactDocumentPages(parsed.pages);
-    await this.store.setPages(scan.document_id, pages);
+    await this.store.setPages(documentId, pages);
     const unreadable = unreadablePages(pages).length;
+    const ocr = parsed.meta.ocrPages?.length ?? 0;
     await events.emit(
       "parser",
       "finish",
       `Read ${parsed.meta.pageCount} page${parsed.meta.pageCount === 1 ? "" : "s"}` +
+        (ocr ? `, ${ocr} with OCR` : "") +
         (unreadable ? `, ${unreadable} unreadable` : "") +
-        (redacted ? `, redacted ${redacted} sensitive value(s)` : ""),
-      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable }
+        (redacted ? `, redacted ${redacted} sensitive value(s)` : "") +
+        (tools.transport === "mcp" ? " (through the MCP server)" : ""),
+      { pageCount: parsed.meta.pageCount, unreadablePages: unreadable, ocrPages: ocr, redacted, mcp: tools.transport === "mcp" }
     );
 
     // Agent 1 — Extractor (ReAct retrieval + structured extract + citation check)
     phase("extractor");
     await this.store.updateScanStatus(scanId, "analyzing");
-    const provider = resolveProvider();
+    const provider = this.provider();
+    const findingKey = (f: HandoffFinding) => `${f.page}|${f.quote.toLowerCase()}`;
+    // Agent 2 starts early: as soon as the first citation check passes, the Ranker reviews those
+    // findings while the Extractor re-quotes the ones it refused. Model providers only; the offline
+    // mock ranks with rules after extraction as before.
+    let early: { keys: Set<string>; result: Promise<RankerResult> } | null = null;
     const handoff = await runExtractorAgent({
-      documentId: scan.document_id,
+      documentId,
       scanId,
       pages,
       provider,
       events,
+      tools,
+      onVerified: (verified) => {
+        if (!provider.client || verified.length === 0) return;
+        // Events are written in call order, so this lands before the Ranker's own events.
+        void events.emit(
+          "ranker",
+          "start",
+          `Handoff from Extractor: ${verified.length} verified risks (re-quote pass may add more)`,
+          { kept: verified.length }
+        );
+        const result = runRankerAgent(
+          { document_id: documentId, scan_id: scanId, prompt_version: PROMPT_VERSION, extractor_model: provider.model, reasoning_trace: [], findings: verified },
+          { provider, events }
+        );
+        result.catch(() => {}); // awaited below; never an unhandled rejection
+        early = { keys: new Set(verified.map(findingKey)), result };
+      },
     });
 
-    // Agent 2 — Ranker (rewrite/rank only; quotes frozen)
+    // Agent 2 — Ranker (model critic + rank; quotes frozen)
     phase("ranker");
     await this.store.updateScanStatus(scanId, "validating");
-    await events.emit(
-      "ranker",
-      "start",
-      `Handoff from Extractor: ${handoff.findings.length} grounded risks, ` +
-        `${handoff.reasoning_trace.length} reasoning steps`,
-      { kept: handoff.findings.length }
-    );
-    const { findings, handoff: rankedHandoff, severity_raised } = runRankerAgent(handoff);
+    let ranked: RankerResult;
+    const started = early as { keys: Set<string>; result: Promise<RankerResult> } | null;
+    if (started) {
+      const late = handoff.findings.filter((f) => !started.keys.has(findingKey(f)));
+      if (late.length) {
+        await events.emit("ranker", "progress", `Reviewing ${late.length} re-quoted finding${late.length === 1 ? "" : "s"} that passed the citation check`, { kept: late.length });
+      }
+      // The two reviews cover disjoint findings, so the second starts now rather than after the first.
+      const parts = await Promise.all([
+        started.result,
+        ...(late.length ? [runRankerAgent({ ...handoff, findings: late }, { provider, events })] : []),
+      ]);
+      ranked = mergeRankerResults(handoff, parts);
+    } else {
+      await events.emit(
+        "ranker",
+        "start",
+        `Handoff from Extractor: ${handoff.findings.length} grounded risks, ` +
+          `${handoff.reasoning_trace.length} reasoning steps`,
+        { kept: handoff.findings.length }
+      );
+      ranked = await runRankerAgent(handoff, { provider, events });
+    }
+    const { findings, handoff: rankedHandoff, severity_raised } = ranked;
     await this.store.replaceFindings(
       scanId,
       findings.map((f) => ({
@@ -250,13 +336,14 @@ export class Orchestrator {
       }))
     );
 
-    // Schedule local inbox + calendar reminders for dated notice/payment clauses.
-    const doc = await this.store.getDocument(scan.document_id);
+    // Schedule local notice reminders. Payment reminders are opt-in from the results.
+    const doc = await this.store.getDocument(documentId);
     const pageText = pages.map((p) => p.text).join("\n");
     let reminderCount = 0;
     try {
       const reminders = await scheduleRemindersForScan(scanId, findings, {
         documentName: doc?.original_filename,
+        includeRentReminders: false,
         pageText,
       });
       reminderCount =
@@ -288,6 +375,7 @@ export class Orchestrator {
       "ranker",
       "finish",
       `Ranked ${findings.length} risks` +
+        (ranked.mode === "model" ? "" : ranked.mode === "rules" ? " with the built-in rules (offline mock)" : " with the built-in rules") +
         (severity_raised ? `, raised severity on ${severity_raised}` : "") +
         (reminderCount ? `, ${reminderCount} reminders set` : "") +
         ", scan complete",
@@ -295,6 +383,10 @@ export class Orchestrator {
         ranked: findings.length,
         findings: findings.length,
         severityRaised: severity_raised,
+        rankerMode: ranked.mode,
+        rankerCalls: ranked.calls,
+        explanationsRewritten: ranked.explanations_rewritten,
+        explanationsFlagged: ranked.explanations_flagged,
         reminders: reminderCount,
         scanDone: true,
       }
@@ -312,6 +404,9 @@ export class Orchestrator {
         proposed: rankedHandoff.proposed_count,
         dropped: rankedHandoff.dropped_quotes?.length ?? 0,
         agents: ["extractor", "ranker"],
+        ranker_mode: ranked.mode,
+        ranker_calls: ranked.calls,
+        document_tools: tools.transport,
       })
     );
   }

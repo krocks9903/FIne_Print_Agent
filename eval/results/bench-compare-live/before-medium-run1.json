@@ -1,0 +1,739 @@
+{
+  "status": "done",
+  "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf",
+  "build": "eval/.baseline-ui",
+  "provider": "nrp",
+  "cold": {
+    "tag": "cold",
+    "status": "done",
+    "error": null,
+    "wall_ms": 128670,
+    "polled_ms": 128728,
+    "serialize_ms": 23.3,
+    "response_bytes": 9612,
+    "findings": 21,
+    "page_count": 15,
+    "stages": {
+      "intake_ms": 4,
+      "mcp_connect_ms": 482,
+      "parse_ms": 667,
+      "planning_retrieval_ms": 8727,
+      "planner_llm_ms": 8555,
+      "extraction_ms": 47455,
+      "extract_llm_ms_sum": 96605,
+      "verification_ms": 4031,
+      "requote_llm_ms_sum": 3977,
+      "ranker_ms": 67736,
+      "ranker_llm_ms_sum": 67709,
+      "after_last_stage_ms": 0,
+      "total_ms": 128670
+    },
+    "calls": [
+      {
+        "kind": "planner",
+        "start": 689,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 2854,
+        "prompt_tokens": 1341,
+        "completion_tokens": 141,
+        "reasoning_tokens": 56,
+        "cached_tokens": null,
+        "total_tokens": 1482,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 2902,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 5504,
+        "prompt_tokens": 1883,
+        "completion_tokens": 143,
+        "reasoning_tokens": 66,
+        "cached_tokens": null,
+        "total_tokens": 2026,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "planner",
+        "start": 5559,
+        "max_tokens": 2500,
+        "effort": "low",
+        "end": 9347,
+        "prompt_tokens": 2432,
+        "completion_tokens": 206,
+        "reasoning_tokens": 126,
+        "cached_tokens": null,
+        "total_tokens": 2638,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 9439,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 19934,
+        "prompt_tokens": 3078,
+        "completion_tokens": 563,
+        "reasoning_tokens": 380,
+        "cached_tokens": null,
+        "total_tokens": 3641,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 9429,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 48105,
+        "prompt_tokens": 3452,
+        "completion_tokens": 2340,
+        "reasoning_tokens": 1514,
+        "cached_tokens": null,
+        "total_tokens": 5792,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "extract",
+        "start": 9424,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 56858,
+        "prompt_tokens": 3520,
+        "completion_tokens": 3031,
+        "reasoning_tokens": 2192,
+        "cached_tokens": null,
+        "total_tokens": 6551,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "requote",
+        "start": 56908,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 60885,
+        "prompt_tokens": 853,
+        "completion_tokens": 376,
+        "reasoning_tokens": 286,
+        "cached_tokens": null,
+        "total_tokens": 1229,
+        "finish_reason": "stop"
+      },
+      {
+        "kind": "ranker",
+        "start": 60941,
+        "max_tokens": 8000,
+        "effort": null,
+        "end": 128650,
+        "prompt_tokens": 1865,
+        "completion_tokens": 4669,
+        "reasoning_tokens": 3461,
+        "cached_tokens": null,
+        "total_tokens": 6534,
+        "finish_reason": "stop"
+      }
+    ],
+    "tokens": {
+      "prompt": 18424,
+      "completion": 11469,
+      "reasoning": 8081,
+      "cached": 0,
+      "total": 29893
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received hud-model-lease-90105a.pdf"
+      },
+      {
+        "t": 4,
+        "agent": "intake",
+        "type": "finish",
+        "message": "File accepted: PDF, size OK"
+      },
+      {
+        "t": 11,
+        "agent": "parser",
+        "type": "start",
+        "message": "Opening the PDF (document_parse)"
+      },
+      {
+        "t": 493,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 678,
+        "agent": "parser",
+        "type": "finish",
+        "message": "Read 15 pages (through the MCP server)"
+      },
+      {
+        "t": 682,
+        "agent": "extractor",
+        "type": "start",
+        "message": "Searching the document for money-related clauses"
+      },
+      {
+        "t": 2857,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 1: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 2870,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 1: document_search(document_id, query=\"late fee\") → pages 2"
+      },
+      {
+        "t": 2879,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 2: document_search(document_id, query=\"early termination fee\") → pages 2, 11, 12"
+      },
+      {
+        "t": 2888,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 3: document_search(document_id, query=\"auto renewal\") → pages 1, 14"
+      },
+      {
+        "t": 2896,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 4: document_search(document_id, query=\"mandatory arbitration\") → pages 1, 2"
+      },
+      {
+        "t": 5505,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 2: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 5521,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 5: document_search(document_id, query=\"security deposit\") → pages 3, 4"
+      },
+      {
+        "t": 5534,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 6: document_search(document_id, query=\"rent increase\") → pages 1, 2, 7, 8"
+      },
+      {
+        "t": 5543,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 7: document_search(document_id, query=\"utility charge\") → pages 2, 3"
+      },
+      {
+        "t": 5554,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 8: document_search(document_id, query=\"liability limitation\") → pages 1, 2"
+      },
+      {
+        "t": 9348,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Planning round 3: gpt-oss chose 4 searches"
+      },
+      {
+        "t": 9366,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 9: document_search(document_id, query=\"repair cost\") → pages 2, 4, 5"
+      },
+      {
+        "t": 9377,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 10: document_search(document_id, query=\"damage fee\") → pages 2, 4, 5"
+      },
+      {
+        "t": 9391,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 11: document_search(document_id, query=\"notice period\") → pages 3, 8, 10, 12"
+      },
+      {
+        "t": 9401,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 12: document_search(document_id, query=\"scheduled payment\") → pages 1, 2, 7"
+      },
+      {
+        "t": 9405,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Step 13: extract_structured_findings → Retrieved 29 unique chunks on 11 pages across 12 queries (chosen by the model)."
+      },
+      {
+        "t": 9409,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Reading all 15 pages"
+      },
+      {
+        "t": 9420,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 1 of 3)"
+      },
+      {
+        "t": 9420,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 2 of 3)"
+      },
+      {
+        "t": 9420,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Asking gpt-oss (part 3 of 3)"
+      },
+      {
+        "t": 19936,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 3 of 3: proposed 2 risks"
+      },
+      {
+        "t": 48106,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 2 of 3: proposed 9 risks"
+      },
+      {
+        "t": 56859,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Part 1 of 3: proposed 10 risks"
+      },
+      {
+        "t": 56864,
+        "agent": "extractor",
+        "type": "finish",
+        "message": "Proposed 21 risks"
+      },
+      {
+        "t": 56872,
+        "agent": "validator",
+        "type": "start",
+        "message": "Checking 21 quotes against the document"
+      },
+      {
+        "t": 56894,
+        "agent": "validator",
+        "type": "progress",
+        "message": "Not in document: \"The Tenant must receive the notice at least 60 days before the proposed effective date of the change.\""
+      },
+      {
+        "t": 56897,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Re-quoting 1 refused quote from their pages"
+      },
+      {
+        "t": 60886,
+        "agent": "extractor",
+        "type": "progress",
+        "message": "Re-quote pass: model offered 1 corrected quotes"
+      },
+      {
+        "t": 60899,
+        "agent": "validator",
+        "type": "progress",
+        "message": "Re-quote check: kept 1 corrected quote, 0 still not in the document"
+      },
+      {
+        "t": 60903,
+        "agent": "validator",
+        "type": "finish",
+        "message": "Kept all 21: every quote found in the document"
+      },
+      {
+        "t": 60934,
+        "agent": "ranker",
+        "type": "start",
+        "message": "Handoff from Extractor: 21 grounded risks, 13 reasoning steps"
+      },
+      {
+        "t": 60937,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Asking gpt-oss to review 21 findings: check each explanation against its quote, raise severity where needed, set the order"
+      },
+      {
+        "t": 128652,
+        "agent": "ranker",
+        "type": "progress",
+        "message": "Ranker review: 11 explanations did not match their quotes, rewrote 12, raised severity on 4"
+      },
+      {
+        "t": 128670,
+        "agent": "ranker",
+        "type": "finish",
+        "message": "Ranked 21 risks, raised severity on 4, scan complete"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "fee_trap",
+        "severity": "high",
+        "page": 13,
+        "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+        "plain_english": "Penalties may include fines up to $10,000 and imprisonment for up to five years."
+      },
+      {
+        "risk_type": "deposit_forfeiture",
+        "severity": "high",
+        "page": 3,
+        "quote": "The Tenant will be eligible for a refund of the security Deposit only if the Tenant provided the Landlord with the 30- day written notice of intent to move required by paragraph 23",
+        "plain_english": "You lose your security‑deposit refund unless you give a 30‑day written move‑out notice."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 8,
+        "quote": "The Tenant has thirty days after receiving written notice of any rent due for the above described time period to pay or the Landlord can evict for nonpayment of rent.",
+        "plain_english": "The tenant has 30 days after receiving a rent‑due notice to pay, or the landlord can evict for nonpayment."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 10,
+        "quote": "If the Tenant does not accept the amended agreement, the Landlord may require the Tenant to move from the project, as provided in paragraph 23.",
+        "plain_english": "If the tenant does not accept the amended agreement, the landlord may require the tenant to move out of the project."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 1,
+        "quote": "After the initial term ends, the Agreement will continue for successive terms of one _______ (H) ____ each unless automatically terminated as permitted by paragraph 23 of this Agreement.",
+        "plain_english": "After the first term, the lease renews for successive one‑____ terms unless automatically terminated as allowed in paragraph 23."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 10,
+        "quote": "The Tenant must give such notice at least 30 days before the proposed change will go into effect.",
+        "plain_english": "You must give notice at least 30 days before the proposed change takes effect."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 11,
+        "quote": "To terminate this Agreement, the Tenant must give the Landlord 30-days written notice before moving from the unit.",
+        "plain_english": "You must give the landlord a written notice at least 30 days before you move out."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 10,
+        "quote": "TheTenant must receive the notice at least 60 days before the proposed effective date of the change.",
+        "plain_english": "You must receive the notice at least 60 days before the proposed effective date of the change."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 7,
+        "quote": "(2) Implement any increase in rent resulting from the recertification processing without providing the 30-day notice otherwise required by paragraph 4 of this Agreement.",
+        "plain_english": "The landlord can raise the rent after recertification without giving the usual 30‑day notice."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 8,
+        "quote": "If the Tenant does not advise the Landlord of these interim changes, the Landlord may increase the Tenant's rent to the HUD-approved market rent.",
+        "plain_english": "If you do not inform the landlord of interim changes, the landlord may raise your rent to the HUD‑approved market rent."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "medium",
+        "page": 5,
+        "quote": "rent for the period the unit is damaged whether or not the unit is habitable.",
+        "plain_english": "You must pay rent for the period the unit is damaged, even if it is not habitable."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 2,
+        "quote": "The Landlord may collect a fee of $__ (N) ___ on the second or any additional time a check is not honored for payment (bounces).",
+        "plain_english": "If a check bounces, you’ll be charged a fee (amount to be filled in)."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 4,
+        "quote": "The Landlord may charge the Tenant $ ___ (T) _ for each key not returned.",
+        "plain_english": "If you don’t return a key, you’ll be charged a fee per missing key."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 2,
+        "quote": "Thereafter, the Landlord may collect $1 for each additional day the rent remains unpaid during the month it is due.",
+        "plain_english": "Each additional day the rent is unpaid, you’ll be charged $1."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 2,
+        "quote": "Collect a fee of $5 on the 6th day of the month.",
+        "plain_english": "A $5 fee will be collected on the 6th day of the month."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 7,
+        "quote": "(1) Require the Tenant to pay the higher, HUD-approved market rent for the unit.",
+        "plain_english": "You must pay the higher HUD‑approved market rent for the unit."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 9,
+        "quote": "the Tenant agrees to reimburse the Landlord for the difference between the rent he/she should have paid and the rent he/she was charged.",
+        "plain_english": "You must reimburse the landlord for the difference between the rent you should have paid and the rent you were charged."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 9,
+        "quote": "remain in the same unit and pay the HUD-approved market rent.",
+        "plain_english": "If you remain in the same unit, you must pay the HUD‑approved market rent."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 5,
+        "quote": "the Tenant agrees to pay: a. the cost of all repairs and do so within 30 days after receipt of the Landlord's demand for the repair charges;",
+        "plain_english": "You must pay the cost of all repairs within 30 days after receiving the landlord’s demand for the charges."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 1,
+        "quote": "Tenant agrees to pay a rent of $_ (K) _ per month.",
+        "plain_english": "You must pay the monthly rent amount each month."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 3,
+        "quote": "The Tenant has deposited $__ (P) __ with the Landlord.",
+        "plain_english": "You have deposited the amount shown as a security deposit with the landlord."
+      }
+    ]
+  },
+  "warm": {
+    "tag": "warm",
+    "status": "done",
+    "error": null,
+    "wall_ms": 675,
+    "polled_ms": 719,
+    "serialize_ms": 14.9,
+    "response_bytes": 9612,
+    "findings": 21,
+    "page_count": 15,
+    "stages": {
+      "intake_ms": 675,
+      "mcp_connect_ms": null,
+      "parse_ms": null,
+      "planning_retrieval_ms": null,
+      "planner_llm_ms": 0,
+      "extraction_ms": null,
+      "extract_llm_ms_sum": 0,
+      "verification_ms": null,
+      "requote_llm_ms_sum": 0,
+      "ranker_ms": null,
+      "ranker_llm_ms_sum": 0,
+      "after_last_stage_ms": null,
+      "total_ms": 675
+    },
+    "calls": [],
+    "tokens": {
+      "prompt": 0,
+      "completion": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "events": [
+      {
+        "t": 0,
+        "agent": "intake",
+        "type": "start",
+        "message": "Received hud-model-lease-90105a.pdf"
+      },
+      {
+        "t": 455,
+        "agent": "parser",
+        "type": "progress",
+        "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+      },
+      {
+        "t": 675,
+        "agent": "intake",
+        "type": "finish",
+        "message": "Seen this exact file before: reused 21 saved findings"
+      }
+    ],
+    "finding_list": [
+      {
+        "risk_type": "fee_trap",
+        "severity": "high",
+        "page": 13,
+        "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+        "plain_english": "Penalties may include fines up to $10,000 and imprisonment for up to five years."
+      },
+      {
+        "risk_type": "deposit_forfeiture",
+        "severity": "high",
+        "page": 3,
+        "quote": "The Tenant will be eligible for a refund of the security Deposit only if the Tenant provided the Landlord with the 30- day written notice of intent to move required by paragraph 23",
+        "plain_english": "You lose your security‑deposit refund unless you give a 30‑day written move‑out notice."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 8,
+        "quote": "The Tenant has thirty days after receiving written notice of any rent due for the above described time period to pay or the Landlord can evict for nonpayment of rent.",
+        "plain_english": "The tenant has 30 days after receiving a rent‑due notice to pay, or the landlord can evict for nonpayment."
+      },
+      {
+        "risk_type": "early_termination",
+        "severity": "high",
+        "page": 10,
+        "quote": "If the Tenant does not accept the amended agreement, the Landlord may require the Tenant to move from the project, as provided in paragraph 23.",
+        "plain_english": "If the tenant does not accept the amended agreement, the landlord may require the tenant to move out of the project."
+      },
+      {
+        "risk_type": "auto_renewal",
+        "severity": "high",
+        "page": 1,
+        "quote": "After the initial term ends, the Agreement will continue for successive terms of one _______ (H) ____ each unless automatically terminated as permitted by paragraph 23 of this Agreement.",
+        "plain_english": "After the first term, the lease renews for successive one‑____ terms unless automatically terminated as allowed in paragraph 23."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 10,
+        "quote": "The Tenant must give such notice at least 30 days before the proposed change will go into effect.",
+        "plain_english": "You must give notice at least 30 days before the proposed change takes effect."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 11,
+        "quote": "To terminate this Agreement, the Tenant must give the Landlord 30-days written notice before moving from the unit.",
+        "plain_english": "You must give the landlord a written notice at least 30 days before you move out."
+      },
+      {
+        "risk_type": "notice_window",
+        "severity": "high",
+        "page": 10,
+        "quote": "TheTenant must receive the notice at least 60 days before the proposed effective date of the change.",
+        "plain_english": "You must receive the notice at least 60 days before the proposed effective date of the change."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 7,
+        "quote": "(2) Implement any increase in rent resulting from the recertification processing without providing the 30-day notice otherwise required by paragraph 4 of this Agreement.",
+        "plain_english": "The landlord can raise the rent after recertification without giving the usual 30‑day notice."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 8,
+        "quote": "If the Tenant does not advise the Landlord of these interim changes, the Landlord may increase the Tenant's rent to the HUD-approved market rent.",
+        "plain_english": "If you do not inform the landlord of interim changes, the landlord may raise your rent to the HUD‑approved market rent."
+      },
+      {
+        "risk_type": "liability_shift",
+        "severity": "medium",
+        "page": 5,
+        "quote": "rent for the period the unit is damaged whether or not the unit is habitable.",
+        "plain_english": "You must pay rent for the period the unit is damaged, even if it is not habitable."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 2,
+        "quote": "The Landlord may collect a fee of $__ (N) ___ on the second or any additional time a check is not honored for payment (bounces).",
+        "plain_english": "If a check bounces, you’ll be charged a fee (amount to be filled in)."
+      },
+      {
+        "risk_type": "fee_trap",
+        "severity": "medium",
+        "page": 4,
+        "quote": "The Landlord may charge the Tenant $ ___ (T) _ for each key not returned.",
+        "plain_english": "If you don’t return a key, you’ll be charged a fee per missing key."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 2,
+        "quote": "Thereafter, the Landlord may collect $1 for each additional day the rent remains unpaid during the month it is due.",
+        "plain_english": "Each additional day the rent is unpaid, you’ll be charged $1."
+      },
+      {
+        "risk_type": "late_fee",
+        "severity": "medium",
+        "page": 2,
+        "quote": "Collect a fee of $5 on the 6th day of the month.",
+        "plain_english": "A $5 fee will be collected on the 6th day of the month."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 7,
+        "quote": "(1) Require the Tenant to pay the higher, HUD-approved market rent for the unit.",
+        "plain_english": "You must pay the higher HUD‑approved market rent for the unit."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 9,
+        "quote": "the Tenant agrees to reimburse the Landlord for the difference between the rent he/she should have paid and the rent he/she was charged.",
+        "plain_english": "You must reimburse the landlord for the difference between the rent you should have paid and the rent you were charged."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 9,
+        "quote": "remain in the same unit and pay the HUD-approved market rent.",
+        "plain_english": "If you remain in the same unit, you must pay the HUD‑approved market rent."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "medium",
+        "page": 5,
+        "quote": "the Tenant agrees to pay: a. the cost of all repairs and do so within 30 days after receipt of the Landlord's demand for the repair charges;",
+        "plain_english": "You must pay the cost of all repairs within 30 days after receiving the landlord’s demand for the charges."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 1,
+        "quote": "Tenant agrees to pay a rent of $_ (K) _ per month.",
+        "plain_english": "You must pay the monthly rent amount each month."
+      },
+      {
+        "risk_type": "payment_obligation",
+        "severity": "low",
+        "page": 3,
+        "quote": "The Tenant has deposited $__ (P) __ with the Landlord.",
+        "plain_english": "You have deposited the amount shown as a security deposit with the landlord."
+      }
+    ]
+  }
+}

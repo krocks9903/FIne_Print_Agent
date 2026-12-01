@@ -3,6 +3,8 @@
 **Team DNK · CEN 4930**  
 Rough unit economics for demos and a small pilot. Numbers are planning estimates, not quotes.
 
+> **Superseded.** This is the early draft. The submitted cost model is the Operational Cost Model section of [TeamProject7_M3.tex](./TeamProject7_M3.tex). It was revised on Nov 28 after the M3 feedback to count **team time** (maintenance hours at an assumed $25/hour, at 100, 1,000 and 10,000 users) and to re-measure tokens now that the Ranker and the search planner each make a model call. Two statements below are no longer true: the Ranker is no longer free (it makes one model call per scan), and the agent now calls `document_parse` through the MCP server instead of parsing locally.
+
 ## Assumptions
 
 - Demo PDFs: 2–8 pages, ~2–6k tokens of page text after parse.

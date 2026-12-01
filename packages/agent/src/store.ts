@@ -128,6 +128,7 @@ export class LocalStore {
     owner_id: string;
     content_sha256: string;
     model: string;
+    analysis_key?: string;
   }): Promise<ScanRecord> {
     const db = await this.load();
     const now = new Date().toISOString();
@@ -138,6 +139,7 @@ export class LocalStore {
       status: "queued",
       model: input.model,
       prompt_version: PROMPT_VERSION,
+      ...(input.analysis_key ? { analysis_key: input.analysis_key } : {}),
       error: null,
       content_sha256: input.content_sha256,
       created_at: now,
@@ -184,30 +186,45 @@ export class LocalStore {
     return db.scans.find((s) => s.id === scanId) ?? null;
   }
 
+  async getOwnedScanIds(ownerId: string): Promise<Set<string>> {
+    const db = await this.load();
+    return new Set(db.scans.filter((s) => s.owner_id === ownerId).map((s) => s.id));
+  }
+
   async getFindings(scanId: string): Promise<FindingRecord[]> {
     const db = await this.load();
     return db.findings.filter((f) => f.scan_id === scanId);
   }
 
   /**
-   * Content-hash cache: prior done scan with same hash + prompt + model.
+   * Content-hash cache: the newest finished scan of the same bytes, by the same owner, made with the
+   * same analysis configuration (analysisKey.ts). Scans from before the key existed never match.
+   * Returns the cached scan's stored pages too, so a cache hit does not parse the PDF again.
    */
   async findCachedScan(
     contentSha256: string,
-    model: string
-  ): Promise<{ scan: ScanRecord; findings: FindingRecord[] } | null> {
+    analysisKey: string,
+    ownerId: string
+  ): Promise<{ scan: ScanRecord; findings: FindingRecord[]; pages: DocumentPage[] | null } | null> {
+    // A missing owner must never enable a cross-user cache lookup.
+    if (!ownerId) return null;
     const db = await this.load();
     const hit = [...db.scans]
       .reverse()
       .find(
         (s) =>
+          s.owner_id === ownerId &&
           s.content_sha256 === contentSha256 &&
-          s.model === model &&
+          s.analysis_key === analysisKey &&
           s.prompt_version === PROMPT_VERSION &&
           s.status === "done"
       );
     if (!hit) return null;
-    return { scan: hit, findings: db.findings.filter((f) => f.scan_id === hit.id) };
+    return {
+      scan: hit,
+      findings: db.findings.filter((f) => f.scan_id === hit.id),
+      pages: db.pages[hit.document_id] ?? null,
+    };
   }
 }
 

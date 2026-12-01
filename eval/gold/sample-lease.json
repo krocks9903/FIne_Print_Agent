@@ -1,0 +1,16 @@
+{
+  "document": "apps/web/public/sample-lease.pdf",
+  "labeling": "Case 1 passes when each of the 4 required clauses is recovered with a grounded quote and page. All 9 money clauses are listed so recall can be reported too.",
+  "required": ["S-ET", "S-AR", "S-LF", "S-DEP"],
+  "clauses": [
+    {"id": "S-RENT", "kind": "payment_obligation", "pages": [1], "texts": ["Monthly rent is $1,850 and is due on the first day of each month."]},
+    {"id": "S-LF", "kind": "late_fee", "pages": [1], "texts": ["A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due."]},
+    {"id": "S-NSF", "kind": "fee_trap", "pages": [1], "texts": ["Tenant shall pay a returned-payment charge of $40 for every check that is not honored."]},
+    {"id": "S-DEP", "kind": "deposit_forfeiture", "pages": [2], "texts": ["The security deposit may be forfeited if Tenant vacates without giving proper notice.", "Tenant will pay a security deposit of $2,500 before move-in."]},
+    {"id": "S-AR", "kind": "auto_renewal", "pages": [2], "texts": ["This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term."]},
+    {"id": "S-ET", "kind": "early_termination", "pages": [2], "texts": ["Tenant may terminate early only by paying an early termination fee equal to two months rent."]},
+    {"id": "S-REP", "kind": "liability_shift", "pages": [3], "texts": ["Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense."]},
+    {"id": "S-ARB", "kind": "mandatory_arbitration", "pages": [3], "texts": ["Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial."]},
+    {"id": "S-MOI", "kind": "notice_window", "pages": [3], "texts": ["Move-out inspection must be requested at least 10 business days before the lease ends."]}
+  ]
+}

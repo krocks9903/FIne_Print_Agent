@@ -1,0 +1,1865 @@
+{
+  "label": "baseline-live",
+  "builds": [
+    {
+      "name": "before",
+      "dir": "eval/.baseline-ui"
+    }
+  ],
+  "docs": [
+    {
+      "size": "short",
+      "file": "apps/web/public/sample-lease.pdf"
+    },
+    {
+      "size": "medium",
+      "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf"
+    },
+    {
+      "size": "long",
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+    }
+  ],
+  "runs": 1,
+  "at": "2026-11-28T19:38:31.248Z",
+  "wall_s": 422,
+  "results": [
+    {
+      "build": "eval/.baseline-ui",
+      "size": "short",
+      "run": 1,
+      "status": "done",
+      "file": "apps/web/public/sample-lease.pdf",
+      "provider": "nrp",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 103495,
+        "polled_ms": 103533,
+        "serialize_ms": 8.8,
+        "response_bytes": 4613,
+        "findings": 9,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 3,
+          "mcp_connect_ms": 682,
+          "parse_ms": 813,
+          "planning_retrieval_ms": 2827,
+          "planner_llm_ms": 2777,
+          "extraction_ms": 39644,
+          "extract_llm_ms_sum": 39625,
+          "verification_ms": 7,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": 60166,
+          "ranker_llm_ms_sum": 60146,
+          "after_last_stage_ms": 0,
+          "total_ms": 103495
+        },
+        "calls": [
+          {
+            "kind": "planner",
+            "start": 841,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 3618,
+            "prompt_tokens": 629,
+            "completion_tokens": 119,
+            "reasoning_tokens": 42,
+            "cached_tokens": null,
+            "total_tokens": 748,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 3670,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 43295,
+            "prompt_tokens": 1269,
+            "completion_tokens": 1766,
+            "reasoning_tokens": 1055,
+            "cached_tokens": null,
+            "total_tokens": 3035,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "ranker",
+            "start": 43338,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 103484,
+            "prompt_tokens": 957,
+            "completion_tokens": 2592,
+            "reasoning_tokens": 2097,
+            "cached_tokens": null,
+            "total_tokens": 3549,
+            "finish_reason": "stop"
+          }
+        ],
+        "tokens": {
+          "prompt": 2855,
+          "completion": 4477,
+          "reasoning": 3194,
+          "cached": 0,
+          "total": 7332
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 3,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 12,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 694,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 825,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 3 pages (through the MCP server)"
+          },
+          {
+            "t": 833,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 3621,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 1: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 3631,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"late fee\") → pages 1, 2, 3"
+          },
+          {
+            "t": 3638,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"security deposit\") → pages 1, 2, 3"
+          },
+          {
+            "t": 3647,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"rent increase\") → pages 1, 2, 3"
+          },
+          {
+            "t": 3654,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"notice to terminate\") → pages 1, 2, 3"
+          },
+          {
+            "t": 3657,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: extract_structured_findings → Retrieved 3 unique chunks on 3 pages across 4 queries (chosen by the model)."
+          },
+          {
+            "t": 3660,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading all 3 pages (short document)"
+          },
+          {
+            "t": 3666,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 1 of 1)"
+          },
+          {
+            "t": 43298,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 1 of 1: proposed 9 risks"
+          },
+          {
+            "t": 43304,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 9 risks"
+          },
+          {
+            "t": 43309,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 9 quotes against the document"
+          },
+          {
+            "t": 43316,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 9: every quote found in the document"
+          },
+          {
+            "t": 43329,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 9 grounded risks, 5 reasoning steps"
+          },
+          {
+            "t": 43334,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Asking gpt-oss to review 9 findings: check each explanation against its quote, raise severity where needed, set the order"
+          },
+          {
+            "t": 103486,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Ranker review: 0 explanations did not match their quotes, rewrote 0, raised severity on 5"
+          },
+          {
+            "t": 103495,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 9 risks, raised severity on 5, scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "critical",
+            "page": 2,
+            "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+            "plain_english": "You could lose the whole security deposit if you leave without proper notice."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "critical",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+          },
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "To end the lease early you must pay a fee equal to two months’ rent."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 3,
+            "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "You have to pay for all appliance and plumbing repairs yourself."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "The lease will automatically renew each year unless you give 60 days’ written notice before the term ends."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "If rent is over five days late, you’ll be charged $75 plus 18% annual interest."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "You’ll be charged $40 for each bounced check."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 2,
+            "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "You must give $2,500 as a security deposit before moving in."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You must pay $1,850 rent each month on the first."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 641,
+        "polled_ms": 701,
+        "serialize_ms": 10,
+        "response_bytes": 4613,
+        "findings": 9,
+        "page_count": 3,
+        "stages": {
+          "intake_ms": 641,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 641
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received sample-lease.pdf"
+          },
+          {
+            "t": 543,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 641,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 9 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "critical",
+            "page": 2,
+            "quote": "The security deposit may be forfeited if Tenant vacates without giving proper notice.",
+            "plain_english": "You could lose the whole security deposit if you leave without proper notice."
+          },
+          {
+            "risk_type": "mandatory_arbitration",
+            "severity": "critical",
+            "page": 3,
+            "quote": "Any dispute under this lease will be resolved by binding arbitration, and Tenant waives the right to a jury trial.",
+            "plain_english": "Any dispute will be settled by binding arbitration, and you give up the right to a jury trial."
+          },
+          {
+            "risk_type": "early_termination",
+            "severity": "high",
+            "page": 2,
+            "quote": "Tenant may terminate early only by paying an early termination fee equal to two months rent.",
+            "plain_english": "To end the lease early you must pay a fee equal to two months’ rent."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 3,
+            "quote": "Tenant shall be responsible for all repairs to appliances and plumbing fixtures, at Tenant's sole expense.",
+            "plain_english": "You have to pay for all appliance and plumbing repairs yourself."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 2,
+            "quote": "This lease renews automatically for successive one-year terms unless Tenant gives 60 days written notice of non-renewal before the end of the term.",
+            "plain_english": "The lease will automatically renew each year unless you give 60 days’ written notice before the term ends."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 1,
+            "quote": "A late fee of $75 plus interest at 18% per year applies if rent is more than five days past due.",
+            "plain_english": "If rent is over five days late, you’ll be charged $75 plus 18% annual interest."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 1,
+            "quote": "Tenant shall pay a returned-payment charge of $40 for every check that is not honored.",
+            "plain_english": "You’ll be charged $40 for each bounced check."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 2,
+            "quote": "Tenant will pay a security deposit of $2,500 before move-in.",
+            "plain_english": "You must give $2,500 as a security deposit before moving in."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "Monthly rent is $1,850 and is due on the first day of each month.",
+            "plain_english": "You must pay $1,850 rent each month on the first."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "medium",
+      "run": 1,
+      "status": "done",
+      "file": "datasets/documents/residential-leases/medium/hud-model-lease-90105a.pdf",
+      "provider": "nrp",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 150430,
+        "polled_ms": 150496,
+        "serialize_ms": 9,
+        "response_bytes": 8084,
+        "findings": 17,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 4,
+          "mcp_connect_ms": 605,
+          "parse_ms": 826,
+          "planning_retrieval_ms": 10316,
+          "planner_llm_ms": 10081,
+          "extraction_ms": 42432,
+          "extract_llm_ms_sum": 101284,
+          "verification_ms": 10664,
+          "requote_llm_ms_sum": 10625,
+          "ranker_ms": 86152,
+          "ranker_llm_ms_sum": 86131,
+          "after_last_stage_ms": 0,
+          "total_ms": 150430
+        },
+        "calls": [
+          {
+            "kind": "planner",
+            "start": 852,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 4460,
+            "prompt_tokens": 1341,
+            "completion_tokens": 148,
+            "reasoning_tokens": 64,
+            "cached_tokens": null,
+            "total_tokens": 1489,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "planner",
+            "start": 4538,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 7357,
+            "prompt_tokens": 1867,
+            "completion_tokens": 137,
+            "reasoning_tokens": 66,
+            "cached_tokens": null,
+            "total_tokens": 2004,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "planner",
+            "start": 7423,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 11077,
+            "prompt_tokens": 2391,
+            "completion_tokens": 152,
+            "reasoning_tokens": 77,
+            "cached_tokens": null,
+            "total_tokens": 2543,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11200,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 31352,
+            "prompt_tokens": 3096,
+            "completion_tokens": 904,
+            "reasoning_tokens": 717,
+            "cached_tokens": null,
+            "total_tokens": 4000,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11180,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 49912,
+            "prompt_tokens": 3522,
+            "completion_tokens": 1663,
+            "reasoning_tokens": 770,
+            "cached_tokens": null,
+            "total_tokens": 5185,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11189,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 53589,
+            "prompt_tokens": 3453,
+            "completion_tokens": 1819,
+            "reasoning_tokens": 1292,
+            "cached_tokens": null,
+            "total_tokens": 5272,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "requote",
+            "start": 53618,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 64243,
+            "prompt_tokens": 990,
+            "completion_tokens": 470,
+            "reasoning_tokens": 389,
+            "cached_tokens": null,
+            "total_tokens": 1460,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "ranker",
+            "start": 64287,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 150418,
+            "prompt_tokens": 1617,
+            "completion_tokens": 3965,
+            "reasoning_tokens": 3231,
+            "cached_tokens": null,
+            "total_tokens": 5582,
+            "finish_reason": "stop"
+          }
+        ],
+        "tokens": {
+          "prompt": 18277,
+          "completion": 9258,
+          "reasoning": 6606,
+          "cached": 0,
+          "total": 27535
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 4,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 10,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 615,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 836,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 15 pages (through the MCP server)"
+          },
+          {
+            "t": 845,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 4463,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 1: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 4490,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"late fee\") → pages 2"
+          },
+          {
+            "t": 4504,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"security deposit\") → pages 3, 4"
+          },
+          {
+            "t": 4516,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"automatic renewal\") → pages 1, 10, 12, 14"
+          },
+          {
+            "t": 4528,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"notice period termination\") → pages 3, 12, 13"
+          },
+          {
+            "t": 7359,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 2: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 7371,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"rent increase\") → pages 1, 2, 7, 8"
+          },
+          {
+            "t": 7384,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"scheduled payment\") → pages 1, 2, 7"
+          },
+          {
+            "t": 7397,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: document_search(document_id, query=\"liability limitation\") → pages 1, 2"
+          },
+          {
+            "t": 7411,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 8: document_search(document_id, query=\"mandatory arbitration\") → pages 1, 2"
+          },
+          {
+            "t": 11078,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 3: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 11098,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 9: document_search(document_id, query=\"early termination fee\") → pages 2, 11, 12"
+          },
+          {
+            "t": 11115,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 10: document_search(document_id, query=\"repair cost\") → pages 2, 4, 5"
+          },
+          {
+            "t": 11132,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 11: document_search(document_id, query=\"damage charge\") → pages 2, 4, 5"
+          },
+          {
+            "t": 11147,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 12: document_search(document_id, query=\"utility charge\") → pages 2, 3"
+          },
+          {
+            "t": 11154,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 13: extract_structured_findings → Retrieved 29 unique chunks on 12 pages across 12 queries (chosen by the model)."
+          },
+          {
+            "t": 11161,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading all 15 pages"
+          },
+          {
+            "t": 11174,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 1 of 3)"
+          },
+          {
+            "t": 11174,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 2 of 3)"
+          },
+          {
+            "t": 11174,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 3 of 3)"
+          },
+          {
+            "t": 31354,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 3 of 3: proposed 2 risks"
+          },
+          {
+            "t": 49913,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 1 of 3: proposed 9 risks"
+          },
+          {
+            "t": 53589,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 2 of 3: proposed 6 risks"
+          },
+          {
+            "t": 53593,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 17 risks"
+          },
+          {
+            "t": 53596,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 17 quotes against the document"
+          },
+          {
+            "t": 53607,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Not in document: \"If the Tenant does not pay the full amount of Payments and the rent shown in paragraph 3 by the end of the 5th day of the "
+          },
+          {
+            "t": 53611,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Re-quoting 1 refused quote from their pages"
+          },
+          {
+            "t": 64244,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Re-quote pass: model offered 1 corrected quotes"
+          },
+          {
+            "t": 64255,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Re-quote check: kept 1 corrected quote, 0 still not in the document"
+          },
+          {
+            "t": 64260,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 17: every quote found in the document"
+          },
+          {
+            "t": 64278,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 17 grounded risks, 13 reasoning steps"
+          },
+          {
+            "t": 64284,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Asking gpt-oss to review 17 findings: check each explanation against its quote, raise severity where needed, set the order"
+          },
+          {
+            "t": 150420,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Ranker review: 8 explanations did not match their quotes, rewrote 8, raised severity on 2"
+          },
+          {
+            "t": 150430,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 17 risks, raised severity on 2, scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "Penalties include fines up to $10,000 and imprisonment for up to five years."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 7,
+            "quote": "Implement any increase in rent resulting from the recertification processing without providing the 30-day notice otherwise required by paragraph 4 of this Agreement.",
+            "plain_english": "The landlord can raise your rent without giving the required 30‑day notice if you miss recertification."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 1,
+            "quote": "After the initial term ends, the Agreement will continue for successive terms of one _______ (H) ____ each unless automatically terminated as permitted by paragraph 23 of this Agreement.",
+            "plain_english": "The lease will automatically continue for successive one‑year terms unless you terminate it as allowed."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 11,
+            "quote": "To terminate this Agreement, the Tenant must give the Landlord 30-days written notice before moving from the unit.",
+            "plain_english": "You must give the landlord a written notice at least 30 days before you move out."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "The Tenant will be eligible for a refund of the security Deposit only if the Tenant provided the Landlord with the 30- day written notice of intent to move required by paragraph 23, unless the Tenant was unable to give the notice for reasons beyond his/her control.",
+            "plain_english": "You get your security deposit back only if you give a 30‑day written notice of intent to move, unless you couldn’t give it for reasons beyond your control."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 8,
+            "quote": "If the Tenant does not advise the Landlord of these interim changes, the Landlord may increase the Tenant's rent to the HUD-approved market rent.",
+            "plain_english": "If you don’t tell the landlord about income changes, the landlord can raise your rent to market level."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "The landlord may collect a $5 fee on the sixth day of the month."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 5,
+            "quote": "Whenever damage is caused by carelessness, misuse, or neglect on the part of the Tenant, his/her family or visitors, the Tenant agrees to pay: a. the cost of all repairs and do so within 30 days after receipt of the Landlord's demand for the repair charges;",
+            "plain_english": "If you cause damage, you must pay for all repairs within 30 days of the landlord’s demand."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 9,
+            "quote": "the Tenant agrees to reimburse the Landlord for the difference between the rent he/she should have paid and the rent he/she was charged.",
+            "plain_english": "You must reimburse the landlord for any difference between the rent you should have paid and the rent you were charged."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 5,
+            "quote": "the Tenant agrees to pay the HUD-approved market rent rather than the Tenant rent",
+            "plain_english": "You agree to pay the HUD‑approved market rent instead of the tenant‑specified rent."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 8,
+            "quote": "the Tenant will be required to pay the HUD-approved market rent for the unit.",
+            "plain_english": "You will be required to pay the HUD‑approved market rent for the unit."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 9,
+            "quote": "remain in the same unit and pay the HUD-approved market rent.",
+            "plain_english": "You must remain in the same unit and pay the HUD‑approved market rent."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "low",
+            "page": 2,
+            "quote": "The Landlord may collect a fee of $__ (N) ___ on the second or any additional time a check is not honored for payment (bounces).",
+            "plain_english": "If a check bounces, the landlord can charge you a fee (amount to be filled in)."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "low",
+            "page": 4,
+            "quote": "The Landlord may charge the Tenant $ ___ (T) _ for each key not returned.",
+            "plain_english": "You will be charged a fee for each key you do not return when you move out."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 7,
+            "quote": "Require the Tenant to pay the higher, HUD-approved market rent for the unit.",
+            "plain_english": "You must pay the higher HUD‑approved market rent for the unit."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 3,
+            "quote": "The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "You have deposited the security deposit amount shown in the lease."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "After that, Tenant agrees to pay a rent of $_ (K) _ per month.",
+            "plain_english": "You must pay the monthly rent amount specified in the lease."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 801,
+        "polled_ms": 818,
+        "serialize_ms": 23.5,
+        "response_bytes": 8084,
+        "findings": 17,
+        "page_count": 15,
+        "stages": {
+          "intake_ms": 801,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 801
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received hud-model-lease-90105a.pdf"
+          },
+          {
+            "t": 567,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 801,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 17 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 13,
+            "quote": "Those penalties include fines up to $10,000 and imprisonment for up to five years.",
+            "plain_english": "Penalties include fines up to $10,000 and imprisonment for up to five years."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 7,
+            "quote": "Implement any increase in rent resulting from the recertification processing without providing the 30-day notice otherwise required by paragraph 4 of this Agreement.",
+            "plain_english": "The landlord can raise your rent without giving the required 30‑day notice if you miss recertification."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 1,
+            "quote": "After the initial term ends, the Agreement will continue for successive terms of one _______ (H) ____ each unless automatically terminated as permitted by paragraph 23 of this Agreement.",
+            "plain_english": "The lease will automatically continue for successive one‑year terms unless you terminate it as allowed."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 11,
+            "quote": "To terminate this Agreement, the Tenant must give the Landlord 30-days written notice before moving from the unit.",
+            "plain_english": "You must give the landlord a written notice at least 30 days before you move out."
+          },
+          {
+            "risk_type": "deposit_forfeiture",
+            "severity": "medium",
+            "page": 3,
+            "quote": "The Tenant will be eligible for a refund of the security Deposit only if the Tenant provided the Landlord with the 30- day written notice of intent to move required by paragraph 23, unless the Tenant was unable to give the notice for reasons beyond his/her control.",
+            "plain_english": "You get your security deposit back only if you give a 30‑day written notice of intent to move, unless you couldn’t give it for reasons beyond your control."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "medium",
+            "page": 8,
+            "quote": "If the Tenant does not advise the Landlord of these interim changes, the Landlord may increase the Tenant's rent to the HUD-approved market rent.",
+            "plain_english": "If you don’t tell the landlord about income changes, the landlord can raise your rent to market level."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "medium",
+            "page": 2,
+            "quote": "the Landlord may Collect a fee of $5 on the 6th day of the month.",
+            "plain_english": "The landlord may collect a $5 fee on the sixth day of the month."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 5,
+            "quote": "Whenever damage is caused by carelessness, misuse, or neglect on the part of the Tenant, his/her family or visitors, the Tenant agrees to pay: a. the cost of all repairs and do so within 30 days after receipt of the Landlord's demand for the repair charges;",
+            "plain_english": "If you cause damage, you must pay for all repairs within 30 days of the landlord’s demand."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 9,
+            "quote": "the Tenant agrees to reimburse the Landlord for the difference between the rent he/she should have paid and the rent he/she was charged.",
+            "plain_english": "You must reimburse the landlord for any difference between the rent you should have paid and the rent you were charged."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 5,
+            "quote": "the Tenant agrees to pay the HUD-approved market rent rather than the Tenant rent",
+            "plain_english": "You agree to pay the HUD‑approved market rent instead of the tenant‑specified rent."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 8,
+            "quote": "the Tenant will be required to pay the HUD-approved market rent for the unit.",
+            "plain_english": "You will be required to pay the HUD‑approved market rent for the unit."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 9,
+            "quote": "remain in the same unit and pay the HUD-approved market rent.",
+            "plain_english": "You must remain in the same unit and pay the HUD‑approved market rent."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "low",
+            "page": 2,
+            "quote": "The Landlord may collect a fee of $__ (N) ___ on the second or any additional time a check is not honored for payment (bounces).",
+            "plain_english": "If a check bounces, the landlord can charge you a fee (amount to be filled in)."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "low",
+            "page": 4,
+            "quote": "The Landlord may charge the Tenant $ ___ (T) _ for each key not returned.",
+            "plain_english": "You will be charged a fee for each key you do not return when you move out."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 7,
+            "quote": "Require the Tenant to pay the higher, HUD-approved market rent for the unit.",
+            "plain_english": "You must pay the higher HUD‑approved market rent for the unit."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 3,
+            "quote": "The Tenant has deposited $__ (P) __ with the Landlord.",
+            "plain_english": "You have deposited the security deposit amount shown in the lease."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 1,
+            "quote": "After that, Tenant agrees to pay a rent of $_ (K) _ per month.",
+            "plain_english": "You must pay the monthly rent amount specified in the lease."
+          }
+        ]
+      }
+    },
+    {
+      "build": "eval/.baseline-ui",
+      "size": "long",
+      "run": 1,
+      "status": "done",
+      "file": "datasets/documents/cuad-service-contracts/large/pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf",
+      "provider": "nrp",
+      "cold": {
+        "tag": "cold",
+        "status": "done",
+        "error": null,
+        "wall_ms": 162587,
+        "polled_ms": 162664,
+        "serialize_ms": 18.8,
+        "response_bytes": 9383,
+        "findings": 16,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 3,
+          "mcp_connect_ms": 622,
+          "parse_ms": 1035,
+          "planning_retrieval_ms": 10389,
+          "planner_llm_ms": 10120,
+          "extraction_ms": 61675,
+          "extract_llm_ms_sum": 146151,
+          "verification_ms": 30895,
+          "requote_llm_ms_sum": 30799,
+          "ranker_ms": 58544,
+          "ranker_llm_ms_sum": 58490,
+          "after_last_stage_ms": 0,
+          "total_ms": 162587
+        },
+        "calls": [
+          {
+            "kind": "planner",
+            "start": 1068,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 4606,
+            "prompt_tokens": 1444,
+            "completion_tokens": 141,
+            "reasoning_tokens": 61,
+            "cached_tokens": null,
+            "total_tokens": 1585,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "planner",
+            "start": 4706,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 7841,
+            "prompt_tokens": 1909,
+            "completion_tokens": 131,
+            "reasoning_tokens": 57,
+            "cached_tokens": null,
+            "total_tokens": 2040,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "planner",
+            "start": 7938,
+            "max_tokens": 2500,
+            "effort": "low",
+            "end": 11385,
+            "prompt_tokens": 2413,
+            "completion_tokens": 140,
+            "reasoning_tokens": 63,
+            "cached_tokens": null,
+            "total_tokens": 2553,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11464,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 18313,
+            "prompt_tokens": 3575,
+            "completion_tokens": 194,
+            "reasoning_tokens": 173,
+            "cached_tokens": null,
+            "total_tokens": 3769,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11471,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 29203,
+            "prompt_tokens": 3161,
+            "completion_tokens": 636,
+            "reasoning_tokens": 501,
+            "cached_tokens": null,
+            "total_tokens": 3797,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11486,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 33647,
+            "prompt_tokens": 2869,
+            "completion_tokens": 805,
+            "reasoning_tokens": 564,
+            "cached_tokens": null,
+            "total_tokens": 3674,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 18322,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 38656,
+            "prompt_tokens": 3296,
+            "completion_tokens": 801,
+            "reasoning_tokens": 543,
+            "cached_tokens": null,
+            "total_tokens": 4097,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 29213,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 46658,
+            "prompt_tokens": 2782,
+            "completion_tokens": 786,
+            "reasoning_tokens": 566,
+            "cached_tokens": null,
+            "total_tokens": 3568,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "extract",
+            "start": 11479,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 73109,
+            "prompt_tokens": 3414,
+            "completion_tokens": 2677,
+            "reasoning_tokens": 1712,
+            "cached_tokens": null,
+            "total_tokens": 6091,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "requote",
+            "start": 73196,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 103995,
+            "prompt_tokens": 1801,
+            "completion_tokens": 1622,
+            "reasoning_tokens": 1398,
+            "cached_tokens": null,
+            "total_tokens": 3423,
+            "finish_reason": "stop"
+          },
+          {
+            "kind": "ranker",
+            "start": 104057,
+            "max_tokens": 8000,
+            "effort": null,
+            "end": 162547,
+            "prompt_tokens": 1837,
+            "completion_tokens": 3442,
+            "reasoning_tokens": 2449,
+            "cached_tokens": null,
+            "total_tokens": 5279,
+            "finish_reason": "stop"
+          }
+        ],
+        "tokens": {
+          "prompt": 28501,
+          "completion": 11375,
+          "reasoning": 8087,
+          "cached": 0,
+          "total": 39876
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 3,
+            "agent": "intake",
+            "type": "finish",
+            "message": "File accepted: PDF, size OK"
+          },
+          {
+            "t": 14,
+            "agent": "parser",
+            "type": "start",
+            "message": "Opening the PDF (document_parse)"
+          },
+          {
+            "t": 636,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1049,
+            "agent": "parser",
+            "type": "finish",
+            "message": "Read 30 pages (through the MCP server)"
+          },
+          {
+            "t": 1054,
+            "agent": "extractor",
+            "type": "start",
+            "message": "Searching the document for money-related clauses"
+          },
+          {
+            "t": 4611,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 1: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 4632,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 1: document_search(document_id, query=\"auto renewal\") → pages 21, 24, 26"
+          },
+          {
+            "t": 4648,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 2: document_search(document_id, query=\"termination fee\") → pages 2, 8, 13"
+          },
+          {
+            "t": 4667,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 3: document_search(document_id, query=\"late payment fee\") → pages 16, 17, 24, 28"
+          },
+          {
+            "t": 4686,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 4: document_search(document_id, query=\"notice period\") → pages 20, 22, 24, 25"
+          },
+          {
+            "t": 7842,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 2: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 7861,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 5: document_search(document_id, query=\"deposit refundable\") → pages 17, 20, 21"
+          },
+          {
+            "t": 7883,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 6: document_search(document_id, query=\"price increase\") → pages 2, 16"
+          },
+          {
+            "t": 7902,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 7: document_search(document_id, query=\"liability cap\") → pages 2, 4, 20"
+          },
+          {
+            "t": 7920,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 8: document_search(document_id, query=\"mandatory arbitration\") → pages 17, 20, 21"
+          },
+          {
+            "t": 11386,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Planning round 3: gpt-oss chose 4 searches"
+          },
+          {
+            "t": 11399,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 9: document_search(document_id, query=\"repair costs\") → pages 9, 13, 16, 23"
+          },
+          {
+            "t": 11410,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 10: document_search(document_id, query=\"damage liability\") → pages 20, 21"
+          },
+          {
+            "t": 11421,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 11: document_search(document_id, query=\"utility charges\") → pages 16, 17"
+          },
+          {
+            "t": 11432,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 12: document_search(document_id, query=\"utility fees\") → pages 13, 21, 28"
+          },
+          {
+            "t": 11438,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Step 13: extract_structured_findings → Retrieved 27 unique chunks on 15 pages across 12 queries (chosen by the model)."
+          },
+          {
+            "t": 11443,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Reading 27 of 30 pages: the ones retrieval matched, plus their neighbors"
+          },
+          {
+            "t": 11460,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 1 of 6)"
+          },
+          {
+            "t": 11460,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 2 of 6)"
+          },
+          {
+            "t": 11460,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 3 of 6)"
+          },
+          {
+            "t": 11460,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 4 of 6)"
+          },
+          {
+            "t": 18313,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 1 of 6: proposed 0 risks"
+          },
+          {
+            "t": 18317,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 5 of 6)"
+          },
+          {
+            "t": 29204,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 2 of 6: proposed 1 risks"
+          },
+          {
+            "t": 29210,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Asking gpt-oss (part 6 of 6)"
+          },
+          {
+            "t": 33647,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 4 of 6: proposed 2 risks"
+          },
+          {
+            "t": 38657,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 5 of 6: proposed 2 risks"
+          },
+          {
+            "t": 46659,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 6 of 6: proposed 2 risks"
+          },
+          {
+            "t": 73109,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Part 3 of 6: proposed 9 risks"
+          },
+          {
+            "t": 73118,
+            "agent": "extractor",
+            "type": "finish",
+            "message": "Proposed 16 risks"
+          },
+          {
+            "t": 73126,
+            "agent": "validator",
+            "type": "start",
+            "message": "Checking 16 quotes against the document"
+          },
+          {
+            "t": 73161,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Not in document: \"ELEPHANT TALK shall be fully responsible for timely payment of the appropriate price(s) established under article 9.1.2 fo"
+          },
+          {
+            "t": 73168,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Not in document: \"ELEPHANT TALK will defend, indemnify and will hold T-Mobile harmless from and against any claim and costs assessed against"
+          },
+          {
+            "t": 73176,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Re-quoting 2 refused quotes from their pages"
+          },
+          {
+            "t": 103996,
+            "agent": "extractor",
+            "type": "progress",
+            "message": "Re-quote pass: model offered 2 corrected quotes"
+          },
+          {
+            "t": 104015,
+            "agent": "validator",
+            "type": "progress",
+            "message": "Re-quote check: kept 2 corrected quotes, 0 still not in the document"
+          },
+          {
+            "t": 104021,
+            "agent": "validator",
+            "type": "finish",
+            "message": "Kept all 16: every quote found in the document"
+          },
+          {
+            "t": 104043,
+            "agent": "ranker",
+            "type": "start",
+            "message": "Handoff from Extractor: 16 grounded risks, 13 reasoning steps"
+          },
+          {
+            "t": 104050,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Asking gpt-oss to review 16 findings: check each explanation against its quote, raise severity where needed, set the order"
+          },
+          {
+            "t": 162551,
+            "agent": "ranker",
+            "type": "progress",
+            "message": "Ranker review: 3 explanations did not match their quotes, rewrote 5, raised severity on 3"
+          },
+          {
+            "t": 162587,
+            "agent": "ranker",
+            "type": "finish",
+            "message": "Ranked 16 risks, raised severity on 3, scan complete"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 28,
+            "quote": "In case of violation of this article, the Party shall pay to the other Party an equivalent of eighteen (18) months gross salary of the respective employee.",
+            "plain_english": "If you poach the other party's employee, you must pay them an amount equal to 18 months of that employee's gross salary."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 17,
+            "quote": "ELEPHANT TALK bears the risk of and shall indemnify T-Mobile against high usage, fraud and bed debts/non-payment of its ELEPHANT TALK Customers.",
+            "plain_english": "ELEPHANT TALK must indemnify T‑Mobile for any high usage, fraud or unpaid debts caused by its customers."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 21,
+            "quote": "ELEPHANT TALK will be fully responsible for the settlement of, and shall indemnify (“vrijwaren”) T-Mobile against any claims made by ELEPHANT TALK Customers or third parties with whom ELEPHANT TALK has a (contractual) relationship and which claims are related to this (contractual) relationship",
+            "plain_english": "ELEPHANT TALK must pay any claims from its customers or third parties and fully indemnify T‑Mobile."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 23,
+            "quote": "ELEPHANT TALK will defend, indemnify and will hold T-Mobile harmless from and against any claim and costs assessed against T- Mobile by a third party alleging that the ELEPHANT TALK Wholesale Services, constitute an infringement of any third party's intellectual property rights",
+            "plain_english": "ELEPHANT TALK will defend, indemnify and hold T‑Mobile harmless from any claim and costs from a third party alleging that its Wholesale Services infringe third‑party intellectual property rights."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 16,
+            "quote": "The prices to be paid by ELEPHANT TALK to T-Mobile for the Hosting Services rendered are stated in Appendix 2. Such prices may be amended in accordance with the terms of this Agreement and Appendix 2 and shall be paid by ELEPHANT TALK to T-Mobile in accordance with article 9.2.",
+            "plain_english": "The prices for the hosting services can be changed according to the agreement, so the amount payable may increase."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "high",
+            "page": 17,
+            "quote": "Invoices not paid within the time limit set down in article 9.2.4 shall bear interest (“enkelvoudig”) on a daily basis at the rate of the legal commercial interest rate (“wettelijke handelsrente”) plus 1 % until full payment is received by T-Mobile whether before or after judgment.",
+            "plain_english": "If an invoice is not paid on time, interest accrues daily at the legal commercial rate plus 1 %."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 21,
+            "quote": "Any claim for damages must be notified to the other Party within six (6) months as from the date on which the damage was caused, failing which such claim is deemed to be waived.",
+            "plain_english": "You must notify any damage claim within six months or you lose the right to claim."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 24,
+            "quote": "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided.",
+            "plain_english": "The contract automatically renews for additional periods unless ELEPHANT TALK gives a termination notice."
+          },
+          {
+            "risk_type": "other",
+            "severity": "medium",
+            "page": 17,
+            "quote": "All amounts and any payment of charges under this Agreement shall be made in EUROS and in full without any set-off, deductions or withholding whatsoever.",
+            "plain_english": "All payments must be made in full, in euros, without any set‑off, deductions or withholding."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 17,
+            "quote": "ELEPHANT TALK will be accountable for and shall pay all generated traffic by ELEPHANT TALK Customers -including traffic generated via stolen or lost SIM cards - to T-Mobile .",
+            "plain_english": "ELEPHANT TALK must pay for all traffic generated by its customers, even if the traffic comes from stolen or lost SIM cards."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 13,
+            "quote": "For all other users and costs above the ***,- per user, ELEPHANT TALK has to pay the fees for the Hosting Services as defined in Appendix 2.",
+            "plain_english": "ELEPHANT TALK must pay T‑Mobile a per‑user fee for any usage above the *** per‑user amount, as defined in Appendix 2."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "ELEPHANT TALK shall pay T-Mobile the total amount of *** -as specified in Appendix 2, as a contribution for upfront (network related) developments costs of the Hosting Services, including *** services, as described in Appendix 1.",
+            "plain_english": "ELEPHANT TALK must pay the total amount shown in Appendix 2 as a contribution for upfront network‑related development costs of the Hosting Services."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "The second installment of *** shall be charged to ELEPHANT TALK right after signing of the Agreement and shall be paid by ELEPHANT TALK within fifteen (15) Calendar Days of the invoice date.",
+            "plain_english": "The second installment of *** is charged immediately after signing and must be paid within 15 calendar days of the invoice date."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 17,
+            "quote": "ELEPHANT TALK shall pay all invoices no later than *** after the invoice date.",
+            "plain_english": "All invoices must be paid within the specified number of days after the invoice date."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 28,
+            "quote": "Each Party shall bear its own costs and expenses including the fees of its professional advisors in relation to the preparation, execution and carrying into effect of this Agreement and all other documents related to it.",
+            "plain_english": "Each party must cover its own costs and any professional advisor fees related to preparing and executing the agreement."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "ELEPHANT TALK shall pay to T-Mobile the charges for the Hosting Services as from the Ready for Service Date, including the charges mentioned under article 4.5.",
+            "plain_english": "ELEPHANT TALK must pay T‑Mobile the charges for the Hosting Services from the Ready for Service Date, including charges under article 4.5."
+          }
+        ]
+      },
+      "warm": {
+        "tag": "warm",
+        "status": "done",
+        "error": null,
+        "wall_ms": 1110,
+        "polled_ms": 1135,
+        "serialize_ms": 11.5,
+        "response_bytes": 9383,
+        "findings": 16,
+        "page_count": 30,
+        "stages": {
+          "intake_ms": 1110,
+          "mcp_connect_ms": null,
+          "parse_ms": null,
+          "planning_retrieval_ms": null,
+          "planner_llm_ms": 0,
+          "extraction_ms": null,
+          "extract_llm_ms_sum": 0,
+          "verification_ms": null,
+          "requote_llm_ms_sum": 0,
+          "ranker_ms": null,
+          "ranker_llm_ms_sum": 0,
+          "after_last_stage_ms": null,
+          "total_ms": 1110
+        },
+        "calls": [],
+        "tokens": {
+          "prompt": 0,
+          "completion": 0,
+          "reasoning": 0,
+          "cached": 0,
+          "total": 0
+        },
+        "events": [
+          {
+            "t": 0,
+            "agent": "intake",
+            "type": "start",
+            "message": "Received pareteumcorp-20081001-8-k-ex-99-1-2654808-ex-99-1-hosting-agreement.pdf"
+          },
+          {
+            "t": 641,
+            "agent": "parser",
+            "type": "progress",
+            "message": "Connected to MCP server fineprint-document 0.4.0 (stdio): tools document_parse, document_search"
+          },
+          {
+            "t": 1110,
+            "agent": "intake",
+            "type": "finish",
+            "message": "Seen this exact file before: reused 16 saved findings"
+          }
+        ],
+        "finding_list": [
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 28,
+            "quote": "In case of violation of this article, the Party shall pay to the other Party an equivalent of eighteen (18) months gross salary of the respective employee.",
+            "plain_english": "If you poach the other party's employee, you must pay them an amount equal to 18 months of that employee's gross salary."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 17,
+            "quote": "ELEPHANT TALK bears the risk of and shall indemnify T-Mobile against high usage, fraud and bed debts/non-payment of its ELEPHANT TALK Customers.",
+            "plain_english": "ELEPHANT TALK must indemnify T‑Mobile for any high usage, fraud or unpaid debts caused by its customers."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 21,
+            "quote": "ELEPHANT TALK will be fully responsible for the settlement of, and shall indemnify (“vrijwaren”) T-Mobile against any claims made by ELEPHANT TALK Customers or third parties with whom ELEPHANT TALK has a (contractual) relationship and which claims are related to this (contractual) relationship",
+            "plain_english": "ELEPHANT TALK must pay any claims from its customers or third parties and fully indemnify T‑Mobile."
+          },
+          {
+            "risk_type": "liability_shift",
+            "severity": "high",
+            "page": 23,
+            "quote": "ELEPHANT TALK will defend, indemnify and will hold T-Mobile harmless from and against any claim and costs assessed against T- Mobile by a third party alleging that the ELEPHANT TALK Wholesale Services, constitute an infringement of any third party's intellectual property rights",
+            "plain_english": "ELEPHANT TALK will defend, indemnify and hold T‑Mobile harmless from any claim and costs from a third party alleging that its Wholesale Services infringe third‑party intellectual property rights."
+          },
+          {
+            "risk_type": "fee_trap",
+            "severity": "high",
+            "page": 16,
+            "quote": "The prices to be paid by ELEPHANT TALK to T-Mobile for the Hosting Services rendered are stated in Appendix 2. Such prices may be amended in accordance with the terms of this Agreement and Appendix 2 and shall be paid by ELEPHANT TALK to T-Mobile in accordance with article 9.2.",
+            "plain_english": "The prices for the hosting services can be changed according to the agreement, so the amount payable may increase."
+          },
+          {
+            "risk_type": "late_fee",
+            "severity": "high",
+            "page": 17,
+            "quote": "Invoices not paid within the time limit set down in article 9.2.4 shall bear interest (“enkelvoudig”) on a daily basis at the rate of the legal commercial interest rate (“wettelijke handelsrente”) plus 1 % until full payment is received by T-Mobile whether before or after judgment.",
+            "plain_english": "If an invoice is not paid on time, interest accrues daily at the legal commercial rate plus 1 %."
+          },
+          {
+            "risk_type": "notice_window",
+            "severity": "high",
+            "page": 21,
+            "quote": "Any claim for damages must be notified to the other Party within six (6) months as from the date on which the damage was caused, failing which such claim is deemed to be waived.",
+            "plain_english": "You must notify any damage claim within six months or you lose the right to claim."
+          },
+          {
+            "risk_type": "auto_renewal",
+            "severity": "high",
+            "page": 24,
+            "quote": "If no termination notice is provided, the Agreement will be automatically extended for consecutive *** periods until such time as *** termination notice is provided.",
+            "plain_english": "The contract automatically renews for additional periods unless ELEPHANT TALK gives a termination notice."
+          },
+          {
+            "risk_type": "other",
+            "severity": "medium",
+            "page": 17,
+            "quote": "All amounts and any payment of charges under this Agreement shall be made in EUROS and in full without any set-off, deductions or withholding whatsoever.",
+            "plain_english": "All payments must be made in full, in euros, without any set‑off, deductions or withholding."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 17,
+            "quote": "ELEPHANT TALK will be accountable for and shall pay all generated traffic by ELEPHANT TALK Customers -including traffic generated via stolen or lost SIM cards - to T-Mobile .",
+            "plain_english": "ELEPHANT TALK must pay for all traffic generated by its customers, even if the traffic comes from stolen or lost SIM cards."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "medium",
+            "page": 13,
+            "quote": "For all other users and costs above the ***,- per user, ELEPHANT TALK has to pay the fees for the Hosting Services as defined in Appendix 2.",
+            "plain_english": "ELEPHANT TALK must pay T‑Mobile a per‑user fee for any usage above the *** per‑user amount, as defined in Appendix 2."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "ELEPHANT TALK shall pay T-Mobile the total amount of *** -as specified in Appendix 2, as a contribution for upfront (network related) developments costs of the Hosting Services, including *** services, as described in Appendix 1.",
+            "plain_english": "ELEPHANT TALK must pay the total amount shown in Appendix 2 as a contribution for upfront network‑related development costs of the Hosting Services."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "The second installment of *** shall be charged to ELEPHANT TALK right after signing of the Agreement and shall be paid by ELEPHANT TALK within fifteen (15) Calendar Days of the invoice date.",
+            "plain_english": "The second installment of *** is charged immediately after signing and must be paid within 15 calendar days of the invoice date."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 17,
+            "quote": "ELEPHANT TALK shall pay all invoices no later than *** after the invoice date.",
+            "plain_english": "All invoices must be paid within the specified number of days after the invoice date."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 28,
+            "quote": "Each Party shall bear its own costs and expenses including the fees of its professional advisors in relation to the preparation, execution and carrying into effect of this Agreement and all other documents related to it.",
+            "plain_english": "Each party must cover its own costs and any professional advisor fees related to preparing and executing the agreement."
+          },
+          {
+            "risk_type": "payment_obligation",
+            "severity": "low",
+            "page": 16,
+            "quote": "ELEPHANT TALK shall pay to T-Mobile the charges for the Hosting Services as from the Ready for Service Date, including the charges mentioned under article 4.5.",
+            "plain_english": "ELEPHANT TALK must pay T‑Mobile the charges for the Hosting Services from the Ready for Service Date, including charges under article 4.5."
+          }
+        ]
+      }
+    }
+  ]
+}
