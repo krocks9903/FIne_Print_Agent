@@ -3266,8 +3266,8 @@ html:has(.lp) {
 
 .fx .hl--active,
 .fx .hl--active:hover {
-  background: var(--highlight);
-  box-shadow: none;
+  background: rgba(255, 224, 120, 0.35);
+  box-shadow: inset 0 -2px 0 rgba(201, 160, 42, 0.7);
 }
 
 .fx .hl:focus-visible {
