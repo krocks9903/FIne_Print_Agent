@@ -113,10 +113,13 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/calendar/status", { cache: "no-store" });
+      if (!res.ok) throw new Error(`status ${res.status}`);
       const body = (await res.json()) as { google: GoogleStatus };
       setGoogle(body.google);
     } catch {
-      setGoogle({ configured: false, connected: false, email: null });
+      // Keep google null so the UI retries / shows "Checking…" instead of pretending
+      // Google Calendar was never set up on this server.
+      setGoogle(null);
     }
   }, []);
 
@@ -326,9 +329,9 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
         askRentReminders={Boolean(rentReminder) || deadlines.some(isRentRelatedDeadline)}
       />
       <div className="export__actions">
-        {deadlines.length === 0 ? null : google === null ? (
+        {google === null ? (
           <span className="muted">Checking Google Calendar…</span>
-        ) : !google.configured ? null : google.connected ? (
+        ) : google.connected ? (
           <>
             <button type="button" className="btn btn--primary btn--sm" disabled={count === 0 || busy !== null} onClick={addToGoogle}>
               {busy === "add" ? "Adding…" : `Add ${count} to Google Calendar`}
@@ -339,15 +342,19 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
             </span>
           </>
         ) : (
-          <button type="button" className="btn btn--primary btn--sm" disabled={busy !== null} onClick={connect}>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            disabled={busy !== null || !google.configured}
+            onClick={connect}
+            title={google.configured ? undefined : "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env, then restart next dev"}
+          >
             {busy === "connect" ? "Waiting for Google…" : "Connect Google Calendar"}
           </button>
         )}
-        {deadlines.length > 0 ? (
-          <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0 || busy !== null} onClick={() => void download()}>
-            Download .ics (Outlook, Apple)
-          </button>
-        ) : null}
+        <button type="button" className="btn btn--ghost btn--sm" disabled={count === 0 || busy !== null} onClick={() => void download()}>
+          Download .ics (Outlook, Apple)
+        </button>
         <button type="button" className="btn btn--ghost btn--sm" disabled={!remindersReady || busy !== null} onClick={() => void saveInboxOnly()}>
           {busy === "inbox" ? "Saving…" : "Save FinePrint inbox reminders"}
         </button>
@@ -357,7 +364,12 @@ export function CalendarExport({ scanId, docHash, fileName, findings, deadlines,
           </button>
         ) : null}
       </div>
-      {deadlines.length > 0 && google && !google.configured ? <p className="muted small">Google Calendar linking isn&rsquo;t set up on this server; the .ics file works with any calendar app.</p> : null}
+      {google && !google.configured ? (
+        <p className="muted small">
+          Google Calendar needs <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in{" "}
+          <code>.env</code> / <code>apps/web/.env.local</code>, then a server restart. The .ics download still works without that.
+        </p>
+      ) : null}
       <p className={`calnote${note ? ` calnote--${note.tone}` : ""}`} role="status" aria-live="polite">
         {note?.text}
         {note?.openDate ? (

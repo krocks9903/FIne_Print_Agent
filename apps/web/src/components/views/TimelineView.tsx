@@ -242,18 +242,19 @@ export function TimelineView(ctx: AnalysisContext) {
         </>
       )}
 
-      {deadlines.length || rentReminder ? (
+      {/* Always offer Google / .ics / inbox reminders once Timeline has anything to schedule. */}
+      {deadlines.length > 0 || rentReminder || dated.length > 0 ? (
         <div className="panel">
-        <CalendarExport
-          scanId={ctx.detail.scan.id}
-          docHash={ctx.detail.scan.content_sha256}
-          fileName={ctx.fileName}
-          findings={findings}
-          deadlines={deadlines}
-          anchors={anchors}
-          picks={picks}
-          rentReminder={rentReminder}
-        />
+          <CalendarExport
+            scanId={ctx.detail.scan.id}
+            docHash={ctx.detail.scan.content_sha256}
+            fileName={ctx.fileName}
+            findings={findings}
+            deadlines={deadlines}
+            anchors={anchors}
+            picks={picks}
+            rentReminder={rentReminder}
+          />
         </div>
       ) : null}
     </div>
