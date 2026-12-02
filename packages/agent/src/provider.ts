@@ -34,10 +34,19 @@ async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Routes every chat.completions.create call on this client through the process-wide limit. */
-function gated(client: OpenAI): OpenAI {
+function gated(client: OpenAI, opts: { dropJsonMode?: boolean } = {}): OpenAI {
   const completions = client.chat.completions;
   const create = completions.create.bind(completions);
-  completions.create = ((...args: Parameters<typeof create>) => withSlot(() => create(...args))) as typeof completions.create;
+  completions.create = ((...args: Parameters<typeof create>) => {
+    // Anthropic's OpenAI-compatible endpoint rejects response_format json_object (400 "Input
+    // should be 'json_schema'"). The prompts already demand JSON and parseModelJson tolerates
+    // fences/chatter, so drop it there.
+    if (opts.dropJsonMode && args[0] && "response_format" in args[0]) {
+      const { response_format: _drop, ...rest } = args[0];
+      args[0] = rest as (typeof args)[0];
+    }
+    return withSlot(() => create(...args));
+  }) as typeof completions.create;
   return client;
 }
 
@@ -58,7 +67,8 @@ export function resolveProvider(
         new OpenAI({
           apiKey: key,
           baseURL: "https://api.anthropic.com/v1",
-        })
+        }),
+        { dropJsonMode: true }
       ),
     };
   }

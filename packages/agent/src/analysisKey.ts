@@ -12,7 +12,8 @@ import type { ProviderClient } from "./provider.js";
 import { RANKER_BATCH } from "./ranker.js";
 import { DEFAULT_RETRIEVAL_MODE } from "./reasoning.js";
 
-export const PIPELINE_VERSION = "2026-11-28.1";
+// 2026-12-02.1: page text puts filled-in form values (rent, deposit, fees) back beside their labels.
+export const PIPELINE_VERSION = "2026-12-02.1";
 
 export interface AnalysisConfig {
   prompt_version: string;

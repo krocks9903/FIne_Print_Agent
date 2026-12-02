@@ -126,7 +126,13 @@ export async function sendReminderEmail(
     signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) {
-    throw new Error(`Resend rejected the request (HTTP ${response.status}). Check Resend logs.`);
+    // Resend's message says why (e.g. test mode: "You can only send testing emails to your own
+    // email address"); without it every failure looked the same.
+    const reason = await response
+      .json()
+      .then((b: { message?: unknown }) => (typeof b?.message === "string" ? b.message.slice(0, 300) : ""))
+      .catch(() => "");
+    throw new Error(`Resend rejected the request (HTTP ${response.status})${reason ? `: ${reason}` : ". Check Resend logs."}`);
   }
   const body = (await response.json()) as { id?: string };
   if (!body.id) throw new Error("Resend did not return an email ID.");

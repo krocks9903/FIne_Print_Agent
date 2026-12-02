@@ -15,6 +15,7 @@ import type { AnalysisContext } from "@/components/views/types";
 import { sampleFile, useScan } from "@/hooks/useScan";
 import { makeError } from "@/lib/errors";
 import { deadlinesFor, docNoun, toViewFindings } from "@/lib/findings";
+import { rememberAnalysis } from "@/lib/lastAnalysis";
 import { ANALYSIS_STAGES } from "@/lib/progress";
 import { factsFrom } from "@/lib/scenarios";
 
@@ -86,6 +87,12 @@ export default function HomePage() {
   const deadlines = useMemo(() => deadlinesFor(findings), [findings]);
   const facts = useMemo(() => factsFrom(findings), [findings]);
 
+  // Remember the open analysis (after the URL effect above has written it) so the Inbox can link back.
+  useEffect(() => {
+    if (!urlReady || !detail || !scan.scanId) return;
+    rememberAnalysis({ href: `${window.location.pathname}${window.location.search}`, name: detail.document.original_filename });
+  }, [urlReady, detail, scan.scanId, view, selected, other]);
+
   const goto = useCallback((v: ViewId) => setView(v), []);
   const openFinding = useCallback((id: string) => {
     setSelected(id);
@@ -98,6 +105,7 @@ export default function HomePage() {
     setSelected(null);
     setOther(null);
     writeUrl({ scan: null, view: "overview", finding: null, other: null });
+    rememberAnalysis(null);
   }, [scan]);
 
   async function loadSample() {

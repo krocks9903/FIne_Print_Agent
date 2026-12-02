@@ -262,7 +262,11 @@ function PdfPage(p: PageProps) {
   useEffect(() => {
     if (!needText || proxy) return;
     let alive = true;
-    void doc.getPage(pageNum).then((pg) => alive && setProxy(pg));
+    // The document can be destroyed mid-load (leaving the page): ignore that rejection.
+    void doc
+      .getPage(pageNum)
+      .then((pg) => alive && setProxy(pg))
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -275,7 +279,7 @@ function PdfPage(p: PageProps) {
       if (!alive) return;
       const items = tc.items.filter((it): it is TextItem => "str" in it);
       setText({ items, skeleton: buildSkeleton(items) });
-    });
+    }).catch(() => {});
     return () => {
       alive = false;
     };

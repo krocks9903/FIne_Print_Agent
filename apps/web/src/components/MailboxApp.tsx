@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { CalendarEvent, EmailMessage } from "@fineprint/shared";
+import { recallAnalysis, type LastAnalysis } from "@/lib/lastAnalysis";
 import { AppShell } from "./AppShell";
 import { Disclaimer } from "./Disclaimer";
 import { TopBar } from "./TopBar";
@@ -73,6 +74,9 @@ export function MailboxApp() {
   const [realEmailAvailable, setRealEmailAvailable] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
   const [schedulingTest, setSchedulingTest] = useState(false);
+  /** The analysis this tab came from (read after mount: sessionStorage is browser-only). */
+  const [back, setBack] = useState<LastAnalysis | null>(null);
+  useEffect(() => setBack(recallAnalysis()), []);
 
   const load = useCallback(async () => {
     setError("");
@@ -186,6 +190,11 @@ export function MailboxApp() {
         title="Inbox & reminders"
         actions={
           <>
+            {back ? (
+              <a className="btn btn--primary btn--sm" href={back.href} title={`Back to ${back.name}`}>
+                &larr; Back to {back.name.length > 28 ? `${back.name.slice(0, 27)}…` : back.name}
+              </a>
+            ) : null}
             <a className="btn btn--secondary btn--sm" href="/">
               Scan a PDF
             </a>

@@ -3,6 +3,8 @@ export {
   pagesToAgentContext,
   collapseSpacedLetters,
   normalizePageText,
+  joinPageItems,
+  type PositionedTextItem,
 } from "./parse.js";
 export {
   chunkPagesForAgent,

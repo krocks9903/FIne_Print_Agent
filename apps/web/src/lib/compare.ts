@@ -342,21 +342,48 @@ export function compareDocuments(base: CompareInput, other: CompareInput): Compa
   }
 
   changes.sort((x, y) => y.significance - x.significance);
-  const count = (k: ChangeKind) => changes.filter((c) => c.kind === k).length;
-  const summary: string[] = [];
-  const amountChanges = changes.filter((c) => c.category === "Financial amounts" && (c.kind === "changed" || c.kind === "flag_differs") && /becomes|instead of|adds|drops/.test(c.summary));
-  if (amountChanges.length) summary.push(`${amountChanges.length} clause${amountChanges.length === 1 ? "" : "s"} with different amounts or rates.`);
-  const periodChanges = changes.filter((c) => (c.category === "Notice periods" || c.category === "Renewal") && /becomes|instead of|adds|drops/.test(c.summary));
-  if (periodChanges.length) summary.push(`${periodChanges.length} change${periodChanges.length === 1 ? "" : "s"} to notice periods or renewal terms.`);
-  if (count("only_other")) summary.push(`${count("only_other")} clause${count("only_other") === 1 ? "" : "s"} in ${other.name} with no match in ${base.name}'s text.`);
-  if (count("only_base")) summary.push(`${count("only_base")} clause${count("only_base") === 1 ? "" : "s"} in ${base.name} not found in ${other.name}'s text (verify before assuming removed).`);
-  if (!changes.length) summary.push("No meaningful differences between the clauses FinePrint verified in each document.");
 
   return {
     base: { name: base.name, findings: base.findings.length, unreadablePages: base.unreadablePages },
     other: { name: other.name, findings: other.findings.length, unreadablePages: other.unreadablePages },
     changes,
     unchanged,
-    summary,
+    summary: summarize(changes, base.name, other.name),
   };
+}
+
+/** True when a matching clause was found on both sides, so the two can be shown side by side. */
+export function isPaired(c: Change): boolean {
+  return c.kind === "changed" || c.kind === "flag_differs";
+}
+
+/**
+ * The comparison limited to clauses found in both documents: clauses present in only one
+ * ("Not found in the new document" / "Only in the new document") are dropped, and the summary
+ * is rebuilt from what remains.
+ */
+export function pairedOnly(cmp: Comparison): Comparison {
+  const changes = cmp.changes.filter(isPaired);
+  return { ...cmp, changes, summary: summarize(changes, cmp.base.name, cmp.other.name, true) };
+}
+
+function summarize(changes: Change[], baseName: string, otherName: string, pairedView = false): string[] {
+  const count = (k: ChangeKind) => changes.filter((c) => c.kind === k).length;
+  const summary: string[] = [];
+  const amountChanges = changes.filter((c) => c.category === "Financial amounts" && (c.kind === "changed" || c.kind === "flag_differs") && /becomes|instead of|adds|drops/.test(c.summary));
+  if (amountChanges.length) summary.push(`${amountChanges.length} clause${amountChanges.length === 1 ? "" : "s"} with different amounts or rates.`);
+  const periodChanges = changes.filter((c) => (c.category === "Notice periods" || c.category === "Renewal") && /becomes|instead of|adds|drops/.test(c.summary));
+  if (periodChanges.length) summary.push(`${periodChanges.length} change${periodChanges.length === 1 ? "" : "s"} to notice periods or renewal terms.`);
+  if (count("only_other")) summary.push(`${count("only_other")} clause${count("only_other") === 1 ? "" : "s"} in ${otherName} with no match in ${baseName}'s text.`);
+  if (count("only_base")) summary.push(`${count("only_base")} clause${count("only_base") === 1 ? "" : "s"} in ${baseName} not found in ${otherName}'s text (verify before assuming removed).`);
+  if (!changes.length) {
+    summary.push(
+      pairedView
+        ? "No differences between the clauses found in both documents."
+        : "No meaningful differences between the clauses FinePrint verified in each document."
+    );
+  } else if (pairedView && !summary.length) {
+    summary.push(`${changes.length} clause${changes.length === 1 ? "" : "s"} found in both documents with different wording.`);
+  }
+  return summary;
 }

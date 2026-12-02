@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrchestrator } from "@fineprint/agent";
 import { unreadablePages } from "@fineprint/mcp-document";
-import { compareDocuments } from "@/lib/compare";
+import { compareDocuments, pairedOnly } from "@/lib/compare";
 
 export const runtime = "nodejs";
 
@@ -29,9 +29,10 @@ export async function GET(req: Request) {
   }
   const pagesA = a.pages ?? [];
   const pagesB = b.pages ?? [];
-  const result = compareDocuments(
+  // Only clauses found in both documents are shown; one-sided clauses are left out.
+  const result = pairedOnly(compareDocuments(
     { name: a.document.original_filename, findings: a.findings, pages: pagesA, unreadablePages: unreadablePages(pagesA) },
     { name: b.document.original_filename, findings: b.findings, pages: pagesB, unreadablePages: unreadablePages(pagesB) }
-  );
+  ));
   return NextResponse.json(result);
 }

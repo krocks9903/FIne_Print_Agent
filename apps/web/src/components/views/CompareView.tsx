@@ -55,6 +55,8 @@ export function CompareView(ctx: Props) {
   const [error, setError] = useState<ScanError | null>(null);
   const [running, setRunning] = useState<{ fileName: string; progress: ProgressState } | null>(null);
   const [result, setResult] = useState<Comparison | null>(null);
+  /** A saved comparison (from the URL) is being fetched: show that instead of the drop zone. */
+  const [loading, setLoading] = useState(false);
   const abort = useRef<AbortController | null>(null);
   /** Scan id whose comparison is on screen, so setting the URL after a new comparison does not refetch it. */
   const loadedFor = useRef<string | null>(null);
@@ -74,8 +76,14 @@ export function CompareView(ctx: Props) {
     if (!otherId || running || loadedFor.current === otherId) return;
     const c = new AbortController();
     setResult(null);
-    load(otherId, c.signal).catch((e) => !c.signal.aborted && setError(classifyServerError(e instanceof Error ? e.message : String(e))));
-    return () => c.abort();
+    setLoading(true);
+    load(otherId, c.signal)
+      .catch((e) => !c.signal.aborted && setError(classifyServerError(e instanceof Error ? e.message : String(e))))
+      .finally(() => !c.signal.aborted && setLoading(false));
+    return () => {
+      c.abort();
+      setLoading(false);
+    };
   }, [otherId, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -85,6 +93,9 @@ export function CompareView(ctx: Props) {
     if (invalid) return setError(invalid);
     setError(null);
     setResult(null);
+    // Drop any saved comparison still loading from the URL, so it cannot land under this new run.
+    loadedFor.current = null;
+    onOtherId(null);
     abort.current?.abort();
     const c = new AbortController();
     abort.current = c;
@@ -98,7 +109,11 @@ export function CompareView(ctx: Props) {
         onOtherId(created.scan_id);
         setRunning(null);
       } catch (e) {
-        if (c.signal.aborted) return;
+        if (c.signal.aborted) {
+          // Superseded by a newer run: that run owns the panel. Otherwise never leave it stuck.
+          if (abort.current === c) setRunning(null);
+          return;
+        }
         setRunning(null);
         const msg = e instanceof Error ? e.message : String(e);
         setError(msg === "network" ? makeError("network") : classifyServerError(msg));
@@ -113,13 +128,17 @@ export function CompareView(ctx: Props) {
         <h1 id="view-title" tabIndex={-1} className="listhead__title">Compare Contracts</h1>
       </header>
       <p className="listhead__note">
-        Compare <strong>{ctx.fileName}</strong> with another version or offer. Differences come from verified quotes; a clause missing from one side is checked against that document&rsquo;s text before it is reported.
+        Compare <strong>{ctx.fileName}</strong> with another version or offer. Only clauses found in both documents are shown, side by side; differences come from verified quotes.
       </p>
 
       {running ? (
         <section className="panel">
           <h2 className="panel__title">Analyzing {running.fileName}</h2>
           <ScanStepper progress={running.progress} />
+        </section>
+      ) : loading ? (
+        <section className="panel" aria-live="polite">
+          <p className="muted">Loading the comparison&hellip;</p>
         </section>
       ) : !result ? (
         <DropZone
@@ -131,7 +150,7 @@ export function CompareView(ctx: Props) {
         />
       ) : null}
 
-      {result ? (
+      {result && !running ? (
         <>
           <div className="panel cmp__docs">
             <p><span className="eyebrow">Current</span> {result.base.name} <span className="muted">· {result.base.findings} verified findings</span></p>

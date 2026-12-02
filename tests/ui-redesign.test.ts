@@ -15,7 +15,7 @@ import {
 } from "../apps/web/src/lib/scenarios.ts";
 import { buildStatement } from "../apps/web/src/lib/finances.ts";
 import { guidanceFor } from "../apps/web/src/lib/guidance.ts";
-import { compareDocuments, similarity, wordDiff } from "../apps/web/src/lib/compare.ts";
+import { compareDocuments, pairedOnly, similarity, wordDiff } from "../apps/web/src/lib/compare.ts";
 
 let n = 0;
 function rec(p: Partial<FindingRecord> & Pick<FindingRecord, "risk_type" | "quote" | "page">): FindingRecord {
@@ -350,6 +350,15 @@ describe("compare contracts", () => {
     assert.match(pet.base.text ?? "", /pet fee/);
     assert.match(pet.summary, /No matching clause was found.*Check the document/);
     assert.ok(cmp.changes.some((c) => c.kind === "only_other" && /parking/.test(c.other.text ?? "")));
+  });
+
+  it("pairedOnly keeps only clauses found in both documents", () => {
+    const paired = pairedOnly(cmp);
+    assert.ok(paired.changes.length > 0);
+    assert.ok(paired.changes.every((c) => c.kind === "changed" || c.kind === "flag_differs"));
+    assert.ok(paired.changes.some((c) => c.title === "Late fee"));
+    assert.ok(!paired.summary.some((s) => /no match|not found/i.test(s)));
+    assert.ok(cmp.changes.some((c) => c.kind === "only_base"), "the full comparison is unchanged");
   });
 
   it("similarity ignores numbers; wordDiff keeps every word", () => {
