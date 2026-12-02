@@ -15,6 +15,10 @@ import { findSensitiveSpans, type RedactionKind } from "@fineprint/shared";
 
 export interface TextItemLike {
   str: string;
+  /** pdf.js text-item transform; when present, glued matching only joins items on the same line that sit close together. */
+  transform?: number[];
+  /** pdf.js text-item width in PDF units (same space as transform). */
+  width?: number;
 }
 
 export interface ItemRange {
@@ -144,13 +148,28 @@ function markKey(m: SensitiveMark): string {
   return `${m.kind}:${m.ranges.map((r) => `${r.item}:${r.start}-${r.end}`).join(",")}`;
 }
 
+/** True when b should be concatenated onto a (no inserted space) for phone/email/SSN reassembly. */
+function itemsTouch(a: TextItemLike | undefined, b: TextItemLike): boolean {
+  if (!a) return false;
+  if (!a.transform || !b.transform || a.width == null) {
+    // No geometry (unit tests): glue everything; the space-joined pass still runs too.
+    return true;
+  }
+  const font = Math.hypot(a.transform[0], a.transform[1]) || 10;
+  const sameLine = Math.abs(a.transform[5] - b.transform[5]) < font * 0.35;
+  const gap = b.transform[4] - (a.transform[4] + a.width);
+  // Split digits/`(555)` fragments sit almost flush; a real word gap is ~0.2–0.4em+.
+  return sameLine && gap < font * 0.2;
+}
+
 /**
  * Values the server redacts (phone numbers, SSNs, emails, card and account numbers, …), located in a
  * page's text items so the viewer can cover them.
  *
  * pdf.js often splits a phone or SSN across items (`(`, `239`, `)`, `555-0199`). A pure
  * space-join turns that into `( 239 ) 555-0199` and the regexes miss it. A pure concatenate can
- * glue a preceding zip to `(555)…` and also miss. We run both layouts and union the hits.
+ * glue the previous line onto an email and over-match. We run a space-join pass and a geometry-aware
+ * glue pass (same line + small gap only), then union the hits.
  */
 export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
   const joinedMap: CharMap = [];
@@ -167,7 +186,9 @@ export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
 
   items.forEach((it, i) => {
     const s = it.str ?? "";
+    const prev = i > 0 ? items[i - 1] : undefined;
     pushSpace(joinedText, joinedMap);
+    if (!itemsTouch(prev, it)) pushSpace(gluedText, gluedMap);
     for (let k = 0; k < s.length; k++) {
       const ch = s[k];
       if (/\s/.test(ch)) {
