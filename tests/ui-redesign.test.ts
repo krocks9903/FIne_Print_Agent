@@ -345,6 +345,31 @@ describe("PDF highlight matching", () => {
     ]);
   });
 
+  it("still finds phones when pdf.js splits the area-code parentheses into their own items", () => {
+    const page = [
+      { str: "Call (" },
+      { str: "239" },
+      { str: ") " },
+      { str: "555-0199" },
+      { str: " or " },
+      { str: "jane.doe" },
+      { str: "@" },
+      { str: "fgcu.edu" },
+      { str: ". SSN " },
+      { str: "123" },
+      { str: "-" },
+      { str: "45" },
+      { str: "-" },
+      { str: "6789" },
+      { str: "." },
+    ];
+    const marks = locateSensitive(page);
+    assert.deepEqual(
+      marks.map((m) => m.kind),
+      ["phone", "email", "ssn"]
+    );
+  });
+
   it("covers nothing on a page with no sensitive values", () => {
     assert.deepEqual(locateSensitive(items), []);
   });

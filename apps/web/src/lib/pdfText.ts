@@ -117,32 +117,9 @@ export interface SensitiveMark {
   ranges: ItemRange[];
 }
 
-/**
- * Values the server redacts (phone numbers, SSNs, emails, card and account numbers, …), located in a
- * page's text items so the viewer can cover them. The same rules run over the same text the server
- * builds: items joined by single spaces, whitespace collapsed.
- */
-export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
-  let text = "";
-  const map: Array<[number, number] | null> = [];
-  const space = () => {
-    if (text && !text.endsWith(" ")) {
-      text += " ";
-      map.push(null);
-    }
-  };
-  items.forEach((it, i) => {
-    const s = it.str ?? "";
-    space();
-    for (let k = 0; k < s.length; k++) {
-      if (/\s/.test(s[k])) {
-        space();
-        continue;
-      }
-      text += s[k];
-      map.push([i, k]);
-    }
-  });
+type CharMap = Array<[number, number] | null>;
+
+function marksFromText(text: string, map: CharMap): SensitiveMark[] {
   const marks: SensitiveMark[] = [];
   for (const span of findSensitiveSpans(text)) {
     const ranges: ItemRange[] = [];
@@ -161,6 +138,58 @@ export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
     if (ranges.length) marks.push({ kind: span.kind, ranges });
   }
   return marks;
+}
+
+function markKey(m: SensitiveMark): string {
+  return `${m.kind}:${m.ranges.map((r) => `${r.item}:${r.start}-${r.end}`).join(",")}`;
+}
+
+/**
+ * Values the server redacts (phone numbers, SSNs, emails, card and account numbers, …), located in a
+ * page's text items so the viewer can cover them.
+ *
+ * pdf.js often splits a phone or SSN across items (`(`, `239`, `)`, `555-0199`). A pure
+ * space-join turns that into `( 239 ) 555-0199` and the regexes miss it. A pure concatenate can
+ * glue a preceding zip to `(555)…` and also miss. We run both layouts and union the hits.
+ */
+export function locateSensitive(items: TextItemLike[]): SensitiveMark[] {
+  const joinedMap: CharMap = [];
+  const gluedMap: CharMap = [];
+  const joinedText = { v: "" };
+  const gluedText = { v: "" };
+
+  const pushSpace = (text: { v: string }, map: CharMap) => {
+    if (text.v && !text.v.endsWith(" ")) {
+      text.v += " ";
+      map.push(null);
+    }
+  };
+
+  items.forEach((it, i) => {
+    const s = it.str ?? "";
+    pushSpace(joinedText, joinedMap);
+    for (let k = 0; k < s.length; k++) {
+      const ch = s[k];
+      if (/\s/.test(ch)) {
+        pushSpace(joinedText, joinedMap);
+        pushSpace(gluedText, gluedMap);
+        continue;
+      }
+      joinedText.v += ch;
+      joinedMap.push([i, k]);
+      gluedText.v += ch;
+      gluedMap.push([i, k]);
+    }
+  });
+
+  const byKey = new Map<string, SensitiveMark>();
+  for (const m of [
+    ...marksFromText(joinedText.v, joinedMap),
+    ...marksFromText(gluedText.v, gluedMap),
+  ]) {
+    byKey.set(markKey(m), m);
+  }
+  return [...byKey.values()];
 }
 
 export interface Rect {
