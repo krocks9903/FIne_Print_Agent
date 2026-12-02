@@ -39,7 +39,7 @@ Merged onto `main` for the Final deliverable (see also [docs/TeamProject7_Final_
 
 - **Scan ownership (Diego):** signed `fineprint_session` cookie; owner checks on scan/detail/events/file/report. Requires `SCAN_SESSION_SECRET` (≥32 chars) in `.env`.
 - **Mailbox reminders + PII redaction (Nolan, ported by Krish onto six-page UI):** FinePrint inbox reminders after Google/`.ics` picks; redaction keeps rent/fees; reminder timing + rent Yes/No asks; Contract Review black-box locate handles pdf.js-split phones/SSNs.
-- **Real email (Diego, localhost-gated on `main`):** Resend path, schedule/dispatch APIs, reminder worker; LAN/prod enablement remains on `feature/real-reminder-email` if needed.
+- **Real email (Diego + LAN fix):** Resend path, schedule/dispatch APIs, reminder worker. Works in `next dev` (any host) when `RESEND_*` + `FINEPRINT_ENABLE_DUE_EMAILS=true` are set — see `.env.example` and [docs/real-email-delivery.md](docs/real-email-delivery.md).
 - **Final report PDF:** [docs/TeamProject7_Final_complete.pdf](docs/TeamProject7_Final_complete.pdf) (base report + completion pass). Screen-recording **script** is ready ([docs/screen-recording-script.md](docs/screen-recording-script.md)); hosted video URL still needed on the cover.
 
 ## CHANGES (interface consolidation and analysis speed, Nov 28)
@@ -129,7 +129,7 @@ Also new: `scripts/eval-m4.mjs` (runs all 10 cases; `--build` for a frozen build
 
 - Legal advice or enforceability opinions
 - Negotiation / redlining
-- Gmail OAuth (fixture mailbox only; FinePrint inbox + optional Resend on localhost)
+- Gmail OAuth (fixture mailbox only; FinePrint inbox + optional Resend when env is set)
 - Embedding search (keyword retrieval is live; pgvector migration is written but unused)
 - Background worker fleet (scans run in the web process; reminder worker is optional/local)
 - Enforced 30-day document retention
