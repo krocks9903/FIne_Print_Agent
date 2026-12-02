@@ -3,7 +3,10 @@ export function isSameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
   if (!origin || !host) return false;
-  const scheme = req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.slice(0, -1);
+
+  const scheme = req.headers.get("x-forwarded-proto") ??
+    new URL(req.url).protocol.slice(0, -1);
+
   try {
     return new URL(origin).origin === new URL(scheme + "://" + host).origin;
   } catch {
@@ -12,6 +15,5 @@ export function isSameOrigin(req: Request): boolean {
 }
 
 export function isLocalDemo(req: Request): boolean {
-  return process.env.NODE_ENV === "development" &&
-    /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(req.headers.get("host") ?? "");
+  return process.env.NODE_ENV === "development";
 }

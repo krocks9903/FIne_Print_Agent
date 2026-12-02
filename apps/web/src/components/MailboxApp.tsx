@@ -192,26 +192,6 @@ export function MailboxApp() {
             <a className="btn btn--secondary btn--sm" href="/api/calendar/ics">
               Download .ics
             </a>
-            {realEmailAvailable ? (
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                disabled={sendingTest || busy}
-                onClick={() => void sendRealTestEmail()}
-              >
-                {sendingTest ? "Sending…" : "Send real test email"}
-              </button>
-            ) : null}
-            {realEmailAvailable ? (
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                disabled={schedulingTest || busy}
-                onClick={() => void scheduleTwoMinuteTest()}
-              >
-                {schedulingTest ? "Scheduling…" : "Schedule 2-minute test"}
-              </button>
-            ) : null}
           </>
         }
       />
@@ -228,6 +208,40 @@ export function MailboxApp() {
               schedules calendar and inbox reminders for dated deadlines.
             </p>
           </header>
+
+          {(
+            <section className="panel" aria-label="Real email testing">
+              <h2 className="panel__title">Real Email Delivery</h2>
+              <p className="paper__sub">
+                Send an instant test email or demonstrate scheduled delivery.
+              </p>
+              <div className="mailbox__actions">
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  disabled={sendingTest || schedulingTest || busy}
+                  onClick={() => void sendRealTestEmail()}
+                >
+                  {sendingTest ? "Sending…" : "Send real test email"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  disabled={sendingTest || schedulingTest || busy}
+                  onClick={() => void scheduleTwoMinuteTest()}
+                >
+                  {schedulingTest ? "Scheduling…" : "Schedule 2-minute test"}
+                </button>
+              </div>
+              {!realEmailAvailable && (
+                <p className="paper__sub">
+                  Email availability could not be confirmed.
+                  Check your server email configuration.
+                </p>
+              )}
+            </section>
+          )}
+
 
           <div className="mailbox__tabs" role="tablist" aria-label="Mailbox sections">
             {(
