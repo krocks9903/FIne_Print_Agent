@@ -345,8 +345,47 @@ describe("PDF highlight matching", () => {
     ]);
   });
 
+  it("still finds phones when pdf.js splits the area-code parentheses into their own items", () => {
+    const page = [
+      { str: "Call (" },
+      { str: "239" },
+      { str: ") " },
+      { str: "555-0199" },
+      { str: " or " },
+      { str: "jane.doe" },
+      { str: "@" },
+      { str: "fgcu.edu" },
+      { str: ". SSN " },
+      { str: "123" },
+      { str: "-" },
+      { str: "45" },
+      { str: "-" },
+      { str: "6789" },
+      { str: "." },
+    ];
+    const marks = locateSensitive(page);
+    assert.deepEqual(
+      marks.map((m) => m.kind),
+      ["phone", "email", "ssn"]
+    );
+  });
+
   it("covers nothing on a page with no sensitive values", () => {
     assert.deepEqual(locateSensitive(items), []);
+  });
+
+  it("does not glue an email into the next line when pdf.js geometry is present", () => {
+    const page = [
+      { str: "jane.doe@example.test", transform: [12, 0, 0, 12, 72, 652], width: 200 },
+      { str: "Property manager phone: (239) 555-0199", transform: [12, 0, 0, 12, 82, 638], width: 220 },
+    ];
+    const marks = locateSensitive(page);
+    assert.deepEqual(
+      marks.map((m) => m.kind),
+      ["email", "phone"]
+    );
+    assert.deepEqual(marks[0].ranges, [{ item: 0, start: 0, end: 21 }]);
+    assert.deepEqual(marks[1].ranges, [{ item: 1, start: 24, end: 38 }]);
   });
 });
 

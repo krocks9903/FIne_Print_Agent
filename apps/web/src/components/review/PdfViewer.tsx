@@ -298,37 +298,40 @@ function PdfPage(p: PageProps) {
     return () => io.disconnect();
   }, []);
 
+  // Drop stale page state when the document changes (new upload / reload from /file).
+  useEffect(() => {
+    setProxy(null);
+    setText(null);
+  }, [doc, pageNum]);
+
+  // Text layer drives quote highlights AND black-box redactions — load whenever the page is near,
+  // focused, searched, or has findings (even before intersection fires).
   const needText = near || query.length > 0 || p.focusNonce !== null || findings.length > 0;
 
   useEffect(() => {
-    if (!needText || proxy) return;
+    if (!needText) return;
     let alive = true;
     // Rejects with "Transport destroyed" when the document closes first (switching scans): ignore.
     void doc
       .getPage(pageNum)
-      .then((pg) => alive && setProxy(pg))
+      .then(async (pg) => {
+        if (!alive) return;
+        setProxy(pg);
+        try {
+          const tc = await pg.getTextContent();
+          if (!alive) return;
+          // Same reordering as the server parser, so quotes with filled-in form values still highlight.
+          const items = placeFormFieldText(tc.items.filter((it): it is TextItem => "str" in it));
+          setText({ items, skeleton: buildSkeleton(items), sensitive: locateSensitive(items) });
+        } catch {
+          // document closed while reading this page
+        }
+      })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [needText, proxy, doc, pageNum]);
-
-  useEffect(() => {
-    if (!proxy || text) return;
-    let alive = true;
-    void proxy
-      .getTextContent()
-      .then((tc) => {
-        if (!alive) return;
-        // Same reordering as the server parser, so quotes with filled-in form values still highlight.
-        const items = placeFormFieldText(tc.items.filter((it): it is TextItem => "str" in it));
-        setText({ items, skeleton: buildSkeleton(items), sensitive: locateSensitive(items) });
-      })
-      .catch(() => {}); // document closed while reading this page
-    return () => {
-      alive = false;
-    };
-  }, [proxy, text]);
+  }, [needText, doc, pageNum]);
 
   const viewport = useMemo(() => (proxy && scale ? proxy.getViewport({ scale }) : null), [proxy, scale]);
 
@@ -375,15 +378,20 @@ function PdfPage(p: PageProps) {
   }, [marks, pageNum, p.onUnlocated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The same values the server replaced with [REDACTED_…] placeholders, blacked out on the page.
-  // OCR pages: the PDF's own text there is garbage, so use the boxes the server measured on the image.
+  // OCR pages: prefer boxes the server measured on the image; if those are missing, fall back to
+  // whatever the text layer can still locate so the page is never left uncovered by accident.
   const redactions = useMemo((): Array<{ label: string; rects: Rect[] }> => {
-    if (p.ocr) {
-      return (p.ocrBoxes ?? []).map(([left, top, width, height]) => ({
+    if (p.ocr && p.ocrBoxes?.length) {
+      return p.ocrBoxes.map(([left, top, width, height]) => ({
         label: "value",
         rects: [{ left: left * scale, top: top * scale, width: width * scale, height: height * scale }],
       }));
     }
-    return text ? text.sensitive.map((m) => ({ label: REDACTED_LABEL[m.kind], rects: rectsOf(m.ranges) })) : [];
+    return text
+      ? text.sensitive
+          .map((m) => ({ label: REDACTED_LABEL[m.kind], rects: rectsOf(m.ranges) }))
+          .filter((m) => m.rects.length > 0)
+      : [];
   }, [p.ocr, p.ocrBoxes, scale, text, rectsOf]);
 
   const searchRects = useMemo(() => {

@@ -3246,6 +3246,8 @@ html:has(.lp) {
 .fx .pdfpage__marks {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .fx .hl {
@@ -3254,6 +3256,7 @@ html:has(.lp) {
   box-shadow: inset 0 -2px 0 rgba(201, 160, 42, 0.55);
   mix-blend-mode: multiply;
   border-radius: 2px;
+  pointer-events: auto;
   cursor: pointer;
 }
 
@@ -3288,8 +3291,10 @@ html:has(.lp) {
 /* Cover detected sensitive values in the PDF viewer. */
 .fx .redact {
   position: absolute;
+  z-index: 3;
   background: #111;
   border-radius: 1px;
+  pointer-events: auto;
   cursor: help;
 }
 
